@@ -1,0 +1,36 @@
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+index cf1a2392c553c747f75a01560f615b240a572831..ad26596964f1ec16b2f831d5fbd9a4d96b559101 100644
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -2301,7 +2301,7 @@ pref("browser.aboutwelcome.experimentsGate.minDisplayMs", 3000);
+ pref("browser.aboutwelcome.experimentsGate.maxDisplayMs", 8000);
+ 
+ // Global Nova redesign enabled pref
+-pref("browser.nova.enabled", true, locked);
++pref("browser.nova.enabled", true);
+ 
+ // Disable singleProfile messaging mitigation (Bug 1963213) for multiProfile feature users
+ pref("messaging-system.profile.singleProfileMessaging.disable", true);
+@@ -3060,6 +3060,7 @@ pref("browser.migrate.safari.history.limit", 0);
+ // places.frecency.pages.numSampledVisits.
+ pref("browser.migrate.safari.history.visit.limit", 5);
+ pref("browser.migrate.vivaldi.enabled", true);
++pref("browser.migrate.arc.enabled", true);
+ 
+ pref("browser.migrate.content-modal.import-all.enabled", true);
+ 
+@@ -3962,7 +3963,7 @@ pref("toolkit.rust-components.logging.crates", "");
+ pref("toolkit.rust-components.logging.internal-level", "Warn");
+ 
+ // Settings Redesign 2025 prefs
+-pref("browser.settings-redesign.enabled", true, locked);
++pref("browser.settings-redesign.enabled", true);
+ 
+ // Gates the in-progress Notifications sub-page and its entry card in
+ // Permissions and data. Not part of the settings-redesign section scheme, since
+@@ -3994,3 +3995,5 @@ pref("distribution.mozillaonline.ignore", true);
+ #ifdef XP_MACOSX
+   pref("browser.macAppMenu.setAsDefaultShown", false);
+ #endif
++
++#include zen.js

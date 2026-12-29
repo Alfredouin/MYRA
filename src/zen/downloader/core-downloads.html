@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- Download Manager window (21 Dec 2026, the Classic design), like
+     Internet Download Manager's: a toolbar, the categories, and every
+     download in a table. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: data: moz-icon:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>All downloads</title>
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-downloads.css" />
+    <script type="module" src="chrome://browser/content/zen-components/core-downloads.js"></script>
+  </head>
+  <body class="manager">
+    <header class="toolbar">
+      <button id="add">＋ Add URL</button>
+      <button id="resume">▶ Resume</button>
+      <button id="pause">❚❚ Pause</button>
+      <button id="remove" title="Take off the list (files stay)">✕ Delete</button>
+      <button id="queue" title="Start every paused and saved download">Start all</button>
+      <button id="limit" popovertarget="limits">Speed limit</button>
+      <span class="sp"></span>
+      <input id="search" type="search" placeholder="Search" autocomplete="off" />
+    </header>
+    <div id="limits" class="menu" popover></div>
+    <div class="split">
+      <aside id="tree" aria-label="Show"></aside>
+      <main class="table-box">
+        <table class="tbl">
+          <thead>
+            <tr><th>File name</th><th class="num">Size</th><th>Status</th><th>Time left</th><th>Speed</th><th>Added</th></tr>
+          </thead>
+          <tbody id="rows" tabindex="0" aria-multiselectable="true"></tbody>
+        </table>
+        <p id="empty" class="dim" hidden>Nothing here yet. Files you download, and videos from the page button or ⌥⇧S, show up here.</p>
+      </main>
+    </div>
+    <footer class="statusbar"><span id="count"></span><span id="tools" class="dim"></span><span id="total"></span></footer>
+  </body>
+</html>

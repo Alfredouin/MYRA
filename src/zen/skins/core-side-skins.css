@@ -1,0 +1,369 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Skins for vertical tabs (24 Dec 2026, 6.51 recording): Hive and Meadow.
+ * ZenUIManager's initCoreSkins puts the tabs in the sidebar and the toolbar
+ * over the page while one is on. Both share the rules below and only differ
+ * in their colours and sizes (--s-*). The file is one cascade layer: its
+ * !important rules win over the window's own without heavier selectors. */
+@layer core-side-skins {
+  /* ---- Hive: a pale grey window, the page and its toolbar in one white card ---- */
+  :root[core-skin="hive"] {
+    --s-side: #ececec;
+    --s-bar: #fbfbfb;
+    --s-line: #dfdfdf;
+    --s-hair: #f0f0f0;
+    --s-ink: #1d1d1f;
+    --s-text: #4a4a4d;
+    --s-soft: #6e6e73;
+    --s-hover: #e4e4e4;
+    --s-active: #dfdfdf;
+    --s-active-line: transparent;
+    --s-tile: #f4f4f4;
+    --s-field-hover: #f0f0f0;
+    --s-radius: 5px;
+    --s-row: 32px;
+    --s-gap: 3px;
+    --s-bar-height: 42px;
+    --toolbar-color-scheme: light !important;
+
+    /* Light with a dark theme too, which sets the scheme of each of these.
+     * Menus and panels are macOS's own and keep the theme's. */
+    & #browser,
+    & #urlbar[breakout-extend]:not([zen-floating-urlbar="true"]) {
+      color-scheme: light !important;
+    }
+  }
+  /* ---- Meadow: a white bar over the whole window, a cool grey sidebar ---- */
+  :root[core-skin="meadow"] {
+    --s-side: light-dark(#f4f6f8, #151517);
+    --s-bar: light-dark(#ffffff, #191c1f);
+    --s-line: light-dark(#e6e7ea, #26282c);
+    --s-hair: light-dark(#ededed, #24272a);
+    --s-ink: light-dark(#1f2230, #f2f2f5);
+    --s-text: light-dark(#3a3d49, #c6c6cc);
+    --s-soft: light-dark(#7b7d86, #85858d);
+    --s-hover: light-dark(#eaedf1, #1f1f23);
+    --s-active: light-dark(#ffffff, #272732);
+    --s-active-line: light-dark(#d9dadd, #625e93);
+    --s-tile: light-dark(#fbfcfd, #1c1c20);
+    --s-field: light-dark(#f2f2f2, #26292d);
+    --s-field-hover: light-dark(#ececec, #2d3035);
+    --s-radius: 5px;
+    --s-row: 36px;
+    --s-gap: 4px;
+    --s-bar-height: 48px;
+  }
+
+  :root:is([core-skin="hive"], [core-skin="meadow"]) {
+    /* The space's palette (ZenGradientGenerator) becomes the skin's. */
+    --dk-frame: var(--s-side) !important;
+    --dk-toolbar: var(--s-bar) !important;
+    --dk-tab-hover: var(--s-hover) !important;
+    --dk-omnibox: var(--s-field, transparent) !important;
+    --dk-omnibox-hover: var(--s-field-hover) !important;
+    --dk-omnibox-focus: var(--s-bar) !important;
+    --dk-border: var(--s-line) !important;
+    --dk-text: var(--s-ink) !important;
+    --dk-text-soft: var(--s-text) !important;
+    --core-row-ink: var(--s-text) !important;
+    --core-row-muted: var(--s-text) !important;
+    --zen-main-browser-background: var(--s-side) !important;
+    --zen-themed-toolbar-bg: var(--s-side) !important;
+    --zen-themed-toolbar-bg-transparent: var(--s-side) !important;
+    --toolbar-bgcolor: var(--s-bar) !important;
+    --toolbar-color: var(--s-ink) !important;
+    --toolbar-text-color: var(--s-text) !important;
+    --toolbox-textcolor: var(--s-text) !important;
+    --zen-sidebar-themed-icon-fill: var(--s-text) !important;
+    --toolbarbutton-icon-fill: var(--s-text) !important;
+    --toolbarbutton-hover-background: color-mix(in srgb, var(--s-ink) 7%, transparent) !important;
+    --toolbarbutton-active-background: color-mix(in srgb, var(--s-ink) 12%, transparent) !important;
+    --zen-toolbar-height: var(--s-bar-height) !important;
+    --core-card-bg: var(--s-bar) !important;
+    --core-urlbar-card: var(--s-bar) !important;
+    --core-urlbar-field: var(--s-field, var(--s-field-hover)) !important;
+    background: var(--s-side) !important;
+
+    & #zen-main-app-wrapper {
+      background: var(--s-side) !important;
+    }
+    /* Also on the field itself, where the search's sidebar colours are set. */
+    &,
+    & #urlbar:not([zen-floating-urlbar="true"]) {
+      --core-urlbar-text: var(--s-ink) !important;
+      --core-urlbar-muted: var(--s-soft) !important;
+    }
+    /* The space's own colour is not part of a skin. */
+    & #zen-browser-background {
+      display: none !important;
+    }
+
+    /* ---- The toolbar ---- */
+    & #zen-appcontent-navbar-wrapper {
+      box-shadow: inset 0 -1px var(--s-hair) !important;
+    }
+    & #nav-bar {
+      color: var(--s-ink) !important;
+    }
+    & #urlbar:not([focused="true"], [open], [zen-floating-urlbar="true"]):hover > .urlbar-background {
+      background: var(--s-field-hover) !important;
+    }
+
+    /* ---- The sidebar ---- */
+    & #navigator-toolbox {
+      color: var(--s-text) !important;
+    }
+    & #tabbrowser-tabs {
+      --tab-min-height: var(--s-row) !important;
+    }
+    & .tabbrowser-tab:not([zen-essential]) {
+      & .tab-background {
+        margin-block: calc(var(--s-gap) / 2) !important;
+        border-radius: var(--s-radius) !important;
+      }
+      & .tab-label {
+        font-size: 13.5px !important;
+        color: var(--s-text) !important;
+      }
+      &:hover .tab-background {
+        background: var(--s-hover) !important;
+      }
+      &:is([selected], [visuallyselected], [multiselected]) {
+        & .tab-background {
+          background: var(--s-active) !important;
+          outline: none !important;
+          box-shadow: inset 0 0 0 1px var(--s-active-line) !important;
+          backdrop-filter: none !important;
+        }
+        & .tab-label {
+          color: var(--s-ink) !important;
+        }
+      }
+    }
+    & .tabbrowser-tab[zen-essential] .tab-background {
+      border-radius: calc(var(--s-radius) + 2px) !important;
+      background: var(--s-tile) !important;
+      box-shadow: inset 0 0 0 1px var(--s-line) !important;
+      backdrop-filter: none !important;
+
+      &::before,
+      &::after {
+        display: none !important;
+      }
+    }
+    & .tabbrowser-tab[zen-essential]:hover .tab-background {
+      background: var(--s-hover) !important;
+    }
+    & .tabbrowser-tab[zen-essential]:is([selected], [visuallyselected]) .tab-background {
+      background: var(--s-active) !important;
+      box-shadow: inset 0 0 0 1px var(--s-active-line) !important;
+    }
+    /* The two tabs of a split share one row. */
+    & tab-group[split-view-group] > .tab-group-container {
+      border-radius: var(--s-radius) !important;
+
+      &:has(> .tabbrowser-tab:is([selected], [visuallyselected])) {
+        background: var(--s-active) !important;
+        box-shadow: inset 0 0 0 1px var(--s-active-line) !important;
+      }
+      & > .tabbrowser-tab .tab-background {
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+    }
+
+    /* The space's name is the list's heading. */
+    & .zen-current-workspace-indicator-name {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--s-soft) !important;
+    }
+    & .pinned-tabs-container-separator toolbarseparator {
+      background: var(--s-line) !important;
+    }
+    & #tabs-newtab-button {
+      border-radius: var(--s-radius) !important;
+
+      &:hover {
+        background: var(--s-hover) !important;
+      }
+      & .toolbarbutton-text {
+        font-size: 13.5px !important;
+        color: var(--s-text) !important;
+      }
+    }
+  }
+
+  /* ---- Hive's own ---- */
+  :root[core-skin="hive"] {
+    --core-card-radius: 6px !important;
+
+    & #zen-appcontent-wrapper:not(:has(#tabbrowser-tabpanels[zen-split-view="true"])) {
+      margin: 10px !important;
+      margin-inline-start: 4px !important;
+      box-shadow: 0 0 0 1px var(--s-line) !important;
+    }
+    /* "New …" rows are outlined in the picture. */
+    & #tabs-newtab-button {
+      box-shadow: inset 0 0 0 1px var(--s-line) !important;
+
+      &:not(:hover) {
+        background: #f1f1f1 !important;
+      }
+    }
+  }
+
+  /* ---- Meadow's own ---- */
+  :root[core-skin="meadow"] {
+    --core-card-radius: 0px !important;
+    /* Where the sidebar and the page start. */
+    --s-top: var(--zen-toolbar-height-with-bookmarks);
+    /* The side of the sidebar's line. */
+    --s-edge: -1px;
+
+    &[zen-right-side="true"] {
+      --s-edge: 1px;
+    }
+    @media -moz-pref("zen.view.compact.hide-toolbar") {
+      &[zen-compact-mode="true"] {
+        --s-top: var(--zen-element-separation);
+      }
+    }
+
+    /* The bar lies over the whole window, with the window buttons in it
+     * (ZenVerticalTabsManager puts them there). The sidebar and the page are
+     * below it, so showing or hiding the sidebar never moves the bar. */
+    &:not([inDOMFullscreen="true"], [popup-window]) {
+      & #browser {
+        position: relative;
+        box-sizing: border-box;
+        padding-top: var(--s-top);
+      }
+      & #zen-appcontent-wrapper {
+        position: static !important;
+      }
+      & #zen-appcontent-navbar-wrapper {
+        position: absolute;
+        inset: 0 0 auto;
+      }
+    }
+    & #zen-appcontent-wrapper {
+      margin: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    & #zen-tabbox-wrapper {
+      background: var(--s-bar) !important;
+    }
+    & #nav-bar {
+      margin-inline: 0 !important;
+
+      & .titlebar-buttonbox-container {
+        display: flex !important;
+      }
+    }
+    /* Split view: each page has its own controls; the bar stays, with the
+     * window buttons. */
+    & #zen-appcontent-wrapper:has(#tabbrowser-tabpanels[zen-split-view="true"]) {
+      & #zen-appcontent-navbar-wrapper {
+        height: var(--zen-toolbar-height-with-bookmarks) !important;
+        background: var(--s-bar) !important;
+      }
+      & .titlebar-buttonbox-container {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+    }
+    & #zen-sidebar-top-buttons {
+      display: none !important;
+    }
+    &:not([zen-compact-mode="true"]) #navigator-toolbox,
+    & #navigator-toolbox[animate="true"] {
+      padding-top: 6px !important;
+      background: var(--s-side) !important;
+      box-shadow: inset var(--s-edge) 0 var(--s-line) !important;
+    }
+    /* Hidden, the sidebar slides in below the bar too, and looks and sits
+     * the same as when it stays. */
+    &[zen-compact-mode="true"] #navigator-toolbox:not([animate="true"]) {
+      --zen-compact-hidden-distance: calc(100% - var(--zen-compact-float) - 5px) !important;
+      top: var(--s-top) !important;
+      bottom: 0 !important;
+
+      & .zen-toolbar-background {
+        border-radius: 0 !important;
+        background: var(--s-side) !important;
+        box-shadow: inset var(--s-edge) 0 var(--s-line), 0 0 24px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 35%)) !important;
+        backdrop-filter: none !important;
+        /* No shadow on the bar above. */
+        clip-path: inset(0 -40px) !important;
+
+        &::before,
+        &::after {
+          display: none !important;
+        }
+      }
+    }
+
+    &[zen-compact-mode="true"]:not([zen-right-side="true"]) #navigator-toolbox:not([animate="true"]) {
+      left: calc(-1 * var(--zen-compact-float)) !important;
+    }
+    &[zen-compact-mode="true"][zen-right-side="true"] #navigator-toolbox:not([animate="true"]) {
+      right: calc(-1 * var(--zen-compact-float)) !important;
+    }
+    & zen-library {
+      top: var(--s-top) !important;
+    }
+
+    /* The address: a grey field in the middle of the bar. Its icon and text
+     * start at the left, where they also are while you type. */
+    & #nav-bar #urlbar-container:not(:has(#urlbar[zen-floating-urlbar="true"])) {
+      flex: 0 1 590px !important;
+      margin-inline: auto !important;
+    }
+    & #urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container {
+      padding-inline-start: 38px !important;
+    }
+    & #urlbar:not([zen-floating-urlbar="true"]) {
+      & > .urlbar-background {
+        background: var(--s-field) !important;
+        border-radius: 7px !important;
+      }
+      &:not([breakout-extend]):hover > .urlbar-background {
+        background: var(--s-field-hover) !important;
+      }
+      & #identity-box {
+        display: flex !important;
+        position: absolute !important;
+        inset-inline-start: 12px !important;
+        margin: 0 !important;
+        background: transparent !important;
+
+        & > :not(#identity-icon-box) {
+          display: none !important;
+        }
+      }
+      & #identity-icon-box {
+        display: flex !important;
+        min-width: 15px !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      & #identity-icon-label {
+        display: none !important;
+      }
+      & #identity-icon {
+        width: 15px !important;
+        height: 15px !important;
+        list-style-image: url("chrome://browser/content/zen-styles/skins/sk-lock-solid.svg") !important;
+        -moz-context-properties: fill !important;
+        fill: var(--s-soft) !important;
+      }
+      &[usertyping] #identity-icon {
+        list-style-image: url("chrome://global/skin/icons/search-glass.svg") !important;
+      }
+    }
+  }
+}

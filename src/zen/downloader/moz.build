@@ -1,0 +1,15 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Download Manager (native plugin): files in several parts at once, and
+# videos, audio and images from sites through yt-dlp and gallery-dl. The
+# video button runs inside web pages, so it is a module (resource:).
+
+EXTRA_JS_MODULES.zen.downloader += [
+    "CoreDownloader.sys.mjs",
+    "CoreDownloaderChild.sys.mjs",
+    "CoreDownloaderParent.sys.mjs",
+]
+
+JAR_MANIFESTS += ["jar.mn"]

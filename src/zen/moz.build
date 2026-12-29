@@ -1,0 +1,39 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+EXTRA_PP_COMPONENTS += [
+    "ZenComponents.manifest",
+]
+
+DIRS += [
+    "boosts",
+    "common",
+    "appicon",
+    "compact-mode",
+    "darkmode",
+    "drag-and-drop",
+    "youtube",
+    "cinema",
+    "downloader",
+    "glance",
+    "kbs",
+    "later",
+    "library",
+    "live-folders",
+    "media",
+    "migration",
+    "mods",
+    "tests",
+    "urlbar",
+    "toolkit",
+    "screen",
+    "sessionstore",
+    "share",
+    "shield",
+    "spaces",
+    "space-routing",
+    "sync",
+    "tabs",
+    "window-drag",
+]

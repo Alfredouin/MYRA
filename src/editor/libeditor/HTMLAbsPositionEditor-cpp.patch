@@ -1,0 +1,13 @@
+diff --git a/editor/libeditor/HTMLAbsPositionEditor.cpp b/editor/libeditor/HTMLAbsPositionEditor.cpp
+index 07457ce35d4215a63724bcb05808b17342de6746..6e0d094d075899048aae599df13ce989b1e1fd57 100644
+--- a/editor/libeditor/HTMLAbsPositionEditor.cpp
++++ b/editor/libeditor/HTMLAbsPositionEditor.cpp
+@@ -1003,7 +1003,7 @@ nsresult HTMLEditor::GetTemporaryStyleForFocusedPositionedElement(
+ 
+   static const uint8_t kBlackBgTrigger = 0xd0;
+ 
+-  auto color = style->StyleText()->mColor.ToColor();
++  auto color = style->StyleText()->mColor.ToColor(aElement.GetPrimaryFrame());
+   if (NS_GET_R(color) >= kBlackBgTrigger &&
+       NS_GET_G(color) >= kBlackBgTrigger &&
+       NS_GET_B(color) >= kBlackBgTrigger) {

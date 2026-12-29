@@ -1,0 +1,46 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Shield: native ad, tracker and annoyance blocking with Brave's
+# adblock-rust engine, built here as a native library the browser loads.
+
+engine = "%score_shield_engine%s" % (CONFIG["DLL_PREFIX"], CONFIG["DLL_SUFFIX"])
+
+GeneratedFile(
+    engine,
+    script="tools/build_engine.py",
+    inputs=[
+        "engine/Cargo.lock",
+        "engine/Cargo.toml",
+        "engine/src/lib.rs",
+    ],
+)
+
+EXTRA_JS_MODULES.zen.shield += [
+    "CoreShield.sys.mjs",
+    "CoreShieldChild.sys.mjs",
+    "CoreShieldParent.sys.mjs",
+    "CoreShieldProcess.js",
+]
+
+FINAL_TARGET_FILES.core += [
+    "!%s" % engine,
+    "data/resources.json",
+]
+
+FINAL_TARGET_FILES.core.lists += [
+    "data/lists/brave-unbreak.txt",
+    "data/lists/core-youtube.txt",
+    "data/lists/easylist-cookies.txt",
+    "data/lists/easylist.txt",
+    "data/lists/easyprivacy.txt",
+    "data/lists/peter-lowe.txt",
+    "data/lists/ubo-annoyances-cookies.txt",
+    "data/lists/ubo-annoyances-others.txt",
+    "data/lists/ubo-badware.txt",
+    "data/lists/ubo-filters.txt",
+    "data/lists/ubo-privacy.txt",
+    "data/lists/ubo-quick-fixes.txt",
+    "data/lists/ubo-unbreak.txt",
+]

@@ -1,0 +1,13 @@
+diff --git a/layout/tables/nsTableFrame.cpp b/layout/tables/nsTableFrame.cpp
+index 08a7be40b41ba396646b1111edae476f2006e6d6..225801264edbfff4cc549ac9db55a1609b4c4215 100644
+--- a/layout/tables/nsTableFrame.cpp
++++ b/layout/tables/nsTableFrame.cpp
+@@ -4113,7 +4113,7 @@ static void GetColorAndStyle(const nsIFrame* aFrame, WritingMode aTableWM,
+     return;
+   }
+   *aColor = aFrame->Style()->GetVisitedDependentColor(
+-      nsStyleBorder::BorderColorFieldFor(physicalSide));
++      nsStyleBorder::BorderColorFieldFor(physicalSide), aFrame);
+ 
+   if (aWidth) {
+     *aWidth = styleData->GetComputedBorderWidth(physicalSide);

@@ -1,0 +1,13 @@
+diff --git a/layout/svg/SVGUtils.h b/layout/svg/SVGUtils.h
+index d1d8b6d2efede3e3bfeb36efed2d8386d8589d35..8ce1745f292ba32483bca13e44a24717293f8547 100644
+--- a/layout/svg/SVGUtils.h
++++ b/layout/svg/SVGUtils.h
+@@ -428,7 +428,7 @@ class SVGUtils final {
+ 
+   static nscolor GetFallbackOrPaintColor(
+       const ComputedStyle&, StyleSVGPaint nsStyleSVG::* aFillOrStroke,
+-      nscolor aDefaultContextFallbackColor);
++      nscolor aDefaultContextFallbackColor, const nsIFrame* aFrame);
+ 
+   static void MakeFillPatternFor(nsIFrame* aFrame, gfxContext* aContext,
+                                  GeneralPattern* aOutPattern,

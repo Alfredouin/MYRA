@@ -1,0 +1,158 @@
+diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
+index 4766fb5ca53677f2f2a2250da4a5046c07305aea..01e59b2d2b9622a8bf168bff1be2a93ba28d87de 100644
+--- a/browser/base/content/appmenu-viewcache.inc.xhtml
++++ b/browser/base/content/appmenu-viewcache.inc.xhtml
+@@ -24,59 +24,6 @@
+       <toolbaritem id="appMenu-menu-message"
+                    closemenu="none">
+       </toolbaritem>
+-      <toolbaritem id="appMenu-fxa-status2"
+-                   closemenu="none"
+-                   class="subviewbutton toolbaritem-combined-buttons">
+-        <html:div id="appMenu-fxa-text" data-l10n-id="appmenu-fxa-sync-and-save-data2"/>
+-        <toolbarbutton id="appMenu-fxa-label2"
+-                       class="subviewbutton">
+-          <vbox flex="1">
+-            <label id="appMenu-header-title"
+-                   crop="end"/>
+-            <label id="appMenu-header-description"
+-                   crop="end"/>
+-          </vbox>
+-        </toolbarbutton>
+-        <!-- Shown in place of the row-wide sign-in button once the user has
+-             signed out, mirroring the account menu's signed-out card. -->
+-        <hbox id="appMenu-fxa-signed-out-row"
+-              align="center"
+-              flex="1"
+-              hidden="true">
+-          <html:img class="fxa-menu-signed-out-avatar"
+-                    alt=""
+-                    src="chrome://browser/skin/fxa/avatar-empty.svg"/>
+-          <vbox class="fxa-menu-signed-out-text" flex="1">
+-            <label id="appMenu-fxa-signed-out-title"
+-                   class="fxa-menu-signed-out-email"/>
+-            <description id="appMenu-fxa-signed-out-message"
+-                         class="fxa-menu-signed-out-message"/>
+-          </vbox>
+-          <html:moz-button id="appMenu-fxa-signed-out-sign-in-button"
+-                           size="small"/>
+-        </hbox>
+-        <html:moz-button id="appMenu-nova-fxa-label"/>
+-      </toolbaritem>
+-      <hbox id="appMenu-fxa-sign-in-promo"
+-            align="center"
+-            closemenu="none">
+-        <html:img class="fxa-menu-sign-in-promo-image"
+-                  alt=""
+-                  src="chrome://browser/content/kit-signed-out.svg"/>
+-        <vbox class="fxa-menu-sign-in-promo-text" flex="1">
+-          <label class="fxa-menu-sign-in-promo-heading"
+-                 data-l10n-id="appmenu-fxa-sign-in-promo-heading2"/>
+-          <html:a id="appMenu-fxa-sign-in-promo-link"
+-                  class="fxa-menu-sign-in-promo-link"
+-                  role="link"
+-                  data-l10n-id="appmenu-fxa-sign-in-promo-link"/>
+-        </vbox>
+-        <html:moz-button type="ghost"
+-                         size="small"
+-                         id="appMenu-fxa-sign-in-promo-dismiss-button"
+-                         iconsrc="chrome://global/skin/icons/close.svg"
+-                         data-l10n-id="appmenu-fxa-sign-in-promo-dismiss-button"/>
+-      </hbox>
+       <toolbarbutton id="appMenu-create-profile-button"
+                      class="subviewbutton subviewbutton-nav"
+                      closemenu="none"
+@@ -86,7 +33,6 @@
+                      class="subviewbutton subviewbutton-iconic subviewbutton-nav profile-item"
+                      closemenu="none"
+                      hidden="true"/>
+-      <toolbarseparator id="appMenu-fxa-separator" class="proton-zap"/>
+       <toolbarbutton id="appMenu-new-tab-button2"
+                      class="subviewbutton"
+                      data-l10n-id="appmenuitem-new-tab"
+@@ -164,15 +110,6 @@
+                      key="printKb"
+                      command="cmd_print"
+                      />
+-      <toolbarbutton id="appMenu-save-file-button2"
+-                     class="subviewbutton"
+-                     data-l10n-id="appmenuitem-save-page"
+-                     key="key_savePage"
+-                     command="Browser:SavePage"/>
+-      <toolbarbutton id="appMenu-translate-button"
+-                     class="subviewbutton"
+-                     data-l10n-id="appmenuitem-translate"
+-                     command="cmd_translate"/>
+       <toolbarbutton id="appMenu-find-button2"
+                      class="subviewbutton"
+                      data-l10n-id="appmenuitem-find-in-page"
+@@ -490,6 +427,69 @@
+ 
+   <panelview id="appmenu-moreTools" class="PanelUI-subView">
+     <vbox class="panel-subview-body">
++      <toolbaritem id="appMenu-fxa-status2"
++                   closemenu="none"
++                   class="subviewbutton toolbaritem-combined-buttons">
++        <html:div id="appMenu-fxa-text" data-l10n-id="appmenu-fxa-sync-and-save-data2"/>
++        <toolbarbutton id="appMenu-fxa-label2"
++                       class="subviewbutton">
++          <vbox flex="1">
++            <label id="appMenu-header-title"
++                   crop="end"/>
++            <label id="appMenu-header-description"
++                   crop="end"/>
++          </vbox>
++        </toolbarbutton>
++        <!-- Shown in place of the row-wide sign-in button once the user has
++             signed out, mirroring the account menu's signed-out card. -->
++        <hbox id="appMenu-fxa-signed-out-row"
++              align="center"
++              flex="1"
++              hidden="true">
++          <html:img class="fxa-menu-signed-out-avatar"
++                    alt=""
++                    src="chrome://browser/skin/fxa/avatar-empty.svg"/>
++          <vbox class="fxa-menu-signed-out-text" flex="1">
++            <label id="appMenu-fxa-signed-out-title"
++                   class="fxa-menu-signed-out-email"/>
++            <description id="appMenu-fxa-signed-out-message"
++                         class="fxa-menu-signed-out-message"/>
++          </vbox>
++          <html:moz-button id="appMenu-fxa-signed-out-sign-in-button"/>
++        </hbox>
++        <html:moz-button id="appMenu-nova-fxa-label"/>
++      </toolbaritem>
++      <hbox id="appMenu-fxa-sign-in-promo"
++            align="center"
++            closemenu="none">
++        <html:img class="fxa-menu-sign-in-promo-image"
++                  alt=""
++                  src="chrome://browser/content/kit-signed-out.svg"/>
++        <vbox class="fxa-menu-sign-in-promo-text" flex="1">
++          <label class="fxa-menu-sign-in-promo-heading"
++                 data-l10n-id="appmenu-fxa-sign-in-promo-heading2"/>
++          <html:a id="appMenu-fxa-sign-in-promo-link"
++                  class="fxa-menu-sign-in-promo-link"
++                  role="link"
++                  data-l10n-id="appmenu-fxa-sign-in-promo-link"/>
++        </vbox>
++        <html:moz-button type="ghost"
++                         size="small"
++                         id="appMenu-fxa-sign-in-promo-dismiss-button"
++                         iconsrc="chrome://global/skin/icons/close.svg"
++                         data-l10n-id="appmenu-fxa-sign-in-promo-dismiss-button"/>
++      </hbox>
++      <toolbarseparator id="appMenu-fxa-separator" class="proton-zap"/>
++      <toolbarbutton id="appMenu-save-file-button2"
++                     class="subviewbutton"
++                     data-l10n-id="appmenuitem-save-page"
++                     key="key_savePage"
++                     command="Browser:SavePage"/>
++      <toolbarbutton id="appMenu-translate-button"
++                     class="subviewbutton"
++                     data-l10n-id="appmenuitem-translate"
++                     command="cmd_translate"/>
++      <toolbarseparator/>
+       <toolbarbutton id="appmenu-moreTools-button"
+                      class="subviewbutton"
+                      data-l10n-id="appmenu-customizetoolbar"

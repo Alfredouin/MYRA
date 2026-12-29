@@ -1,0 +1,14 @@
+diff --git a/browser/components/sessionstore/TabGroupState.sys.mjs b/browser/components/sessionstore/TabGroupState.sys.mjs
+index cc64fa43f5e142e7a4d91422d980872b808fde2d..a4931b2be14bcc01da1c076828e4f40470e6c40e 100644
+--- a/browser/components/sessionstore/TabGroupState.sys.mjs
++++ b/browser/components/sessionstore/TabGroupState.sys.mjs
+@@ -93,6 +93,9 @@ class _TabGroupState {
+    */
+   collect(tabGroup) {
+     return {
++      pinned: tabGroup.pinned,
++      essential: tabGroup.essential,
++      splitView: tabGroup.hasAttribute("split-view-group"),
+       id: tabGroup.id,
+       name: tabGroup.label,
+       color: tabGroup.color,

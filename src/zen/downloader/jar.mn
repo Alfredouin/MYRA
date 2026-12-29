@@ -1,0 +1,13 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+browser.jar:
+  content/browser/zen-components/core-downloader-icon.svg (core-downloader-icon.svg)
+  content/browser/zen-components/core-download-info.html (core-download-info.html)
+  content/browser/zen-components/core-download-info.js (core-download-info.js)
+  content/browser/zen-components/core-download-progress.html (core-download-progress.html)
+  content/browser/zen-components/core-download-progress.js (core-download-progress.js)
+  content/browser/zen-components/core-downloads.html (core-downloads.html)
+  content/browser/zen-components/core-downloads.js (core-downloads.js)
+  content/browser/zen-styles/core-downloads.css (core-downloads.css)

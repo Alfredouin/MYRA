@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- 7 Dec 2026, 9.53 recording: the page the browser starts on when
+     "New tab (⌘T) opens" is Floating Search: completely empty, the same
+     plain colour as the New Tab page, dark or light with the browser. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>New Tab</title>
+    <style>
+      :root { color-scheme: light dark; height: 100%; background: light-dark(rgb(248, 246, 250), rgb(22, 22, 26)); }
+      body { margin: 0; height: 100%; background: inherit; }
+    </style>
+  </head>
+  <body></body>
+</html>

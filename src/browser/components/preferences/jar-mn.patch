@@ -1,0 +1,12 @@
+diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
+index 1fd3a8059cefd62cab86098121fb312a88990824..66cfb7a4e448f94e557716251bf459875fe6a135 100644
+--- a/browser/components/preferences/jar.mn
++++ b/browser/components/preferences/jar.mn
+@@ -68,5 +68,7 @@ browser.jar:
+    content/browser/preferences/widgets/sync-engines-list.css          (widgets/sync-engine-list/sync-engines-list.css)
+    content/browser/preferences/widgets/update-information.mjs          (widgets/update-information/update-information.mjs)
+    content/browser/preferences/widgets/update-information.css          (widgets/update-information/update-information.css)
++
++   content/browser/preferences/zen-settings.js
+    content/browser/preferences/widgets/update-state.mjs          (widgets/update-state/update-state.mjs)
+    content/browser/preferences/widgets/update-state.css          (widgets/update-state/update-state.css)

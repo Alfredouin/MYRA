@@ -1,0 +1,181 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The Essential or pinned tab you are on, in the Essentials arrow's place
+ * (owner, 28 Dec 2026): eight looks, CorePinnedSeat in core-pinned-arrow.js.
+ * Shared by the window and the pictures in Settings > Tabs > Arrow, which
+ * both set --seat-fill and --seat-ink (the open tab's colours). */
+.core-seat {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  gap: 7px;
+  font: 500 13px -apple-system, system-ui, sans-serif;
+  white-space: nowrap;
+
+  /* The icon and the name: the edge uncovers them as the tile grows. */
+  & .core-seat-face {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    min-width: 0;
+    overflow: hidden;
+  }
+  & .core-seat-gone { position: absolute; pointer-events: none; }
+  & :is(.core-seat-tab, .core-seat-name, .core-seat-arrow) { flex: none; }
+  & img {
+    display: block;
+    pointer-events: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+  & .core-seat-name {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .core-seat-arrow {
+    display: grid;
+    opacity: 0.7;
+    transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+  }
+
+  /* 1 and 2: the open tab's own shape; one piece with the address row when
+   * the open tab is ([joined]). */
+  &:is([data-look="tab"], [data-look="small"]) {
+    height: 30px;
+    padding-inline: calc(10px + var(--seat-l, 0px)) 10px;
+    color: var(--seat-ink);
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 0 var(--seat-l, 0px);
+      border-radius: var(--seat-r, 8px);
+      corner-shape: var(--seat-corner, superellipse(var(--zen-squircle-value)));
+      background: var(--seat-fill);
+      box-shadow: var(--seat-edge, none);
+    }
+    /* Opera One's bar beside it. */
+    &:not([joined])::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--seat-bar, none);
+    }
+    &[joined] {
+      align-self: flex-end;
+      height: 34px;
+
+      &::before { inset: 0 0 -1px; border-radius: 10px 10px 0 0; box-shadow: none; }
+      /* Its two feet. Drawn, not masked: a mask on a moving piece leaves
+       * half of it behind on screen. */
+      &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: auto -10px -1px;
+        height: 10px;
+        background:
+          radial-gradient(circle at 0 0, transparent 9.5px, var(--seat-fill) 10px) left / 10px 10px no-repeat,
+          radial-gradient(circle at 100% 0, transparent 9.5px, var(--seat-fill) 10px) right / 10px 10px no-repeat;
+      }
+    }
+  }
+
+  /* 3: a line under it, as under a group. */
+  &[data-look="underline"] {
+    align-self: stretch;
+    padding-inline: 6px;
+    box-shadow: inset 0 -2.5px 0 var(--ba-ui-accent);
+  }
+
+  /* 4: a soft pill. */
+  &[data-look="pill"] {
+    height: 28px;
+    padding-inline: 8px 10px;
+    border-radius: 14px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  /* 5: the icon and the arrow, side by side in one outline. */
+  &[data-look="split"] {
+    height: 28px;
+    gap: 0;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 32%, transparent);
+
+    & .core-seat-tab { padding-inline: 8px; }
+    & .core-seat-arrow {
+      place-items: center;
+      height: 100%;
+      padding-inline: 6px;
+      border-inline-start: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+    }
+  }
+
+  /* 7: a chip in the browser's colour, like a group's name. */
+  &[data-look="chip"] {
+    height: 26px;
+    padding-inline: 6px 8px;
+    border-radius: 7px;
+    background: var(--ba-ui-accent);
+    color: var(--core-strong-ink);
+  }
+
+  /* 8: your Essentials side by side; the one you are on is lit. */
+  &[data-look="dock"] {
+    height: 30px;
+    gap: 2px;
+    padding-inline: 3px;
+    border-radius: 10px;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+
+    & .core-seat-tab {
+      position: relative;
+      padding: 4px;
+      border-radius: 7px;
+      transition: background-color 0.15s;
+
+      & img { opacity: 0.6; transition: opacity 0.25s; }
+      &:not([on]):hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+      &:is([on], :hover) img { opacity: 1; }
+    }
+    & .core-seat-light {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: color-mix(in srgb, currentColor 24%, transparent);
+      translate: calc(var(--at) * 26px);
+      transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+
+  /* 10: a round icon in a thin ring. */
+  &[data-look="ring"] {
+    gap: 5px;
+
+    & .core-seat-tab {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px var(--ba-ui-accent);
+    }
+    & img { border-radius: 50%; }
+  }
+}

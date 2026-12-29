@@ -1,0 +1,698 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.tab-group-line {
+  display: none !important;
+}
+
+:root,
+/* Add zen-folder so that accent color changes done to each
+ * specific space is applied. */
+zen-folder {
+  --zen-folder-behind-bgcolor: light-dark(color-mix(in srgb, var(--zen-primary-color) 60%, gray), color-mix(in srgb, var(--zen-primary-color) 60%, #c1c1c1));
+  --zen-folder-front-bgcolor: light-dark(color-mix(in srgb, var(--zen-primary-color), white 70%), color-mix(in srgb, var(--zen-primary-color), black 40%));
+  --zen-folder-stroke: light-dark(color-mix(in srgb, var(--zen-primary-color) 50%, black), color-mix(in srgb, var(--zen-colors-primary) 15%, #ebebeb));
+}
+
+/* a folder with its own colour (right-click > Folder Colour). */
+zen-folder[core-folder-color] {
+  --zen-folder-behind-bgcolor: color-mix(in srgb, var(--core-folder-color) 85%, black);
+  --zen-folder-front-bgcolor: light-dark(color-mix(in srgb, var(--core-folder-color), white 35%), var(--core-folder-color));
+  --zen-folder-stroke: color-mix(in srgb, var(--core-folder-color) 55%, black);
+}
+
+zen-folder {
+  display: flex;
+  flex-direction: column;
+  visibility: visible;
+
+  -moz-window-dragging: no-drag;
+  transition: var(--zen-tabbox-element-indent-transition);
+
+  :root[zen-sidebar-expanded="true"] & {
+    margin-inline-start: var(--zen-folder-indent) !important;
+  }
+
+  &[selected] > .tab-group-label-container::before {
+    background-color: var(--zen-toolbar-element-bg-hover);
+  }
+
+  &[collapsed][has-active] {
+    @media (prefers-reduced-motion: no-preference) {
+      #tabbrowser-tabs[movingtab] &:not(:active) {
+        transition: var(--tab-dragover-transition);
+      }
+    }
+  }
+
+  :root:not([zen-sidebar-expanded]) & {
+    width: var(--tab-min-width) !important;
+    margin: 0 !important;
+
+    & .tab-group-label {
+      visibility: hidden !important;
+    }
+  }
+
+  & > .tab-group-container {
+    :root[zen-sidebar-expanded] & > * {
+      --zen-folder-indent: 14px; /* Can get overriden by the JS */
+      margin-inline-start: var(--zen-folder-indent) !important;
+    }
+
+    & > zen-folder {
+      transition: var(--zen-tabbox-element-indent-transition);
+    }
+
+    & > tab::before {
+      background: none !important;
+    }
+  }
+
+  margin: 0 var(--tab-margin-block);
+  margin-inline-end: 0;
+
+  & > .tab-group-label-container {
+    flex: 0 0 auto !important;
+    top: 0 !important;
+    --tab-group-color-pale: transparent !important;
+    --tab-group-color: transparent !important;
+    padding-block-end: 0 !important;
+    margin: 0 !important;
+    height: calc(var(--tab-margin-block) * 2 + var(--tab-min-height));
+    padding-inline: var(--tab-group-label-padding);
+
+    :root[zen-sidebar-expanded="true"] & {
+      padding-inline-end: calc(var(--tab-group-label-padding) * 2);
+    }
+
+    align-items: center;
+    font-weight: 600;
+
+    :root:not([zen-sidebar-expanded]) {
+      width: var(--tab-min-width) !important;
+    }
+
+    .tab-group-folder-icon {
+      width: 28px;
+      height: 28px;
+      align-content: center;
+      position: absolute;
+      pointer-events: none;
+
+      :root[zen-sidebar-expanded] & {
+        left: 5px;
+      }
+
+      & svg {
+        filter: contrast(125%);
+        transform: translate(-1px, -1px);
+
+        :root:not([zen-sidebar-expanded]) & {
+          transition: transform 0.1s ease;
+
+          &[state="open"] {
+            transform: translate(-2px);
+          }
+        }
+
+        & image {
+          fill-opacity: 0.9;
+          -moz-context-properties: fill, fill-opacity;
+          fill: color-mix(in srgb, var(--zen-folder-stroke) 50%, currentColor);
+          transform: translate(8.5px, 10.5px);
+        }
+
+%include zen-folder-icon.inc.css
+
+        & .icon {
+          opacity: 1;
+        }
+
+        & .dots {
+          opacity: 0;
+        }
+
+        &[active="true"] .icon {
+          opacity: 0;
+        }
+
+        &[active="true"] .dots {
+          opacity: 1;
+        }
+      }
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: calc(100% - 4px);
+      height: calc(100% - 4px);
+      background-color: transparent;
+      border-radius: var(--border-radius-medium);
+      z-index: -1;
+    }
+
+    &:hover::before {
+      background-color: var(--tab-background-color-hover) !important;
+    }
+
+    &:after {
+      display: none;
+    }
+
+    & > label,
+    & > #tab-label-input {
+      padding: 0 0 0 32px !important;
+    }
+
+    & > label {
+      width: 100% !important;
+      border: none !important;
+      color: var(--toolbar-color) !important;
+      margin: 0 !important;
+      font-weight: 600;
+      align-self: center !important;
+      text-align: start;
+      align-content: center;
+      height: 100% !important;
+
+      :root:not([zen-sidebar-expanded]) & {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      &[live-folder-animation] {
+        background: linear-gradient(270deg, var(--sidebar-text-color), color-mix(in srgb, var(--sidebar-text-color) 25%, transparent));
+        background-size: 400%;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+    }
+
+    .tab-reset-button[live-folder-action] {
+      list-style-image: url("chrome://browser/skin/zen-icons/security-broken.svg");
+      display: flex;
+      opacity: 1;
+    }
+  }
+
+  :root[zen-sidebar-expanded] &[has-active] > .tab-group-label-container:hover .tab-reset-button {
+    display: flex;
+  }
+}
+
+zen-workspace[collapsedpinnedtabs] .zen-workspace-pinned-tabs-section,
+zen-folder[collapsed] > .tab-group-container {
+  overflow-y: clip;
+}
+
+/* Tabs popup */
+#zen-folder-tabs-popup {
+  --panel-padding: 0;
+  width: 250px;
+
+  & #zen-folder-tabs-search-no-results {
+    height: 100%;
+    align-items: center;
+    text-align: center;
+    padding: 2em 0;
+    justify-content: center;
+    max-width: calc(100% - 10px);
+    margin: 0 auto;
+  }
+}
+
+#zen-folder-tabs-popup * {
+  max-width: -moz-available;
+}
+
+#zen-folder-tabs-popup .tabs-list-header {
+  display: flex;
+  flex-direction: row;
+  padding: 6px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor, transparent 90%);
+}
+
+#zen-folder-tabs-popup #zen-folder-tabs-list-search {
+  background-color: transparent;
+  border: none !important;
+  outline: none !important;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#zen-folder-tabs-list {
+  padding: 0 4px;
+  max-height: 263px;
+  overflow-y: auto;
+}
+
+#zen-folder-tabs-popup .zen-folder-tabs-list-search-icon {
+  width: var(--size-item-small);
+  height: var(--size-item-small);
+  margin: 10px 2px 10px 10px;
+  -moz-context-properties: fill;
+  fill: currentColor;
+  opacity: 0.7;
+}
+
+.folders-tabs-list-item-icon {
+  width: var(--size-item-small);
+  height: var(--size-item-small);
+  flex-shrink: 0;
+  margin-inline-end: 10px;
+  margin-inline-start: 4px;
+  fill: currentColor;
+  -moz-context-properties: fill;
+}
+
+.folders-tabs-list-item-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  color: var(--toolbox-textcolor);
+}
+
+.folders-tabs-list-item-label,
+.tab-list-item-secondary-label {
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 250px;
+  color: light-dark(black, white);
+}
+
+.tab-list-item-secondary-label {
+  opacity: 0.6;
+  font-size: 0.7em;
+  font-weight: 500;
+}
+
+#zen-folder-tabs-popup .tabs-list-scrollbox {
+  overflow: scroll;
+}
+
+.folders-tabs-list-item {
+  position: relative;
+  border-radius: var(--zen-border-radius);
+  cursor: default;
+}
+
+.folders-tabs-list-item-content {
+  position: relative;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  direction: ltr;
+  padding: 0 var(--tab-padding-inline);
+  border-radius: 6px;
+  margin: 4px 0;
+
+  .folders-tabs-list-item[selected] & {
+    background-color: color-mix(in srgb, currentColor, transparent 90%);
+  }
+
+  &:last-child {
+    border-bottom-left-radius: max(calc(var(--panel-border-radius) - 2px), 4px);
+    border-bottom-right-radius: max(calc(var(--panel-border-radius) - 2px), 4px);
+  }
+
+  &:first-child {
+    border-top-left-radius: max(calc(var(--panel-border-radius) - 2px), 4px);
+    border-top-right-radius: max(calc(var(--panel-border-radius) - 2px), 4px);
+  }
+}
+
+.tab-group-overflow-count-container {
+  display: none !important;
+}
+
+:root:not([zen-sidebar-expanded]) {
+  & #context_zenFolderRename {
+    display: none !important;
+  }
+}
+
+/* ---- Folder look (Settings > Sidebar & Tabs) ----------------
+ * Looks for the panel that opens beside a folder. The panel opens and
+ * closes with its usual animation in every look. */
+
+/* Matching the browser's colours (Settings > Search), it takes them. */
+:root[ba-search-match] #zen-folder-tabs-popup#zen-folder-tabs-popup[nonnative] {
+  /* The system's frosted menu material paints over any colour: off, so the
+     theme colour shows (and stronger than zen-panel-ui.css's "menu"). */
+  appearance: none !important;
+  background-color: var(--ba-search-accent) !important;
+  color: var(--ba-search-ink) !important;
+
+  & .folders-tabs-list-item-label,
+  & .tab-list-item-secondary-label,
+  & .folders-tabs-list-item-labels {
+    color: var(--ba-search-ink);
+  }
+}
+
+/* Glass: see-through and bright, with a light edge and a soft shine
+   across the top (Classic is the system's frosted material). */
+#zen-folder-tabs-popup#zen-folder-tabs-popup[nonnative][ba-look="glass"] {
+  --panel-border-radius: 18px;
+  --arrowpanel-border-radius: 18px;
+  /* Its own glass (the system material would paint over the shine). */
+  appearance: none !important;
+  background-color: light-dark(rgba(255, 255, 255, 0.62), rgba(36, 36, 42, 0.62)) !important;
+  border-radius: 18px;
+  background-image:
+    linear-gradient(170deg, light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.16)) 0%, transparent 38%),
+    linear-gradient(light-dark(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.05)), transparent) !important;
+  outline: 1px solid light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.22));
+  outline-offset: -1px;
+
+  & .tabs-list-header {
+    border-bottom-color: light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.14));
+  }
+  & .folders-tabs-list-item[selected] .folders-tabs-list-item-content,
+  & .folders-tabs-list-item-content:hover {
+    background-color: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12));
+  }
+}
+:root[ba-search-match] #zen-folder-tabs-popup#zen-folder-tabs-popup[nonnative][ba-look="glass"] {
+  background-color: color-mix(in srgb, var(--ba-search-accent) 62%, transparent) !important;
+}
+
+/* Spotlight: wider and rounder, a big search, tall rows. */
+#zen-folder-tabs-popup[ba-look="spotlight"] {
+  width: 340px;
+  --panel-border-radius: 22px;
+  --arrowpanel-border-radius: 22px;
+
+  & #zen-folder-tabs-list-search {
+    font-size: 1.25em;
+  }
+  & .zen-folder-tabs-list-search-icon {
+    width: 20px;
+    height: 20px;
+    margin: 14px 4px 14px 14px;
+  }
+  & .folders-tabs-list-item-content {
+    height: 48px;
+    border-radius: 14px;
+  }
+  & .folders-tabs-list-item-label {
+    font-size: 1.05em;
+  }
+}
+
+/* Grid (Customize > Folders > Folder look > Layout): pages as tiles, three
+ * a row, icon on top and the name under it. */
+#zen-folder-tabs-popup[bafl-grid] {
+
+  & #zen-folder-tabs-list {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+  }
+  & .folders-tabs-list-item[hidden] {
+    display: none;
+  }
+  & .folders-tabs-list-item-content {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    height: 84px;
+    margin: 0;
+    padding: 6px;
+    border-radius: 14px;
+    background-color: color-mix(in srgb, currentColor 6%, transparent);
+  }
+  & .folders-tabs-list-item[selected] .folders-tabs-list-item-content,
+  & .folders-tabs-list-item-content:hover {
+    background-color: color-mix(in srgb, currentColor 16%, transparent);
+  }
+  & .folders-tabs-list-item-icon {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+  }
+  & .folders-tabs-list-item {
+    min-width: 0;
+  }
+  & .folders-tabs-list-item-labels {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+  }
+  & .folders-tabs-list-item-label {
+    width: auto;
+    max-width: 100%;
+    text-align: center;
+    font-size: 0.82em;
+  }
+  & .tab-list-item-secondary-label {
+    display: none;
+  }
+}
+
+/* ---- Folder icon (Settings > Sidebar & Tabs) ----------------
+ * Designs drawn in the folder's own icon (ZenFolder.mjs); each opens and
+ * closes with the folder ([state="open"] / "close"). */
+.tab-group-folder-icon svg {
+  & .ba-style,
+  & .ba-style * {
+    transition:
+      transform 0.32s cubic-bezier(0.42, 0, 0, 1),
+      opacity 0.32s cubic-bezier(0.42, 0, 0, 1),
+      stroke-dashoffset 0.4s cubic-bezier(0.42, 0, 0, 1);
+    transform-box: view-box;
+  }
+  & .ba-style {
+    display: none;
+  }
+}
+/* Any design other than Classic hides Zen's own drawing. */
+:root[ba-folder-icon]:not([ba-folder-icon="classic"]) .tab-group-folder-icon svg {
+  & > .back,
+  & > .front,
+  & > .dots {
+    display: none;
+  }
+}
+:root[ba-folder-icon="solid"] .tab-group-folder-icon svg .ba-solid,
+:root[ba-folder-icon="paper"] .tab-group-folder-icon svg .ba-paper,
+:root[ba-folder-icon="stack"] .tab-group-folder-icon svg .ba-stack,
+:root[ba-folder-icon="box"] .tab-group-folder-icon svg .ba-box,
+:root[ba-folder-icon="badge"] .tab-group-folder-icon svg .ba-badge,
+:root[ba-folder-icon="arrow"] .tab-group-folder-icon svg .ba-arrow {
+  display: inline;
+}
+/* Designs with no room for the folder's small custom icon hide it. */
+:root:is([ba-folder-icon="paper"], [ba-folder-icon="stack"], [ba-folder-icon="badge"], [ba-folder-icon="arrow"]) .tab-group-folder-icon svg .icon {
+  display: none;
+}
+
+
+/* Solid: the front swings down to show the inside. */
+.tab-group-folder-icon svg .ba-s-front {
+  transform-origin: 14px 22.4px;
+}
+.tab-group-folder-icon svg[state="open"] .ba-s-front {
+  transform: scaleY(0.58) skewX(-10deg);
+}
+
+/* Paper: a sheet slides up out of the folder. */
+.tab-group-folder-icon svg[state="open"] .ba-p-sheet {
+  transform: translateY(-4.5px);
+}
+
+/* Stack: the cards fan out. */
+.tab-group-folder-icon svg :is(.ba-k-1, .ba-k-2, .ba-k-3) {
+  transform-origin: 14px 21.5px;
+}
+.tab-group-folder-icon svg .ba-k-1 {
+  transform: translate(2.6px, -2.6px);
+}
+.tab-group-folder-icon svg .ba-k-2 {
+  transform: translate(1.3px, -1.3px);
+}
+.tab-group-folder-icon svg[state="open"] .ba-k-1 {
+  transform: rotate(-16deg) scale(0.88);
+}
+.tab-group-folder-icon svg[state="open"] .ba-k-2 {
+  transform: rotate(14deg) scale(0.88);
+}
+.tab-group-folder-icon svg[state="open"] .ba-k-3 {
+  transform: scale(0.88);
+}
+
+/* Box: the lid lifts and tilts. */
+.tab-group-folder-icon svg .ba-b-lid {
+  transform-origin: 6px 11px;
+}
+.tab-group-folder-icon svg[state="open"] .ba-b-lid {
+  transform: translate(-0.5px, -2.5px) rotate(-20deg);
+}
+
+/* Badge: a ring fills around it. */
+.tab-group-folder-icon svg .ba-g-ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform-origin: 14px 14px;
+  transform: rotate(-90deg);
+}
+.tab-group-folder-icon svg[state="open"] .ba-g-ring {
+  stroke-dashoffset: 0;
+}
+
+/* Arrow: turns down when open. */
+.tab-group-folder-icon svg .ba-a-chevron {
+  transform-origin: 14px 14px;
+}
+.tab-group-folder-icon svg[state="open"] .ba-a-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-group-folder-icon svg :is(.ba-style, .ba-style *) {
+    transition-duration: 0s;
+  }
+}
+
+
+/* ---- Customize > Folders > Folder look options (21 Nov) ------
+ * Only the options you changed are set (ZenFolders.mjs,
+ * #applyFolderPanelDesign), each as a "bafl-" attribute on the panel with
+ * its value in a variable; the rest stays as the look has it. */
+#zen-folder-tabs-popup#zen-folder-tabs-popup {
+  &[bafl-width] {
+    width: var(--bafl-width) !important;
+  }
+  &[bafl-radius] {
+    --panel-border-radius: var(--bafl-radius) !important;
+    --arrowpanel-border-radius: var(--bafl-radius) !important;
+    border-radius: var(--bafl-radius);
+  }
+  &[bafl-pad] #zen-folder-tabs-list {
+    padding: var(--bafl-pad) !important;
+  }
+  &[bafl-row] .folders-tabs-list-item-content {
+    height: var(--bafl-row) !important;
+  }
+  &[bafl-grid][bafl-row] .folders-tabs-list-item-content {
+    height: calc(var(--bafl-row) + 44px) !important;
+  }
+  &[bafl-row-radius] .folders-tabs-list-item-content {
+    border-radius: var(--bafl-row-radius) !important;
+  }
+  &[bafl-icon] .folders-tabs-list-item-icon {
+    width: var(--bafl-icon) !important;
+    height: var(--bafl-icon) !important;
+  }
+  &[bafl-font] .folders-tabs-list-item-label {
+    font-size: var(--bafl-font) !important;
+  }
+  &[bafl-nosearch] .tabs-list-header {
+    display: none !important;
+  }
+  &[bafl-search-size] #zen-folder-tabs-list-search {
+    font-size: var(--bafl-search-size);
+  }
+  &[bafl-search-size] .zen-folder-tabs-list-search-icon {
+    width: calc(var(--bafl-search-size) * 1.2) !important;
+    height: calc(var(--bafl-search-size) * 1.2) !important;
+  }
+  /* Your own background colour (or how solid the look's is): the system's
+   * frosted material would paint over it, so it is off. */
+  &[nonnative][bafl-bg] {
+    appearance: none !important;
+    background-color: color-mix(in srgb, var(--bafl-bg) var(--bafl-opacity, 100%), transparent) !important;
+    /* Painted by the panel itself, so it takes the panel's corners (it
+     * was a square box). */
+    border-radius: var(--bafl-radius, var(--arrowpanel-border-radius, 12px));
+  }
+  &[bafl-shine] {
+    background-image: linear-gradient(170deg, light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.16)) 0%, transparent 38%) !important;
+  }
+  &[bafl-noshine] {
+    background-image: none !important;
+  }
+  &[bafl-noborder] {
+    --arrowpanel-border-color: transparent;
+    --panel-border-color: transparent !important;
+    outline: none !important;
+  }
+  &[bafl-border] {
+    outline: 1px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16));
+    outline-offset: -1px;
+  }
+  &[bafl-noshadow] {
+    -moz-window-shadow: none !important;
+    --panel-shadow: none;
+  }
+  /* The page you are on, and the one under the mouse. */
+  &[bafl-sel-effect] :is(.folders-tabs-list-item[selected] .folders-tabs-list-item-content, .folders-tabs-list-item-content:hover) {
+    box-shadow: none !important;
+  }
+  &[bafl-sel-effect="tint"] :is(.folders-tabs-list-item[selected] .folders-tabs-list-item-content, .folders-tabs-list-item-content:hover) {
+    background-color: color-mix(in srgb, var(--bafl-sel) 16%, transparent) !important;
+  }
+  &[bafl-sel-effect="fill"] :is(.folders-tabs-list-item[selected] .folders-tabs-list-item-content, .folders-tabs-list-item-content:hover) {
+    background-color: var(--bafl-sel) !important;
+    & :is(.folders-tabs-list-item-label, .tab-list-item-secondary-label) {
+      color: var(--bafl-sel-ink) !important;
+    }
+  }
+  &[bafl-sel-effect="outline"] :is(.folders-tabs-list-item[selected] .folders-tabs-list-item-content, .folders-tabs-list-item-content:hover) {
+    background-color: color-mix(in srgb, var(--bafl-sel) 7%, transparent) !important;
+    box-shadow: inset 0 0 0 1.5px var(--bafl-sel) !important;
+  }
+}
+
+/* ---- Customize > Folders > Folder icon options (21 Nov) ----- */
+:root[ba-fi-color] zen-folder:not([core-folder-color]) {
+  --zen-folder-behind-bgcolor: color-mix(in srgb, var(--ba-fi-color) 85%, black);
+  --zen-folder-front-bgcolor: light-dark(color-mix(in srgb, var(--ba-fi-color), white 35%), var(--ba-fi-color));
+  /* Light lines in dark mode, or they vanish on a dark sidebar. */
+  --zen-folder-stroke: light-dark(color-mix(in srgb, var(--ba-fi-color) 55%, black), color-mix(in srgb, var(--ba-fi-color) 70%, white));
+}
+/* Outline only wins over any colour (the space's, yours, a folder's own). */
+:root[ba-fi-outline] zen-folder {
+  --zen-folder-behind-bgcolor: transparent !important;
+  --zen-folder-front-bgcolor: transparent !important;
+}
+.tab-group-folder-icon svg {
+  scale: var(--ba-fi-scale, 1);
+
+  & :is(g, rect, path, circle) {
+    transition-duration: var(--ba-fi-speed, 0.32s) !important;
+  }
+  & [style*="stroke-width: 0.9px"] { stroke-width: calc(0.9px * var(--ba-fi-stroke, 1)) !important; }
+  & [style*="stroke-width: 1.1px"] { stroke-width: calc(1.1px * var(--ba-fi-stroke, 1)) !important; }
+  & [style*="stroke-width: 1.2px"] { stroke-width: calc(1.2px * var(--ba-fi-stroke, 1)) !important; }
+  & [style*="stroke-width: 1.3px"] { stroke-width: calc(1.3px * var(--ba-fi-stroke, 1)) !important; }
+  & [style*="stroke-width: 1.5px"] { stroke-width: calc(1.5px * var(--ba-fi-stroke, 1)) !important; }
+  & [style*="stroke-width: 1.6px"] { stroke-width: calc(1.6px * var(--ba-fi-stroke, 1)) !important; }
+  & [style*="stroke-width: 2.2px"] { stroke-width: calc(2.2px * var(--ba-fi-stroke, 1)) !important; }
+}
+:root[ba-fi-noicon] .tab-group-folder-icon svg .icon {
+  display: none !important;
+}
+/* No opening animation: the open icon stays as it is closed. */
+:root[ba-fi-still] .tab-group-folder-icon svg[state="open"] {
+  & :is(.back, .front, .dots, .icon, .ba-s-front, .ba-p-sheet, .ba-k-3, .ba-b-lid, .ba-a-chevron) {
+    transform: none !important;
+  }
+  & .ba-k-1 { transform: translate(2.6px, -2.6px) !important; }
+  & .ba-k-2 { transform: translate(1.3px, -1.3px) !important; }
+  & .ba-g-ring { stroke-dashoffset: 100 !important; transform: rotate(-90deg) !important; }
+}

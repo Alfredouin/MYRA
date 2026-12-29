@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: data: blob: https: http: moz-remote-image: page-icon: cached-favicon:; connect-src https: http: blob:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Media Dock</title>
+    <link rel="icon" href="chrome://browser/content/zen-components/plugin-icons/later.svg" />
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-later.css" />
+    <script type="module" src="chrome://browser/content/zen-components/core-later.js"></script>
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <header id="top">
+      <div class="brand">
+        <span class="brand-mark"><img src="chrome://browser/content/zen-components/core-later-icon.svg" alt="" /></span>
+        <div class="brand-text">
+          <h1>Media Dock</h1>
+          <span id="summary" class="soft"></span>
+        </div>
+      </div>
+      <label class="search"><span class="search-ico" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search titles, sites, channels" autocomplete="off" spellcheck="false" /><kbd>/</kbd></label>
+    </header>
+    <nav id="bar">
+      <div class="seg" id="group" role="tablist" aria-label="Group by">
+        <span class="seg-label">Group by</span>
+        <button data-v="day">Day</button>
+        <button data-v="session">Session</button>
+        <button data-v="site">Site</button>
+        <button data-v="name">Name</button>
+        <i class="seg-pill" aria-hidden="true"></i>
+      </div>
+      <div class="chips" id="show">
+        <button data-v="all">All</button>
+        <button data-v="video">Videos</button>
+        <button data-v="link">Links</button>
+        <button data-v="watched">Watched</button>
+      </div>
+      <span class="grow"></span>
+      <div class="seg small" id="size" aria-label="Card size">
+        <button data-v="big" title="Big cards">▦</button>
+        <button data-v="list" title="List">☰</button>
+        <i class="seg-pill" aria-hidden="true"></i>
+      </div>
+      <div class="seg small" id="scheme" aria-label="Light or dark">
+        <button data-v="auto" title="Auto: as MYRA is set">Auto</button>
+        <button data-v="light" title="Light">☀︎</button>
+        <button data-v="dark" title="Dark">☾</button>
+        <i class="seg-pill" aria-hidden="true"></i>
+      </div>
+      <button id="theme" class="ghost" title="Theme colour" aria-haspopup="true"><i class="theme-dot"></i>Theme</button>
+      <button id="select" class="ghost">Select</button>
+    </nav>
+    <div id="shell">
+      <aside id="side"></aside>
+      <main id="list"></main>
+    </div>
+    <div id="bulk" hidden></div>
+    <div id="toast" hidden></div>
+    <div id="theme-pop" popover="auto"></div>
+    <div id="folder-pop" popover="auto"></div>
+    <div id="look-pop" popover="auto"></div>
+  </body>
+</html>

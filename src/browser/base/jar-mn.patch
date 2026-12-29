@@ -1,0 +1,10 @@
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 769a943bea58760acaa79d8eec8a437b674084a9..a0b78740921bae0a3cfaa60b7264e2659366af75 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -106,3 +106,5 @@ browser.jar:
+ 
+ # L10n resources and overrides.
+ % override chrome://global/locale/appstrings.properties chrome://browser/locale/appstrings.properties
++
++#include content/zen-assets.jar.inc.mn

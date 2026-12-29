@@ -1,0 +1,12 @@
+diff --git a/toolkit/themes/shared/design-system/src/toolbar.css b/toolkit/themes/shared/design-system/src/toolbar.css
+index 8c091e37e93cd93f3eea711bd2fd55ccf3b8754d..11625ba1f488b2e3623d7baec5de3949e7a0e3a0 100644
+--- a/toolkit/themes/shared/design-system/src/toolbar.css
++++ b/toolkit/themes/shared/design-system/src/toolbar.css
+@@ -9,7 +9,6 @@
+   :root {
+     @media not (prefers-contrast) {
+       @media (prefers-color-scheme: light) {
+-        --toolbar-background-color: var(--color-white);
+       }
+     }
+   }

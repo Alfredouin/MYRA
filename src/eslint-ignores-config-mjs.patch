@@ -1,0 +1,13 @@
+diff --git a/eslint-ignores.config.mjs b/eslint-ignores.config.mjs
+index 45a0db2746ed4b78e1d4d2532e62b215dceca4ea..61cf4eeb1e41662d7aae0511f5a361982df61b3a 100644
+--- a/eslint-ignores.config.mjs
++++ b/eslint-ignores.config.mjs
+@@ -311,4 +311,8 @@ export default [
+   "dom/base/test/jsmodules/import_circular_1.mjs",
+   "dom/base/test/jsmodules/importmaps/multiple/import_circular.mjs",
+   "dom/base/test/jsmodules/importmaps/multiple/import_circular_1.mjs",
++
++  "zen/common/emojis/ZenEmojisData.min.mjs",
++  "zen/tests/**",
++  "zen/vendor/**",
+ ];

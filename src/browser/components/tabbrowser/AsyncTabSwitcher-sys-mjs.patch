@@ -1,0 +1,12 @@
+diff --git a/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs b/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs
+index 294ee4fa7ca9575d18959bb006cf5ba7b9c97b2c..5cafbed43bf4d50152e64c2c0ce2942df10e5261 100644
+--- a/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs
++++ b/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs
+@@ -944,6 +944,7 @@ export class AsyncTabSwitcher {
+       this.tabbrowser._printPreviewBrowsers.has(browser) ||
+       this.tabbrowser.splitViewBrowsers.includes(browser) ||
+       lazy.PictureInPicture.isOriginatingBrowser(browser)
++      || browser?.zenModeActive
+     );
+   }
+ 

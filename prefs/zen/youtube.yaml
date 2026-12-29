@@ -1,0 +1,44 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# YouTube Enhanced (native plugin).
+- name: core.youtube.enabled
+  value: true
+
+# false = YouTube keeps its own design; your canvas colour and tone stay.
+- name: core.youtube.redesign
+  value: true
+
+- name: core.youtube.accent
+  value: "#22368d"
+
+- name: core.youtube.columns
+  value: 5
+
+- name: core.youtube.slim-sidebar
+  value: true
+
+- name: core.youtube.spotlight
+  value: true
+
+- name: core.youtube.hide-shorts
+  value: false
+
+# 10 Dec 2026: false = hovering a video keeps the still thumbnail
+# (no moving preview).
+- name: core.youtube.hover-preview
+  value: true
+
+# Mesh canvas (11.04 recording): 2 or 3 soft colours, blended. Used when
+# core.youtube.accent is "mesh".
+- name: core.youtube.mesh
+  value: '{"dots":[{"c":"#3b5bdb","x":20,"y":25},{"c":"#9c36b5","x":80,"y":30},{"c":"#0ca678","x":50,"y":85}]}'
+
+# Its tone: YouTube's red in your colour.
+# "browser" follows the New Tab colour; otherwise a #rrggbb colour.
+- name: core.youtube-accent.enabled
+  value: true
+
+- name: core.youtube-accent.color
+  value: "browser"

@@ -1,0 +1,14 @@
+diff --git a/layout/painting/nsCSSRenderingBorders.cpp b/layout/painting/nsCSSRenderingBorders.cpp
+index fef78f86184a744e7fa858b995ff0afdef6fde2b..b3c5b907aa914b875656c0c4e6741ee1be3bd958 100644
+--- a/layout/painting/nsCSSRenderingBorders.cpp
++++ b/layout/painting/nsCSSRenderingBorders.cpp
+@@ -3619,7 +3619,8 @@ ImgDrawResult nsCSSBorderImageRenderer::CreateWebRenderCommands(
+     case StyleImage::Tag::Gradient: {
+       const StyleGradient& gradient = *mImageRenderer.GetGradientData();
+       nsCSSGradientRenderer renderer = nsCSSGradientRenderer::Create(
+-          aForFrame->PresContext(), aForFrame->Style(), gradient, mImageSize);
++          aForFrame->PresContext(), aForFrame->Style(), aForFrame, gradient,
++          mImageSize);
+ 
+       wr::ExtendMode extendMode;
+       nsTArray<wr::GradientStop> stops;

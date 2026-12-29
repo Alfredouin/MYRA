@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: data: blob:; style-src chrome: 'unsafe-inline'; connect-src https: http:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Untitled Easel</title>
+    <link rel="icon" href="chrome://browser/content/zen-components/core-easel-icon.svg" />
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-easel.css" />
+    <script defer src="chrome://browser/content/zen-components/core-easel.js"></script>
+  </head>
+  <body>
+    <div id="scroller">
+      <div id="page">
+        <div id="title-row">
+          <div id="title-box">
+            <input id="title" type="text" placeholder="Untitled Easel" spellcheck="false" maxlength="120" aria-label="Easel title" readonly />
+            <span id="title-measure" aria-hidden="true"></span>
+            <div id="title-tools" hidden>
+              <button id="title-add" type="button" data-label="Add Text Below" aria-label="Add text below"></button>
+              <button id="title-font" type="button" data-label="Title Style" aria-label="Title style">Aa</button>
+            </div>
+          </div>
+        </div>
+        <div id="paper" aria-label="Easel canvas" role="application"></div>
+      </div>
+    </div>
+
+    <div id="toolbar" role="toolbar" aria-label="Easel tools"></div>
+    <div id="more-wrap">
+      <button id="more" type="button" aria-label="Easel options"></button>
+      <div id="more-menu" role="menu" hidden></div>
+    </div>
+    <div id="object-menu" hidden></div>
+    <div id="capture-menu" role="menu" hidden></div>
+    <div id="context-menu" role="menu" hidden></div>
+    <div id="title-menu" role="menu" hidden></div>
+    <div id="zoom-badge" hidden></div>
+    <div id="tooltip" hidden></div>
+    <input id="file" type="file" accept="image/*" multiple hidden />
+  </body>
+</html>

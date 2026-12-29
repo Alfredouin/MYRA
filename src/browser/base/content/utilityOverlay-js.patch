@@ -1,0 +1,48 @@
+diff --git a/browser/base/content/utilityOverlay.js b/browser/base/content/utilityOverlay.js
+index 397864627f0cd0adb382450ce320fad6c15aadf2..d944fde7d6ab40eb126eee98e0d236ba756b6e30 100644
+--- a/browser/base/content/utilityOverlay.js
++++ b/browser/base/content/utilityOverlay.js
+@@ -424,14 +424,42 @@ function openAboutDialog() {
+   }
+ 
+   var win = BrowserWindowTracker.getTopWindow() || window;
+-  win.openDialog("chrome://browser/content/aboutDialog.xhtml", "", features);
++  win.openDialog(
++    "chrome://browser/content/zen-components/windows/zen-about.xhtml",
++    "",
++    features
++  );
+ }
+ 
+ function openReferralsPage() {
+   Referrals.openReferralsTab(window, "help_menu");
+ }
+ 
++/**
++ * settings open in their own window or tab (CoreSettings.sys.mjs)
++ * instead of the about:preferences page.
++ */
++const CORE_SETTINGS_PANES = {
++  paneGeneral: "general",
++  general: "general",
++  panePrivacy: "privacy",
++  privacy: "privacy",
++  paneSearch: "search",
++  search: "search",
++};
++
+ async function openPreferences(paneID, extraArgs) {
++  // open MYRA's settings, except for Firefox sub-pages that
++  // they do not have (those still open the full settings list).
++  if (
++    Services.prefs.getBoolPref("core.settings.window", true) &&
++    (!paneID || paneID in CORE_SETTINGS_PANES)
++  ) {
++    ChromeUtils.importESModule(
++      "chrome://browser/content/zen-components/CoreSettings.sys.mjs"
++    ).CoreSettings.open(CORE_SETTINGS_PANES[paneID]);
++    return;
++  }
+   // This function is duplicated from preferences.js.
+   function internalPrefCategoryNameToFriendlyName(aName) {
+     return (aName || "").replace(/^pane./, function (toReplace) {

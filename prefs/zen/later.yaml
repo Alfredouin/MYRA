@@ -1,0 +1,15 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Later (native plugin).
+- name: core.later.enabled
+  value: true
+
+# Which keys, held while clicking, save to Later: ctrl-alt, meta-alt, shift-alt.
+- name: core.later.shortcut
+  value: ctrl-alt
+
+# The Media Dock page: auto (as MYRA is set), light or dark.
+- name: core.later.page.scheme
+  value: auto

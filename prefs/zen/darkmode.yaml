@@ -1,0 +1,85 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Dark Mode (native plugin).
+- name: core.darkmode.enabled
+  value: true
+
+- name: core.darkmode.theme
+  value: slate
+
+- name: core.darkmode.brightness
+  value: 100
+
+- name: core.darkmode.contrast
+  value: 100
+
+- name: core.darkmode.sepia
+  value: 0
+
+- name: core.darkmode.grayscale
+  value: 0
+
+# How much pictures are dimmed (percent).
+- name: core.darkmode.dim-images
+  value: 0
+
+# Bolder text on dark pages (hundredths of a pixel).
+- name: core.darkmode.text-weight
+  value: 0
+
+# "always", or "dark": only while MYRA itself is dark.
+- name: core.darkmode.when
+  value: always
+
+- name: core.darkmode.where
+  value: every
+
+- name: core.darkmode.excluded
+  value: ""
+
+- name: core.darkmode.included
+  value: ""
+
+- name: core.darkmode.leave-dark
+  value: true
+
+# The browser app icon (Settings > Appearance): stable, light, beta, dev,
+# private, mono or custom.
+- name: core.app-icon
+  value: stable
+
+# Side Panels (native plugin).
+- name: core.sidepanels.enabled
+  value: true
+
+- name: core.sidepanels.panels
+  value: ""
+
+# Recently closed panel tabs (⌘⇧T), kept signed in.
+- name: core.sidepanels.closed
+  value: ""
+
+- name: core.sidepanels.active
+  value: ""
+
+# "right" or "left".
+- name: core.sidepanels.side
+  value: "right"
+
+- name: core.sidepanels.open
+  value: false
+
+- name: core.sidepanels.width
+  value: 420
+
+
+# plugins left out of the Plugins menu (comma list).
+- name: core.plugins.menu-hidden
+  value: ""
+
+# The Plugins menu's look (8.49 recording): "list" (Calm list) or "ring"
+# (Spark ring, always in the middle of the window).
+- name: core.plugins.menu-look
+  value: "list"

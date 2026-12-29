@@ -1,0 +1,10 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Later native plugin.
+        content/browser/zen-components/CoreLater.sys.mjs                            (../../zen/later/CoreLater.sys.mjs)
+        content/browser/zen-components/core-later.html                              (../../zen/later/core-later.html)
+        content/browser/zen-components/core-later.js                                (../../zen/later/core-later.js)
+        content/browser/zen-components/core-later-icon.svg                          (../../zen/later/core-later-icon.svg)
+        content/browser/zen-styles/core-later.css                                   (../../zen/later/core-later.css)

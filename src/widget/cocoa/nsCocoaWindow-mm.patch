@@ -1,0 +1,446 @@
+diff --git a/widget/cocoa/nsCocoaWindow.mm b/widget/cocoa/nsCocoaWindow.mm
+index 244a680ece5b49845ed74ab3d871b5c20cff1e3e..7a1d7de8b66db6e23383b3a6600c342ef93ffb96 100644
+--- a/widget/cocoa/nsCocoaWindow.mm
++++ b/widget/cocoa/nsCocoaWindow.mm
+@@ -75,6 +75,7 @@
+ #include "gfxPlatform.h"
+ #include "qcms.h"
+ 
++#import <objc/runtime.h>
+ #include <algorithm>
+ #include "mozilla/AutoRestore.h"
+ #include "mozilla/BasicEvents.h"
+@@ -91,9 +92,11 @@
+ #include "mozilla/StaticPrefs_mozilla.h"
+ #include "mozilla/StaticPrefs_ui.h"
+ #include "mozilla/StaticPrefs_widget.h"
++#include "mozilla/StaticPrefs_zen.h"
+ #include "mozilla/WritingModes.h"
+ #include "mozilla/dom/Document.h"
+ #include "mozilla/layers/CompositorBridgeChild.h"
++#include "mozilla/nsZenDragAndDrop.h"
+ #include "mozilla/widget/Screen.h"
+ 
+ #ifdef ACCESSIBILITY
+@@ -314,6 +317,14 @@ static void ManipulateViewWithoutNeedingDisplay(NSView* aView,
+ 
+   nsIWidget::SetCursor(aCursor);
+ 
++  // MYRA (26 Dec 8.27 recording): a page may only hide the pointer while the
++  // mouse is really over it. Behind a Picture-in-Picture window it gets no
++  // mouse moves, so nothing would show the pointer again.
++  if (aCursor.mDefaultCursor == eCursor_none &&
++      ChildViewMouseTracker::sLastMouseEventView != mChildView) {
++    return;
++  }
++
+   bool forceUpdate = mUpdateCursor;
+   mUpdateCursor = false;
+   if (mCustomCursorAllowed && NS_SUCCEEDED([MOZDynamicCursor.sharedInstance
+@@ -344,9 +355,9 @@ static void ManipulateViewWithoutNeedingDisplay(NSView* aView,
+ // during which we simply avoid triggering any CATransactions on a non-main
+ // thread (called "async" CATransactions here). This danger zone starts at the
+ // earliest opportunity at which we know about the size change, which is
+-// nsCocoaWindow::Resize, and ends at a point at which we know for sure that the
+-// paint has been handled completely, which is when we return to the event loop
+-// after layer display.
++// nsCocoaWindow::CocoaWindowDidResize, and ends at a point at which we know for
++// sure that the paint has been handled completely, which is when we return to
++// the event loop after layer display.
+ void nsCocoaWindow::SuspendAsyncCATransactions() {
+   if (mUnsuspendAsyncCATransactionsRunnable) {
+     mUnsuspendAsyncCATransactionsRunnable->Cancel();
+@@ -1470,6 +1481,215 @@ - (NSRect)_opaqueRectForWindowMoveWhenInTitlebar {
+ }
+ @end
+ 
++@interface ZenWindowMaterialView : NSVisualEffectView
++- (void)prefChanged;
++@end
++
++static void ZenWindowMaterialPrefChanged(const char* aPref, void* aClosure) {
++  [static_cast<ZenWindowMaterialView*>(aClosure) prefChanged];
++}
++
++static constexpr nsLiteralCString kZenWindowMaterialPrefs[] = {
++    "zen.widget.macos.window-material"_ns,
++    "zen.view.grey-out-inactive-windows"_ns,
++};
++
++static NSVisualEffectMaterial ZenWindowMaterial() {
++  switch (StaticPrefs::zen_widget_macos_window_material()) {
++    case 1:
++      return NSVisualEffectMaterialHUDWindow;
++    case 2:
++      return NSVisualEffectMaterialFullScreenUI;
++    case 3:
++      return NSVisualEffectMaterialPopover;
++    case 4:
++      return NSVisualEffectMaterialMenu;
++    case 5:
++      return NSVisualEffectMaterialToolTip;
++    case 6:
++      return NSVisualEffectMaterialHeaderView;
++    case 7:
++    default:
++      return NSVisualEffectMaterialUnderWindowBackground;
++  }
++}
++
++@implementation ZenWindowMaterialView
++- (instancetype)initWithFrame:(NSRect)aRect {
++  self = [super initWithFrame:aRect];
++  self.appearance = nil;
++  self.emphasized = NO;
++  self.blendingMode = NSVisualEffectBlendingModeBehindWindow;
++  [self prefChanged];
++  for (const auto& pref : kZenWindowMaterialPrefs) {
++    Preferences::RegisterCallback(ZenWindowMaterialPrefChanged, pref, self);
++  }
++  return self;
++}
++
++- (void)dealloc {
++  for (const auto& pref : kZenWindowMaterialPrefs) {
++    Preferences::UnregisterCallback(ZenWindowMaterialPrefChanged, pref, self);
++  }
++  [super dealloc];
++}
++
++- (void)prefChanged {
++  self.state = StaticPrefs::zen_view_grey_out_inactive_windows()
++                   ? NSVisualEffectStateFollowsWindowActiveState
++                   : NSVisualEffectStateActive;
++  self.material = ZenWindowMaterial();
++}
++@end
++
++static void ZenWindowVibrancyPrefChanged(const char* aPref, void* aClosure) {
++  static_cast<nsCocoaWindow*>(aClosure)->UpdateWindowMaterial();
++}
++
++// macOS's "Reduce transparency" (also turned on by "Increase
++// contrast") paints every NSVisualEffectView solid. The owner keeps those
++// settings on but still wants the see-through window, so in that case the
++// window asks the window server for a plain background blur instead, which
++// those settings don't touch.
++typedef CGError (*CGSSetWindowBackgroundBlurRadiusFunc)(CGSConnection cid,
++                                                        CGSWindow wid,
++                                                        int radius);
++static CGSSetWindowBackgroundBlurRadiusFunc GetBlurRadiusFunc() {
++  static CGSSetWindowBackgroundBlurRadiusFunc func = nullptr;
++  static bool lookedUp = false;
++  if (!lookedUp) {
++    func = (CGSSetWindowBackgroundBlurRadiusFunc)dlsym(
++        RTLD_DEFAULT, "CGSSetWindowBackgroundBlurRadius");
++    lookedUp = true;
++  }
++  return func;
++}
++
++static bool ZenWantsDirectBlur() {
++  if (!GetBlurRadiusFunc()) {
++    return false;
++  }
++  if (StaticPrefs::zen_widget_macos_glass_custom_blur()) {
++    return true;
++  }
++  return StaticPrefs::zen_widget_macos_glass_over_reduce_transparency() &&
++         NSWorkspace.sharedWorkspace
++             .accessibilityDisplayShouldReduceTransparency;
++}
++
++static void SetWindowBackgroundBlur(NSWindow* aWindow, int aRadius) {
++  if (auto func = GetBlurRadiusFunc(); func && aWindow.windowNumber > 0) {
++    func(_CGSDefaultConnection(), aWindow.windowNumber, aRadius);
++  }
++}
++
++// a see-through window loses macOS's own rounded corners, so the page
++// showed square corners with the adjustable blur on. Round the content
++// ourselves. "zen.widget.macos.glass-corner" (points) overrides the radius.
++static void ZenApplyBlurCorners(NSWindow* aWindow, bool aOn) {
++  NSView* cv = aWindow.contentView;
++  cv.wantsLayer = YES;
++  CGFloat radius = 0;
++  if (aOn) {
++    radius = Preferences::GetInt("zen.widget.macos.glass-corner", 0);
++    if (radius <= 0) {
++      radius = 16;
++      NSView* frameView = cv.superview;
++      SEL sel = NSSelectorFromString(@"_cornerRadius");
++      if (frameView && [frameView respondsToSelector:sel]) {
++        CGFloat (*getter)(id, SEL) = (CGFloat(*)(id, SEL))objc_msgSend;
++        CGFloat r = getter(frameView, sel);
++        if (r > 4 && r < 60) radius = r;
++      }
++    }
++  }
++  cv.layer.cornerRadius = radius;
++  cv.layer.masksToBounds = aOn;
++  cv.layer.cornerCurve = kCACornerCurveContinuous;
++  [aWindow invalidateShadow];
++}
++
++static constexpr const char* kZenGlassPrefs[] = {
++    "zen.widget.macos.window-vibrancy",
++    "zen.widget.macos.glass-over-reduce-transparency",
++    "zen.widget.macos.glass-blur-radius",
++    "zen.widget.macos.glass-custom-blur",
++    "zen.widget.macos.glass-corner",
++};
++
++void nsCocoaWindow::SetWindowClass(const nsAString& aXulWinType,
++                                   const nsAString& aXulWinClass,
++                                   const nsAString& aXulWinName) {
++  if (mWindow && aXulWinType.EqualsLiteral("Zen:BoostEditor")) {
++    [mWindow setZenNeverMain:YES];
++    mWindow.styleMask |= NSWindowStyleMaskNonactivatingPanel;
++    return;
++  }
++  if (mWindowType != WindowType::TopLevel || mIsBrowserWindow ||
++      !aXulWinType.EqualsLiteral("navigator:browser")) {
++    return;
++  }
++  mIsBrowserWindow = true;
++  for (const char* pref : kZenGlassPrefs) {
++    Preferences::RegisterCallback(ZenWindowVibrancyPrefChanged,
++                                  nsDependentCString(pref), this);
++  }
++  nsCocoaWindow* self = this;
++  mZenA11yObserver = [[NSWorkspace.sharedWorkspace.notificationCenter
++      addObserverForName:
++          NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification
++                  object:nil
++                   queue:NSOperationQueue.mainQueue
++              usingBlock:^(NSNotification*) {
++                self->UpdateWindowMaterial();
++              }] retain];
++  UpdateWindowMaterial();
++}
++
++void nsCocoaWindow::UpdateWindowMaterial() {
++  NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
++
++  if (!mWindow) {
++    return;
++  }
++  bool wanted = StaticPrefs::zen_widget_macos_window_vibrancy();
++  // with Reduce transparency on, the material view would be
++  // solid, so use the window server's blur instead.
++  bool directBlur = wanted && ZenWantsDirectBlur();
++  SetWindowBackgroundBlur(
++      mWindow, directBlur
++                   ? int(StaticPrefs::zen_widget_macos_glass_blur_radius())
++                   : 0);
++  // the window server's blur only shows through a non-opaque window.
++  // Gecko keeps asking for an opaque white window again whenever the page
++  // restyles (see SetTransparencyMode), which turned the glass bar white.
++  if (directBlur) {
++    mWindow.opaque = NO;
++    // Almost clear (not fully): keeps macOS's own rounded window shape.
++    mWindow.backgroundColor = [NSColor colorWithWhite:0 alpha:0.001];
++  }
++  wanted = wanted && !directBlur;
++  if (wanted ==
++      [mWindow.contentView isKindOfClass:[ZenWindowMaterialView class]]) {
++    ZenApplyBlurCorners(mWindow, directBlur);
++    return;
++  }
++
++  NSRect frame = mWindow.contentView.frame;
++  NSView* wrapper = wanted ? [[ZenWindowMaterialView alloc] initWithFrame:frame]
++                           : [[NSView alloc] initWithFrame:frame];
++  wrapper.wantsLayer = YES;
++  for (NSView* view in [mWindow contentViewContents]) {
++    [view removeFromSuperviewWithoutNeedingDisplay];
++    [wrapper addSubview:view];
++  }
++  mWindow.contentView = wrapper;
++  [wrapper release];
++  ZenApplyBlurCorners(mWindow, directBlur);
++
++  NS_OBJC_END_TRY_IGNORE_BLOCK;
++}
++
+ void nsCocoaWindow::UpdateWindowDraggingRegion(
+     const LayoutDeviceIntRegion& aRegion) {
+   // mChildView returns YES from mouseDownCanMoveWindow, so we need to put
+@@ -4058,7 +4278,9 @@ - (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)sender {
+ // NSDraggingDestination
+ - (NSDragOperation)draggingUpdated:(id<NSDraggingInfo>)sender {
+   MOZ_LOG(sCocoaLog, LogLevel::Info, ("ChildView draggingUpdated: entered\n"));
+-  return [self doDragAction:eDragOver sender:sender];
++  NSDragOperation operation = [self doDragAction:eDragOver sender:sender];
++  zen::PrepareDropLanding(sender);
++  return operation;
+ }
+ 
+ // NSDraggingDestination
+@@ -4074,6 +4296,9 @@ - (void)draggingExited:(id<NSDraggingInfo>)sender {
+ - (BOOL)performDragOperation:(id<NSDraggingInfo>)sender {
+   nsAutoRetainCocoaObject kungFuDeathGrip(self);
+   BOOL handled = [self doDragAction:eDrop sender:sender] != NSDragOperationNone;
++  if (handled) {
++    zen::LandDrop(sender);
++  }
+   NS_IF_RELEASE(mDragService);
+   return handled;
+ }
+@@ -5130,6 +5355,18 @@ - (BOOL)wantsBestResolutionOpenGLSurface {
+ nsCocoaWindow::~nsCocoaWindow() {
+   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
+ 
++  if (mIsBrowserWindow) {
++    for (const char* pref : kZenGlassPrefs) {
++      Preferences::UnregisterCallback(ZenWindowVibrancyPrefChanged,
++                                      nsDependentCString(pref), this);
++    }
++    if (mZenA11yObserver) {
++      [NSWorkspace.sharedWorkspace.notificationCenter
++          removeObserver:mZenA11yObserver];
++      [mZenA11yObserver release];
++      mZenA11yObserver = nil;
++    }
++  }
+   RemoveAllChildren();
+   if (mWindow && mWindowMadeHere) {
+     CancelAllTransitions();
+@@ -5708,6 +5945,13 @@ static void SyncPopoverBounds(NSPopover* aPopover,
+   // makes IsVisible() lie and causes the early-return guard above to refuse a
+   // later Show(true).
+   auto resetBeingShown = MakeScopeExit([&] { mWindow.isBeingShown = NO; });
++  // the window-server blur needs the window's number, which a
++  // new window only gets once it is shown.
++  auto applyGlass = MakeScopeExit([&] {
++    if (aState && mIsBrowserWindow) {
++      UpdateWindowMaterial();
++    }
++  });
+   if (aState && !mWasShown) {
+     mWasShown = true;
+   }
+@@ -5822,7 +6066,9 @@ static void SyncPopoverBounds(NSPopover* aPopover,
+     } else {
+       NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
+       EnsureFrameIsOnScreen();
+-      if (mWindowType == WindowType::TopLevel &&
++      if ((mWindowType == WindowType::TopLevel ||
++           (mWindowType == WindowType::Dialog &&
++            mAnimationType == nsIWidget::eDocumentWindowAnimation)) &&
+           [mWindow respondsToSelector:@selector(setAnimationBehavior:)]) {
+         NSWindowAnimationBehavior behavior;
+         if (mIsAnimationSuppressed) {
+@@ -5943,7 +6189,6 @@ static void SyncPopoverBounds(NSPopover* aPopover,
+   nsMenuPopupFrame* popupFrame = GetPopupFrame();
+   return [mWindow isKindOfClass:[PopupWindow class]] &&
+          [(PopupWindow*)mWindow usePopover] && popupFrame &&
+-         popupFrame->ShouldFollowAnchor() &&
+          !popupFrame->PopupElement().GetBoolAttr(nsGkAtoms::nonnative);
+ }
+ 
+@@ -5965,6 +6210,11 @@ static void SyncPopoverBounds(NSPopover* aPopover,
+   }
+ 
+   BOOL isTransparent = aMode == TransparencyMode::Transparent;
++  // with the window-server blur on, the window must stay see-through.
++  if (mIsBrowserWindow && StaticPrefs::zen_widget_macos_window_vibrancy() &&
++      ZenWantsDirectBlur()) {
++    isTransparent = YES;
++  }
+   BOOL currentTransparency = !mWindow.isOpaque;
+   if (isTransparent == currentTransparency) {
+     return;
+@@ -7257,6 +7507,27 @@ static nsSizeMode GetWindowSizeMode(NSWindow* aWindow, bool aFullScreen) {
+   return nsSizeMode_Normal;
+ }
+ 
++// The tiling state lives in a private NSWindow ivar "_tilingStateController"
++// (an _NSWMWindowTilingStateController). That controller's -tilingState returns
++// a non-nil _WMWindowTilingState only while the window is tiled by the system
++// window manager. None of this is public API, so it is all guarded and degrades
++// to false if the internals ever change.
++static bool WindowIsTiled(NSWindow* aWindow) {
++  if (!aWindow) {
++    return false;
++  }
++  static Ivar sControllerIvar =
++      class_getInstanceVariable([NSWindow class], "_tilingStateController");
++  if (!sControllerIvar) {
++    return false;
++  }
++  id controller = object_getIvar(aWindow, sControllerIvar);
++  if (![controller respondsToSelector:@selector(tilingState)]) {
++    return false;
++  }
++  return [controller performSelector:@selector(tilingState)] != nil;
++}
++
+ void nsCocoaWindow::ReportMoveEvent() {
+   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
+ 
+@@ -7270,6 +7541,7 @@ static nsSizeMode GetWindowSizeMode(NSWindow* aWindow, bool aFullScreen) {
+   mInReportMoveEvent = true;
+ 
+   UpdateBounds();
++  SetIsTiled(WindowIsTiled(mWindow));
+ 
+   // The zoomed state can change when we're moving, in which case we need to
+   // update our internal mSizeMode. This can happen either if we're maximized
+@@ -7381,6 +7653,7 @@ static bool IsOcclusionTrackingDisabledByEnv() {
+   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
+ 
+   UpdateBounds();
++  SetIsTiled(WindowIsTiled(mWindow));
+   LayoutDeviceIntRect innerBounds = GetClientBounds();
+   if (mWidgetListener) {
+     mWidgetListener->WindowResized(this, innerBounds.Size());
+@@ -7942,6 +8215,14 @@ - (NSRect)windowWillUseStandardFrame:(NSWindow*)window
+   // ensures that our bounds are correct when GetScreenBounds is called.
+   UpdateBounds();
+ 
++  // MYRA (28 Dec 2.04 recording): the "danger zone" described above
++  // SuspendAsyncCATransactions starts here, for every kind of resize. Without
++  // it the contents ran ahead of the window while it grew or shrank, and bare
++  // glass showed at its edge.
++  if (mNativeLayerRoot) {
++    SuspendAsyncCATransactions();
++  }
++
+   if (mCompositorWidgetDelegate) {
+     auto deviceIntRect = GetClientBounds();
+     mCompositorWidgetDelegate->NotifyClientSizeChanged(deviceIntRect.Size());
+@@ -8448,6 +8729,17 @@ - (void)sendEvent:(NSEvent*)anEvent {
+   [super sendEvent:anEvent];
+ }
+ 
++- (void)setZenNeverMain:(BOOL)aValue {
++  mZenNeverMain = aValue;
++}
++
++- (BOOL)canBecomeMainWindow {
++  if (mZenNeverMain) {
++    return NO;
++  }
++  return [super canBecomeMainWindow];
++}
++
+ // The frame of a window is implemented using undocumented NSView subclasses.
+ // We offset the window buttons by overriding the method _closeButtonOrigin on
+ // these frame view classes. The class which is
+@@ -9411,6 +9703,15 @@ - (void)showPopoverRelativeToRect:(NSRect)positioningRect
+     return;
+   }
+ 
++  if (!positioningRect.size.width && !positioningRect.size.height &&
++      mLastPopoverRect.size.width && mLastPopoverRect.size.height) {
++    // Sometimes, specially when downloading addons from unofficial sources,
++    // the popover is shown in a very fast motion and the positioningRect is
++    // empty.
++    positioningRect = mLastPopoverRect;
++  }
++  mLastPopoverRect = positioningRect;
++
+   // Close existing popover if it's already shown
+   if (mPopover.shown) {
+     [mPopover close];

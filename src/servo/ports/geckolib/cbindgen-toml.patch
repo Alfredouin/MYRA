@@ -1,0 +1,30 @@
+diff --git a/servo/ports/geckolib/cbindgen.toml b/servo/ports/geckolib/cbindgen.toml
+index 0ce30a114a5d9fc34806ed2b4bdce68ba0251430..23c1c8fb2fb8fa3b20b712e6c8297c7cd66197a3 100644
+--- a/servo/ports/geckolib/cbindgen.toml
++++ b/servo/ports/geckolib/cbindgen.toml
+@@ -750,9 +750,9 @@ renaming_overrides_prefixing = true
+   nscolor CalcColor(const nsIFrame*) const;
+   /**
+    * Compute the final color, taking into account the foreground color from the
+-   * style.
++   * style. The frame, when supplied, is used to resolve Zen boosts.
+    */
+-  nscolor CalcColor(const ComputedStyle&) const;
++  nscolor CalcColor(const ComputedStyle&, const nsIFrame*) const;
+   /**
+    * Compute the final color, making the argument the foreground color.
+    */
+@@ -775,9 +775,11 @@ renaming_overrides_prefixing = true
+ 
+   /**
+    * Convert this color to an nscolor. The color will be converted to sRGB first
+-   * if required.
++   * if required. The frame, when supplied, is used to resolve Zen boosts; pass
++   * the frame the color is being resolved for so boosts can be derived from its
++   * document, or null to skip boost resolution.
+    */
+-  nscolor ToColor() const;
++  nscolor ToColor(const nsIFrame*) const;
+ """
+ 
+ "ColorFunction" = """

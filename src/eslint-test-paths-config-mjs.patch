@@ -1,0 +1,12 @@
+diff --git a/eslint-test-paths.config.mjs b/eslint-test-paths.config.mjs
+index 85cef583670778e072f37859848f6458edc8e9ef..7f29965dcc2d0ed119fd21db7513144d1c2548c7 100644
+--- a/eslint-test-paths.config.mjs
++++ b/eslint-test-paths.config.mjs
+@@ -170,6 +170,7 @@ const extraBrowserTestPaths = [
+   "toolkit/components/windowwatcher/test/",
+   "toolkit/mozapps/extensions/test/xpinstall/",
+   "uriloader/exthandler/tests/mochitest/",
++  "zen/tests/",
+ ];
+ 
+ // DO NOT add more items to this list. Please see the note at the top

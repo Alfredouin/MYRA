@@ -1,0 +1,13 @@
+diff --git a/accessible/windows/ia2/ia2AccessibleComponent.cpp b/accessible/windows/ia2/ia2AccessibleComponent.cpp
+index 2ac07bc64fdb78fc9ac8cd0573e47dafad587a9c..3218a7cd4cae4453df869491bfd6c705cad6d132 100644
+--- a/accessible/windows/ia2/ia2AccessibleComponent.cpp
++++ b/accessible/windows/ia2/ia2AccessibleComponent.cpp
+@@ -79,7 +79,7 @@ ia2AccessibleComponent::get_foreground(IA2Color* aForeground) {
+   if (!acc) return CO_E_OBJNOTCONNECTED;
+ 
+   nsIFrame* frame = acc->GetFrame();
+-  if (frame) *aForeground = frame->StyleText()->mColor.ToColor();
++  if (frame) *aForeground = frame->StyleText()->mColor.ToColor(frame);
+ 
+   return S_OK;
+ }

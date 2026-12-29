@@ -1,0 +1,26 @@
+diff --git a/dom/base/Navigator.cpp b/dom/base/Navigator.cpp
+index 276607268890bd4d62972df19c81c056948cd028..eeadd257d924dc8e71bdf2b5da209732d8fc9549 100644
+--- a/dom/base/Navigator.cpp
++++ b/dom/base/Navigator.cpp
+@@ -695,11 +695,20 @@ uint64_t Navigator::HardwareConcurrency() {
+     return 1;
+   }
+ 
+-  return rts->ClampedHardwareConcurrency(
++  uint64_t cores = rts->ClampedHardwareConcurrency(
+       nsGlobalWindowInner::Cast(mWindow)->ShouldResistFingerprinting(
+           RFPTarget::NavigatorHWConcurrency),
+       nsGlobalWindowInner::Cast(mWindow)->ShouldResistFingerprinting(
+           RFPTarget::NavigatorHWConcurrencyTiered));
++  // Shield: each site sees its own core count, from 2 up to the
++  // real number (like Brave).
++  if (cores > 2) {
++    if (Maybe<uint64_t> seed =
++            nsRFPService::CoreFarbleSeed(mWindow, 0x48574343)) {
++      cores = 2 + (*seed % (cores - 1));
++    }
++  }
++  return cores;
+ }
+ 
+ namespace {

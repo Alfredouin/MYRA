@@ -1,0 +1,210 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+pane-zen-looks-title = Look and Feel
+category-zen-looks =
+    .tooltiptext = { pane-zen-looks-title }
+
+zen-warning-language = Changing the default language could make it easier for Websites to track you.
+
+zen-vertical-tabs-layout-header = Browser Layout
+zen-vertical-tabs-layout-description = Choose the layout that suits you best
+
+zen-layout-single-toolbar = Only Sidebar
+zen-layout-multiple-toolbar = Sidebar and Top Toolbar
+zen-layout-collapsed-toolbar = Collapsed Sidebar
+
+sync-currently-syncing-workspaces = Workspaces
+sync-engine-workspaces =
+    .label = Workspaces
+    .tooltiptext = Sync your workspaces across devices
+    .accesskey = W
+
+zen-glance-title = Glance
+zen-glance-header = General settings for glance
+zen-glance-description = Get a quick overview of your links without opening them in a new tab
+zen-glance-trigger-label = Trigger method
+zen-glance-enabled =
+    .label = Enable Glance
+
+zen-glance-trigger-ctrl-click =
+    .label = Ctrl + Click
+zen-glance-trigger-alt-click =
+    .label = Alt + Click
+zen-glance-trigger-shift-click =
+    .label = Shift + Click
+zen-glance-trigger-meta-click =
+    .label = Meta (Command) + Click
+
+zen-look-and-feel-compact-view-header = Show in compact view
+zen-look-and-feel-compact-view-description = Only show the toolbars you use!
+zen-look-and-feel-compact-toolbar-flash-popup =
+    .label = Briefly make the toolbar popup when switching or opening new tabs in compact mode
+
+zen-look-and-feel-window-drag-header = Window dragging
+zen-look-and-feel-window-drag-description = Move the window by dragging empty space at the top of websites, just like the titlebar.
+zen-window-drag-enabled =
+    .label = Allow dragging the window from web pages
+
+pane-zen-tabs-title = Tab Management
+pane-settings-workspaces-title = Workspaces
+
+zen-tabs-select-recently-used-on-close =
+    .label = When closing a tab, switch to the most recently used tab instead of the next tab
+
+zen-tabs-close-on-back-with-no-history =
+    .label = Close tab and switch to its owner tab (or most recently used tab) when going back with no history
+
+zen-settings-workspaces-sync =
+    .label = Sync your sidebar across devices
+    .description = Keep your workspaces, pinned tabs and folders in sync on all your devices through your Mozilla account.
+
+zen-settings-normal-tabs-sync =
+    .label = Include unpinned tabs
+    .description = Also sync the regular tabs of each space, not just your pinned tabs and folders.
+
+zen-settings-workspaces-sync-unpinned-tabs =
+    .label = Sync only pinned tabs in workspaces
+
+zen-tabs-cycle-by-attribute =
+  .label = Ctrl+Tab cycles within Essential or Workspace tabs only
+zen-tabs-cycle-ignore-pending-tabs =
+  .label = Ignore Pending tabs when cycling with Ctrl+Tab
+zen-tabs-cycle-by-attribute-warning = Ctrl+Tab will cycle by recently used order, as it is enabled
+
+zen-workspace-continue-where-left-off =
+    .label = Continue where you left off
+
+pane-zen-pinned-tab-manager-title = Pinned Tabs
+zen-pinned-tab-manager-header = General settings for pinned tabs
+zen-pinned-tab-manager-description = Manage additional behavior of pinned tabs
+zen-pinned-tab-manager-restore-pinned-tabs-to-pinned-url =
+    .label = Restore pinned tabs to their originally pinned URL on startup
+zen-pinned-tab-manager-container-specific-essentials-enabled =
+    .label = Enable container-specific essentials
+zen-pinned-tab-manager-close-shortcut-behavior-label = Close Tab Shortcut Behavior
+zen-pinned-tab-manager-reset-unload-switch-close-shortcut-option =
+    .label = Reset URL, unload and switch to next tab
+zen-pinned-tab-manager-unload-switch-close-shortcut-option =
+    .label = Unload and switch to next tab
+zen-pinned-tab-manager-reset-switch-close-shortcut-option =
+    .label = Reset URL and switch to next tab
+zen-pinned-tab-manager-switch-close-shortcut-option =
+    .label = Switch to next tab
+zen-pinned-tab-manager-reset-close-shortcut-option =
+    .label = Reset URL
+zen-pinned-tab-manager-close-close-shortcut-option =
+    .label = Close tab
+
+zen-settings-workspaces-header = General settings for workspaces
+zen-settings-workspaces-description = With workspaces, you can have multiple browsing sessions at once!
+zen-settings-workspaces-hide-default-container-indicator =
+    .label = Hide the default container indicator in the tab bar
+
+pane-zen-theme-title = Theme Settings
+
+zen-vertical-tabs-title = Sidebar and tabs layout
+zen-vertical-tabs-header = Vertical Tabs
+zen-vertical-tabs-description = Manage your tabs in a vertical layout
+zen-vertical-tabs-newtab-on-tab-list =
+    .label = Show New Tab Button on Tab List
+zen-vertical-tabs-newtab-top-button-up =
+    .label = Move the new tab button to the top
+
+zen-theme-marketplace-header = Zen Mods (community)
+zen-theme-disable-all-enabled =
+    .title = Disable all mods
+zen-theme-disable-all-disabled =
+    .title = Enable all mods
+zen-theme-marketplace-description = Find and install mods from the store.
+zen-theme-marketplace-remove-button =
+    .label = Remove mod
+zen-theme-marketplace-check-for-updates-button =
+    .label = Check for Updates
+zen-theme-marketplace-import-button=
+    .label = Import mods
+zen-theme-marketplace-export-button =
+    .label = Export Mods
+zen-theme-marketplace-import-success = Mods imported successfully
+zen-theme-marketplace-import-failure = There was an error importing the mods
+zen-theme-marketplace-export-success = Mods exported successfully
+zen-theme-marketplace-export-failure = There was an error exporting the mods
+zen-theme-marketplace-updates-success = Mods updated successfully
+zen-theme-marketplace-updates-failure = Couldn't find any updates!
+zen-theme-marketplace-toggle-enabled-button =
+    .title = Disable mod
+zen-theme-marketplace-toggle-disabled-button =
+    .title = Enable mod
+zen-theme-marketplace-remove-confirmation = Are you sure you want to remove this mod?
+zen-theme-marketplace-close-modal = Close
+zen-theme-marketplace-theme-header-title =
+    .title = CSS Selector: { $name }
+zen-theme-marketplace-dropdown-default-label =
+    .label = None
+zen-theme-marketplace-input-default-placeholder =
+    .placeholder = Type something...
+pane-zen-marketplace-title = Zen Mods (community)
+zen-themes-auto-update =
+   .label = Automatically update installed mods on startup
+
+zen-settings-workspaces-force-container-tabs-to-workspace =
+    .label = Switch to workspace where container is set as default when opening container tabs
+
+zen-theme-marketplace-link = Visit Store
+
+zen-compact-mode-styles-left = Hide Tab bar
+zen-compact-mode-styles-top = Hide Top bar
+zen-compact-mode-styles-both = Hide Both
+
+pane-zen-CKS-title = Keyboard Shortcuts
+category-zen-CKS =
+    .tooltiptext = { pane-zen-CKS-title }
+
+category-zen-marketplace =
+    .tooltiptext = Zen Mods (community)
+
+zenCKSOption-group-zen-compact-mode = Compact Mode
+zenCKSOption-group-zen-workspace = Workspaces
+zenCKSOption-group-zen-other = Other { -brand-short-name } Features
+zenCKSOption-group-zen-split-view = Split View
+
+zen-text-action-copy-url-shortcut = Copy current URL
+zen-text-action-copy-url-markdown-shortcut = Copy current URL as Markdown
+zen-toggle-pin-tab-shortcut = Toggle Pin Tab
+
+zen-compact-mode-shortcut-show-sidebar = Toggle Floating Sidebar
+zen-compact-mode-shortcut-toggle = Toggle Compact Mode
+zen-glance-expand = Expand Glance
+zen-workspace-shortcut-switch-1 = Switch to Space 1
+zen-workspace-shortcut-switch-2 = Switch to Space 2
+zen-workspace-shortcut-switch-3 = Switch to Space 3
+zen-workspace-shortcut-switch-4 = Switch to Space 4
+zen-workspace-shortcut-switch-5 = Switch to Space 5
+zen-workspace-shortcut-switch-6 = Switch to Space 6
+zen-workspace-shortcut-switch-7 = Switch to Space 7
+zen-workspace-shortcut-switch-8 = Switch to Space 8
+zen-workspace-shortcut-switch-9 = Switch to Space 9
+zen-workspace-shortcut-switch-10 = Switch to Space 10
+zen-workspace-shortcut-create = Create New Space
+zen-sidebar-shortcut-toggle = Toggle Sidebar's Width
+zen-library-shortcut-toggle = Toggle Library
+core-shortcut-new-easel = New Easel
+core-shortcut-easels-open = Open Easels
+zenCKSOption-group-core-plugins = Native Plugins
+core-shortcut-sidepanels-toggle = Show or Hide Side Panel
+core-shortcut-darkmode-site = Dark Mode for This Site
+core-shortcut-downloader-open = Open Download Manager
+core-shortcut-plugins-menu = Open Plugins Menu
+core-shortcut-space-unlock = Show locked spaces
+core-shortcut-toolbar-toggle = Hide the address bar, or show it floating
+core-shortcut-toolbar-dock = Put the address bar back in place
+core-shortcut-space-lock = Lock this space
+zen-pinned-tab-shortcut-reset = Reset Pinned Tab to Pinned URL
+zen-split-view-shortcut-grid = Split View Grid (on/off)
+zen-split-view-shortcut-vertical = Split View Side by Side (on/off)
+zen-split-view-shortcut-horizontal = Split View Top and Bottom (on/off)
+zen-split-view-shortcut-unsplit = Separate Split Tabs
+zen-new-empty-split-view-shortcut = New Empty Split View
+zen-close-all-unpinned-tabs-shortcut = Close All Unpinned Tabs
+zen-duplicate-tab-shortcut = Duplicate Tab

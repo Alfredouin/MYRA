@@ -1,0 +1,35 @@
+diff --git a/toolkit/components/resistfingerprinting/nsRFPService.h b/toolkit/components/resistfingerprinting/nsRFPService.h
+index de2572944fcca31fc467873413af1a9b6c999d01..41df1085d8ac61c1e78d0b1246a5ff5242a77db7 100644
+--- a/toolkit/components/resistfingerprinting/nsRFPService.h
++++ b/toolkit/components/resistfingerprinting/nsRFPService.h
+@@ -70,6 +70,8 @@ class nsIChannel;
+ 
+ class nsICanvasRenderingContextInternal;
+ 
++class nsPIDOMWindowInner;
++
+ namespace mozilla {
+ class WidgetKeyboardEvent;
+ class OriginAttributes;
+@@ -620,6 +622,12 @@ class nsRFPService final : public nsIObserver, public nsIRFPService {
+       nsICookieJarSettings* aCookieJarSettings,
+       nsACString& aRandomizationKeyStr);
+ 
++  // Shield: a value that stays the same for one site during a
++  // session and differs between sites (Brave calls this "farbling"). Nothing
++  // when fingerprint randomization is off for the window's document.
++  static Maybe<uint64_t> CoreFarbleSeed(nsPIDOMWindowInner* aWindow,
++                                             uint32_t aSalt);
++
+   static nsresult GenerateRandomizationKeyFromHash(
+       const nsACString& aRandomizationKeyStr, uint32_t aContentHash,
+       nsACString& aHex);
+@@ -683,7 +691,7 @@ class nsRFPService final : public nsIObserver, public nsIRFPService {
+   // The keys that represent the browsing session. The lifetime of the key ties
+   // to the browsing session. For normal windows, the key is generated when
+   // loading the first http channel after the browser startup and persists until
+-  // the browser shuts down. For private windows, the key is generated when
++  // The browser shuts down. For private windows, the key is generated when
+   // opening a http channel on a private window and reset after all private
+   // windows close, i.e. private browsing session ends.
+   //

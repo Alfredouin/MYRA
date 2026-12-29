@@ -1,0 +1,12 @@
+diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
+index 78cadd5a68082a41a3346790395c2ef39fa30b0e..b32af906a594a2cecb050b827144094fab4cd052 100644
+--- a/modules/libpref/init/StaticPrefList.yaml
++++ b/modules/libpref/init/StaticPrefList.yaml
+@@ -22114,6 +22114,7 @@
+   mirror: always
+ #endif
+ 
++#include zen-static-prefs.inc
+ #---------------------------------------------------------------------------
+ # Prefs starting with "zoom."
+ #---------------------------------------------------------------------------

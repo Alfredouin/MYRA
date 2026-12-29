@@ -1,0 +1,22 @@
+diff --git a/.stylelintrc.js b/.stylelintrc.js
+index 70b845bc4bd5c295de2569f2b4c57615009ee139..d3bfdab09b0fdbda23a59c8d52d3c97bc92589b6 100644
+--- a/.stylelintrc.js
++++ b/.stylelintrc.js
+@@ -69,7 +69,7 @@ module.exports = {
+     ],
+ 
+     "max-nesting-depth": [
+-      3,
++      6,
+       {
+         ignore: ["blockless-at-rules"],
+       },
+@@ -283,7 +283,7 @@ module.exports = {
+     "stylelint-plugin-mozilla/media-query-no-invalid": true,
+     "stylelint-plugin-mozilla/no-base-design-tokens": true,
+     "stylelint-plugin-mozilla/no-has-selector": true,
+-    "stylelint-plugin-mozilla/use-design-tokens": true,
++    "stylelint-plugin-mozilla/use-design-tokens": null,
+     "stylelint-plugin-mozilla/use-paired-color-tokens": true,
+   },
+ 

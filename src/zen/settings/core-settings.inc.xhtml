@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+<?csp default-src chrome: resource:; object-src 'none'; ?>
+
+<!-- The browser settings: a separate floating window, like Dia's. -->
+<window xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        id="core-settings"
+        windowtype="Core:Settings"
+        title="Settings"
+        width="1360"
+        height="840"
+        persist="screenX screenY"
+        customtitlebar="true">
+#ifdef XP_MACOSX
+#include ../../browser/base/content/macWindow.inc.xhtml
+#else
+  <script src="chrome://browser/content/utilityOverlay.js"/>
+#endif
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css"/>
+    <html:link rel="stylesheet" href="chrome://browser/content/zen-styles/core-settings.css"/>
+    <html:link rel="stylesheet" href="chrome://browser/content/zen-styles/core-pinned-seat.css"/>
+    <html:link rel="stylesheet" href="chrome://browser/content/zen-styles/core-settings-parts.css"/>
+    <html:link rel="stylesheet" href="chrome://browser/content/zen-styles/core-paint.css"/>
+    <html:link rel="stylesheet" href="chrome://browser/content/zen-styles/core-tab-studio.css"/>
+    <html:link rel="stylesheet" href="chrome://browser/content/zen-styles/core-screen.css"/>
+    <html:link rel="localization" href="branding/brand.ftl"/>
+  </linkset>
+
+  <script src="chrome://browser/content/zen-components/core-tab-studio.js"/>
+  <script src="chrome://browser/content/zen-components/core-screen.js"/>
+  <script src="chrome://browser/content/zen-components/windows/core-settings-window.js"/>
+  <script src="chrome://browser/content/zen-components/windows/core-settings-base.js"/>
+  <script src="chrome://browser/content/zen-components/windows/core-settings-rows.js"/>
+  <script src="chrome://browser/content/zen-components/windows/core-settings-controls.js"/>
+  <script src="chrome://browser/content/zen-components/windows/core-settings-data.js"/>
+  <script src="chrome://browser/content/zen-components/windows/core-settings-general.js"/>
+  <script src="chrome://browser/content/zen-components/windows/core-settings-looks.js"/>
+  <script src="chrome://browser/content/zen-components/windows/core-settings-pages.js"/>
+  <script src="chrome://browser/content/zen-components/windows/core-settings.js"/>
+
+  <html:div id="ba-settings">
+    <html:nav id="ba-sidebar" aria-label="Settings sections">
+      <html:div id="ba-titlebar-space">
+        <!-- macOS draws its close / minimize / zoom buttons here. -->
+        <html:div id="ba-window-buttons"/>
+      </html:div>
+      <html:ul id="ba-nav" role="tablist"/>
+    </html:nav>
+    <html:main id="ba-main">
+      <html:header id="ba-header">
+        <html:button id="ba-back" class="ba-nav-arrow" aria-label="Back" disabled="disabled"/>
+        <html:button id="ba-forward" class="ba-nav-arrow" aria-label="Forward" disabled="disabled"/>
+        <html:h1 id="ba-title"/>
+      </html:header>
+      <html:div id="ba-content"/>
+    </html:main>
+  </html:div>
+</window>

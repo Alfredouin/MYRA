@@ -1,0 +1,12 @@
+diff --git a/toolkit/content/widgets/findbar.js b/toolkit/content/widgets/findbar.js
+index 0934995e0bc3b84022f287db809cfdb69d357024..735e5dee2eb65359629f12baf79e7bb46b1e14ed 100644
+--- a/toolkit/content/widgets/findbar.js
++++ b/toolkit/content/widgets/findbar.js
+@@ -1194,6 +1194,7 @@
+      *   e.g. <command name="cmd_find" oncommand="gFindBar.onFindCommand();"/>
+      */
+     onFindCommand() {
++      if (gBrowser?.selectedTab?.hasAttribute("zen-empty-tab")) return;
+       return this.startFind(this.FIND_NORMAL);
+     }
+ 

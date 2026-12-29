@@ -1,0 +1,13 @@
+diff --git a/gfx/layers/CompositorAnimationStorage.cpp b/gfx/layers/CompositorAnimationStorage.cpp
+index d9dc2a047c101603770d6d498877e91278005e15..69ba2126d073f7ae529f24b17bbf502000a82321 100644
+--- a/gfx/layers/CompositorAnimationStorage.cpp
++++ b/gfx/layers/CompositorAnimationStorage.cpp
+@@ -251,7 +251,7 @@ void CompositorAnimationStorage::StoreAnimatedValue(
+       StyleAbsoluteColor color;
+       Servo_AnimationValue_GetColor(
+           aAnimationValues[0], &StyleAbsoluteColor::TRANSPARENT_BLACK, &color);
+-      SetAnimatedValue(aId, aAnimatedValueEntry, color.ToColor());
++      SetAnimatedValue(aId, aAnimatedValueEntry, color.ToColor(nullptr));
+       break;
+     }
+     case eCSSProperty_opacity: {

@@ -1,0 +1,4542 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+body,
+#tabbrowser-tabpanels {
+  background: transparent !important;
+}
+
+#navigator-toolbox {
+  /* see issue #426 */
+  background: var(--zen-navigator-toolbox-background, transparent) !important;
+  --inactive-titlebar-opacity: 0.8;
+}
+
+#nav-bar,
+#navigator-toolbox {
+  position: inherit;
+}
+
+:root:is([inDOMFullscreen="true"], [popup-window]) #navigator-toolbox {
+  visibility: collapse;
+}
+
+:root[zen-before-loaded="true"] #browser > *:not(#zen-toast-container, #zen-browser-background),
+:root[zen-before-loaded="true"] #urlbar {
+  opacity: 0 !important;
+}
+
+#browser {
+  background: transparent !important;
+  width: 100%;
+}
+
+.zen-browser-generic-background,
+#PanelUI-zen-gradient-generator-texture-wrapper {
+  --zen-grain-texture: url(chrome://browser/content/zen-images/grain-bg.png);
+  --zen-grain-tile: 155px;
+  --zen-grain-alpha: 0.7;
+  --zen-grain-texture-old: url(chrome://browser/content/zen-images/grain-bg.png);
+  --zen-grain-tile-old: 155px;
+  --zen-grain-alpha-old: 0.7;
+
+  &[zen-grain-texture="none"] {
+    --zen-grain-texture: none;
+    --zen-grain-alpha: 0;
+  }
+
+  &[zen-grain-texture="sand"] {
+    --zen-grain-texture: url(chrome://browser/content/zen-images/sand-bg.png);
+    --zen-grain-tile: 100px;
+    --zen-grain-alpha: 0.3;
+  }
+
+  &[zen-grain-texture="denim"] {
+    --zen-grain-texture: url(chrome://browser/content/zen-images/denim-bg.png);
+    --zen-grain-tile: 100px;
+    --zen-grain-alpha: 0.85;
+  }
+
+  &[zen-grain-texture="tweed"] {
+    --zen-grain-texture: url(chrome://browser/content/zen-images/tweed-bg.png);
+    --zen-grain-tile: 100px;
+    --zen-grain-alpha: 0.85;
+  }
+
+  &[zen-grain-texture-old="none"] {
+    --zen-grain-texture-old: none;
+    --zen-grain-alpha-old: 0;
+  }
+
+  &[zen-grain-texture-old="sand"] {
+    --zen-grain-texture-old: url(chrome://browser/content/zen-images/sand-bg.png);
+    --zen-grain-tile-old: 100px;
+    --zen-grain-alpha-old: 0.3;
+  }
+
+  &[zen-grain-texture-old="denim"] {
+    --zen-grain-texture-old: url(chrome://browser/content/zen-images/denim-bg.png);
+    --zen-grain-tile-old: 100px;
+    --zen-grain-alpha-old: 0.85;
+  }
+
+  &[zen-grain-texture-old="tweed"] {
+    --zen-grain-texture-old: url(chrome://browser/content/zen-images/tweed-bg.png);
+    --zen-grain-tile-old: 100px;
+    --zen-grain-alpha-old: 0.85;
+  }
+}
+
+.zen-browser-generic-background,
+.zen-library-space {
+  --zen-gradient-width: 100vw;
+  --zen-gradient-height: 100vh;
+  --zen-gradient-tilt: 1;
+  --zen-gradient-phi: atan2(var(--zen-gradient-height), var(--zen-gradient-width));
+  --zen-gradient-tan: tan(var(--zen-gradient-phi));
+  --zen-gradient-dx: min(
+    var(--zen-gradient-width),
+    var(--zen-gradient-width) / (var(--zen-gradient-tan) * var(--zen-gradient-tilt))
+  );
+  --zen-gradient-dy: min(
+    var(--zen-gradient-height),
+    var(--zen-gradient-height) * var(--zen-gradient-tan) * var(--zen-gradient-tilt)
+  );
+  --zen-gradient-slope: atan2(var(--zen-gradient-dy), var(--zen-gradient-dx));
+  --zen-gradient-base-angle: calc(90deg + var(--zen-gradient-slope));
+  --zen-gradient-sin: sin(var(--zen-gradient-slope));
+  --zen-gradient-cos: cos(var(--zen-gradient-slope));
+  --zen-gradient-x0: calc((var(--zen-gradient-width) - var(--zen-gradient-dx)) / 2);
+  --zen-gradient-y0: calc((var(--zen-gradient-height) - var(--zen-gradient-dy)) / 2);
+  --zen-gradient-base-start: calc(var(--zen-gradient-x0) * var(--zen-gradient-cos) + var(--zen-gradient-y0) * var(--zen-gradient-sin));
+  --zen-gradient-base-span: calc(var(--zen-gradient-dx) * var(--zen-gradient-cos) + var(--zen-gradient-dy) * var(--zen-gradient-sin));
+}
+
+.zen-browser-generic-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: clip;
+
+  isolation: isolate;
+  contain: size style;
+
+  &::after,
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    will-change: background-color;
+  }
+
+  &::after {
+    background: var(--zen-main-browser-background);
+    opacity: var(--zen-background-opacity);
+    transition: 0s;
+  }
+
+  &:is(.zen-toolbar-background) {
+    &::after {
+      background: var(--zen-main-browser-background-toolbar);
+    }
+  }
+
+  &::before {
+    background: var(--zen-main-browser-background-old);
+    opacity: calc(1 - var(--zen-background-opacity));
+    transition: 0s;
+  }
+
+  &:is(.zen-toolbar-background) {
+    &::before {
+      background: var(--zen-main-browser-background-toolbar-old);
+    }
+  }
+
+  &:not([animating-background])::before {
+    transition: background-color var(--inactive-window-transition);
+  }
+
+  & .zen-browser-grain {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &::after {
+      background-image: var(--zen-grain-texture);
+      background-size: var(--zen-grain-tile) var(--zen-grain-tile);
+      opacity: calc(
+        var(--zen-grainy-background-opacity, 0) * var(--zen-grain-alpha) * var(--zen-background-opacity, 1)
+      );
+    }
+
+    &::before {
+      background-image: var(--zen-grain-texture-old);
+      background-size: var(--zen-grain-tile-old) var(--zen-grain-tile-old);
+      opacity: calc(
+        var(--zen-grainy-background-opacity-old, 0) * var(--zen-grain-alpha-old) *
+          (1 - var(--zen-background-opacity, 1))
+      );
+    }
+  }
+
+  &[zen-show-grainy-background="true"] .zen-browser-grain {
+    display: flex;
+  }
+
+  &:not([animating-background]) .zen-browser-grain:not([swipe-gesture])::after {
+    /* note: Keep in sync with kGlobalAnimationDuration */
+    transition: opacity 0.2s ease-in-out;
+  }
+}
+
+#tabbrowser-arrowscrollbox[swipe-gesture] {
+  /* See gh-13703 for rationale. */
+  pointer-events: none;
+}
+
+#sidebar-box {
+  /** Sidebar is already hidden in full screen mode */
+  border: none;
+}
+
+:root:not([zen-single-toolbar="true"]) #zen-appcontent-wrapper {
+  z-index: 3;
+}
+
+#nav-bar {
+  border-top-color: transparent !important;
+
+  :root[zen-single-toolbar="true"] & {
+    border-top: none !important;
+    --zen-toolbar-height: 37px;
+  }
+}
+
+#zen-main-app-wrapper {
+  background: var(--zen-themed-toolbar-bg-transparent);
+  /* See bug #8814, don't add overflow here as it causes issues
+   * with firefox's rendering of the tab bar */
+
+  /* stylelint-disable-next-line media-query-no-invalid */
+  @media (-moz-pref("zen.view.grey-out-inactive-windows")) {
+    &:-moz-window-inactive {
+      background: InactiveCaption;
+    }
+  }
+
+  & > * {
+    z-index: var(--zen-main-app-child-z-index, 1);
+  }
+
+  /* stylelint-disable-next-line media-query-no-invalid */
+  @media (-moz-windows-accent-color-in-titlebar) and ((-moz-windows-mica) or -moz-pref("browser.theme.windows.accent-color-in-tabs.enabled")) {
+    background: ActiveCaption;
+    color: CaptionText;
+  }
+}
+
+#zen-appcontent-wrapper {
+  z-index: 1;
+  /* Use this trick to prevent bookmarks from overflowing the window,
+   * without using overflow: hidden.
+   */
+  min-width: 1px;
+}
+
+:root:not([inDOMFullscreen="true"]):not([popup-window]) {
+  & #zen-tabbox-wrapper {
+    margin: var(--zen-element-separation);
+    margin-top: 0;
+  }
+
+  &:not([zen-right-side="true"]) #zen-tabbox-wrapper {
+    margin-left: 0;
+  }
+
+  &[zen-right-side="true"] #zen-tabbox-wrapper {
+    margin-right: 0;
+  }
+}
+
+#tabbrowser-tabbox {
+  display: flex;
+  flex-direction: row;
+  position: relative;
+  gap: var(--zen-element-separation);
+}
+
+@media not (-moz-platform: macos) {
+  .titlebar-buttonbox-container {
+    height: 100%;
+  }
+}
+
+@media (-moz-platform: macos) {
+  .titlebar-buttonbox-container {
+    margin-inline-end: 8px;
+    padding: 3px 0;
+
+    & > .titlebar-buttonbox {
+      /* 2 Dec 2026: the same distance from the window's edge as
+       * Brave and other Mac apps (they sat about 6 points too close). */
+      margin-inline-start: calc(var(--zen-toolbox-padding) + 6px);
+    }
+  }
+
+  /* stylelint-disable-next-line media-query-no-invalid */
+  @media -moz-pref("zen.widget.mac.mono-window-controls") {
+    :root:not([window-modal-open="true"]) .titlebar-buttonbox-container {
+      color: var(--toolbox-textcolor);
+
+      --zen-traffic-light-size: 6px;
+
+      @media (-moz-mac-tahoe-theme) {
+        --zen-traffic-light-size: 7px;
+      }
+
+      /* Draw 3 dots as background to represent the window controls,
+        all with the same cololr as the titlebar */
+      background-image: radial-gradient(circle, var(--zen-toolbar-element-bg) var(--zen-traffic-light-size), transparent 0.5px);
+      background-size: var(--icon-size-medium) 22px;
+      background-position: 53% 50%;
+
+      @media (-moz-mac-tahoe-theme) {
+        background-size: 23px 22px;
+        background-position: 52% 50%;
+      }
+
+      &:not([zen-has-hover="true"]) > .titlebar-buttonbox {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+@media (-moz-platform: macos) {
+  :root[zen-window-buttons-reversed="true"][zen-right-side="true"] .titlebar-buttonbox-container {
+    margin-inline-start: max(calc(var(--zen-element-separation) - 3px), 4px);
+    margin-block: auto;
+  }
+}
+
+.zen-split-view-splitter[orient="vertical"],
+#zen-sidebar-splitter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: transparent;
+  border: none;
+  cursor: ew-resize;
+  z-index: 3;
+  -moz-window-dragging: no-drag;
+
+  &:is(.zen-split-view-splitter[orient="vertical"]) {
+    /* Bit of a hacky solution, but it works */
+    width: var(--zen-split-row-gap);
+    margin-left: calc(var(--zen-element-separation) * -1 - 1px);
+    height: unset;
+    cursor: ew-resize;
+  }
+}
+
+.zen-split-view-splitter[orient="horizontal"] {
+  &::before {
+    height: 2px;
+    width: 50px;
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-paired-color-tokens */
+    background: var(--button-background-color-primary);
+    border-radius: 2px;
+    content: "";
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    opacity: 0;
+    transition: opacity 0.1s ease-in-out;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+:root:not([customizing]) #TabsToolbar-customization-target > #alltabs-button {
+  display: none;
+}
+
+:root[customizing] #TabsToolbar-customization-target {
+  visibility: collapse;
+}
+
+:root[customizing] #zen-sidebar-top-buttons-customization-target {
+  border: 1px dashed;
+  border-radius: 2px;
+  margin: 10px 2px 0 0;
+}
+
+#zen-sidebar-splitter {
+  transition: opacity 0.2s ease-in-out;
+  opacity: 0;
+  border-radius: 4px;
+  background: var(--zen-accent-button-background);
+  height: calc(100% - var(--zen-element-separation) * 2);
+  top: var(--zen-element-separation);
+  width: var(--zen-toolbox-padding);
+  position: absolute;
+  :root:not([zen-right-side="true"]) & {
+    right: 0;
+    left: unset;
+  }
+
+  &:is(:hover, [zen-resizing="true"]) {
+    transition-delay: 0.2s;
+    opacity: 0.8;
+  }
+}
+
+#zen-appcontent-navbar-wrapper {
+  z-index: 1;
+  & #zen-sidebar-top-buttons {
+    max-width: fit-content;
+    :root[zen-right-side="true"] & {
+      order: 1;
+    }
+  }
+}
+
+:root[zen-right-side="true"] #zen-appcontent-navbar-wrapper #PanelUI-button {
+  order: 2;
+}
+
+/* See #14409: firefox 150's body paint containment prevents the right side compact
+ sidebar from remaining active at the screen edge in macOS fullscreen */
+@media (-moz-platform: macos) {
+  :root[macOSNativeFullscreen][zen-compact-mode][zen-right-side] body {
+    contain: none;
+  }
+}
+
+/* ==========================================================================
+ * Dia-style top bar inside the page card (vertical tabs mode).
+ * The sidebar toggle, back, forward, reload and the address field sit at the
+ * top of the page area, and the bar plus the page form one rounded card.
+ * The rest of the window keeps the Arc-style look.
+ * ========================================================================== */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
+  --core-card-bg: light-dark(rgb(255, 255, 255), rgb(32, 32, 32));
+  --core-card-radius: calc(var(--zen-native-inner-radius) / var(--zen-squircle-value));
+
+  /* One card: top bar + page. */
+  & #zen-appcontent-wrapper {
+    /* Dia's thin frame around the page: about 5pt on each side. */
+    margin: 5px;
+    margin-inline-start: 0;
+    border-radius: var(--core-card-radius);
+    background: var(--core-card-bg);
+    /* Dia-style: a faint hairline and a wide, very light shadow on every side. */
+    box-shadow:
+      0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)),
+      0 0 12px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.3)),
+      0 2px 6px light-dark(rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.2));
+    overflow: clip;
+    /* The floating command bar (new tab) centres over the page, not the window. */
+    position: relative;
+  }
+
+  &[zen-right-side="true"] #zen-appcontent-wrapper {
+    margin-inline-start: 5px;
+    margin-inline-end: 0;
+  }
+
+  /* The page itself no longer needs its own margin, corners or shadow. */
+  & #zen-tabbox-wrapper {
+    margin: 0 !important;
+  }
+
+  & #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) {
+    border-radius: 0 0 var(--core-card-radius) var(--core-card-radius) !important;
+    box-shadow: none !important;
+  }
+
+  /* The top bar shares the card's background and sits at its top edge. */
+  & #zen-appcontent-navbar-wrapper {
+    background: var(--core-card-bg);
+  }
+
+  & #nav-bar {
+    background: transparent !important;
+    padding-inline: 6px;
+  }
+
+  /* Dia-style address field: plain text in the bar, not a heavy pill.
+   * A soft highlight on hover; the full field appears when you click in. */
+  & #urlbar:not([focused="true"]):not([open]):not([zen-floating-urlbar="true"]) > .urlbar-background {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+    outline: none !important;
+  }
+
+  & #urlbar:not([focused="true"]):not([open]):not([zen-floating-urlbar="true"]):hover > .urlbar-background {
+    background: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.06)) !important;
+  }
+
+  /* The address starts right after the buttons and fills the bar, like Dia. */
+  & #nav-bar #vertical-spacer {
+    display: none !important;
+  }
+
+  & #nav-bar #urlbar-container:not(:has(#urlbar[zen-floating-urlbar="true"])) {
+    flex: 1 1 auto !important;
+    max-width: none !important;
+    width: auto !important;
+    margin-inline: 2px 0 !important;
+  }
+
+  /* Neither Arc nor Dia shows an account button or a "..." menu here;
+   * settings stay in the macOS menu bar. Tabs on top have the menu. */
+  & #nav-bar #fxa-toolbar-menu-button,
+  &:not([core-top-tabs]) #nav-bar #PanelUI-button {
+    display: none !important;
+  }
+}
+
+/* hidden sidebar, like Dia. The page stays a rounded card with an
+ * even frame around it, and the top bar starts with the sidebar toggle (the
+ * window buttons stay out of the bar). */
+:root[zen-compact-mode="true"]:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
+  /* Same gap as when the sidebar is shown (5px, see "One card" above), so
+   * hiding it never makes the card's top, right or bottom edge jump. */
+
+
+  & #zen-appcontent-navbar-wrapper .titlebar-buttonbox-container,
+  & #nav-bar .titlebar-buttonbox-container {
+    display: none !important;
+  }
+}
+
+/* floating command bar centred over the page card (Dia-style). Not when you
+ * type on the New Tab page: there it sits on the page's own box. */
+:root:not([zen-single-toolbar="true"], [ba-single-search]) #urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) {
+  left: var(--core-urlbar-left, 50%) !important;
+}
+
+/* hover peek of the hidden sidebar, like Dia. The sidebar floats
+ * over the page from the very top of the window to the bottom (window buttons
+ * included), with a small even inset, and slides in quickly. */
+:root[zen-compact-mode="true"]:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
+  & #navigator-toolbox:not([animate="true"]) {
+    margin-top: 0 !important;
+    top: calc(var(--zen-compact-float) / 2) !important;
+    bottom: calc(var(--zen-compact-float) / 2) !important;
+    height: auto !important;
+    z-index: 20 !important;
+    /* No !important: Zen switches the transition off inline while the
+     * sidebar changes layout, and that must win or the sidebar flashes. */
+  }
+
+  & #navigator-toolbox:not([animate="true"]):is([zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup], [has-popup-menu], [movingtab], [zen-compact-mode-active]) {
+    transition: translate 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+/* while the command bar is open, the address field in the top
+ * bar keeps its calm look instead of turning into a grey empty box. */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]) #urlbar-container:has(#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]) {
+  background: transparent !important;
+}
+
+/* unlike Zen, an empty new tab does not keep the hidden sidebar
+ * out; it stays hidden until the pointer reaches the window edge (Dia). */
+:root[zen-compact-mode="true"]:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]) #navigator-toolbox:not([animate="true"])[zen-has-empty-tab]:not([zen-has-hover], [zen-user-show], [flash-popup], [has-popup-menu], [movingtab], [zen-compact-mode-active]) {
+  translate: var(--zen-compact-hidden-translate) !important;
+
+  & #titlebar {
+    visibility: hidden !important;
+    transition: visibility 0.16s linear;
+  }
+}
+
+/* ==========================================================================
+ * The address field in the top bar.
+ * Idle: just the domain as plain text, no icons on either side.
+ * Clicked: the field stays as it is, with the address selected, and the
+ * suggestions open in their own card under it (25 Dec 2026, 8.30 recording).
+ * ========================================================================== */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
+  --core-urlbar-card: light-dark(rgb(255, 255, 255), rgb(36, 36, 38));
+  --core-urlbar-text: light-dark(rgb(29, 29, 31), rgb(236, 236, 238));
+  --core-urlbar-muted: light-dark(rgb(120, 120, 128), rgb(150, 150, 158));
+
+  /* ---- Idle ---- */
+  & #urlbar:not([breakout-extend]) {
+    & #identity-box,
+    & #zen-copy-url-button,
+    /* all but Translate, which shows when the page is in another language */
+    & #page-action-buttons > :not(#translations-button),
+    & #tracking-protection-icon-container,
+    & .unified-extensions-item,
+    & #notification-popup-box {
+      display: none !important;
+    }
+
+    & .urlbar-input-container {
+      padding-inline: 10px 6px !important;
+    }
+
+    & .urlbar-input-box {
+      margin-inline-start: 0 !important;
+    }
+
+    & .urlbar-input {
+      font-size: 14.5px !important;
+      font-weight: 400 !important;
+      color: var(--core-urlbar-text) !important;
+    }
+  }
+
+  /* Keep the plain, uncoloured look for the domain (no grey path). */
+  & #urlbar:not([breakout-extend]) .urlbar-input:not(:focus) {
+    --urlbar-text-de-emphasize: var(--core-urlbar-text);
+  }
+}
+
+/* ---- Open (in place, not the centred new-tab command bar) ----
+ * It is shown in the top layer; ZenUIManager keeps its place and size. */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) #urlbar[breakout-extend]:not([zen-floating-urlbar="true"]) {
+  top: var(--ba-urlbar-top) !important;
+  left: var(--ba-urlbar-left) !important;
+  width: var(--ba-urlbar-width) !important;
+
+  & > .urlbar-background {
+    inset: 0 0 auto !important;
+    height: var(--urlbar-height) !important;
+    margin: 1px !important;
+    background: var(--core-urlbar-field, color-mix(in srgb, currentColor 9%, transparent)) !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  & .urlbar-input-container {
+    height: calc(var(--urlbar-height) + 2px) !important;
+    padding: 2px 6px 2px 10px !important;
+    column-gap: 2px;
+  }
+
+  & #identity-box,
+  & #zen-copy-url-button,
+  & #page-action-buttons,
+  & #tracking-protection-icon-container,
+  & .unified-extensions-item,
+  & #notification-popup-box,
+  & #urlbar-searchmode-switcher,
+  & .searchmode-switcher {
+    display: none !important;
+  }
+
+  & .urlbar-input-box {
+    margin-inline-start: 0 !important;
+  }
+
+  & .urlbar-input {
+    font-size: 14.5px !important;
+    font-weight: 400 !important;
+    color: var(--core-urlbar-text) !important;
+  }
+
+  /* Suggestions: a card of their own under the field. */
+  & .urlbarView {
+    margin: 6px 0 0 !important;
+    padding: 6px !important;
+    border: none !important;
+    border-radius: 14px !important;
+    background: var(--core-urlbar-card) !important;
+    box-shadow:
+      0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.14)),
+      0 12px 32px light-dark(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.5)) !important;
+    overflow: hidden;
+    animation: core-urlbar-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  :root:not([core-top-tabs]) & .urlbarView {
+    box-sizing: border-box;
+    width: min(100%, 680px) !important;
+  }
+
+  & #urlbar-results {
+    margin-block: 0 !important;
+    border: none !important;
+    padding: 0 !important;
+    max-height: 360px;
+  }
+
+  & .urlbarView-row {
+    --urlbarview-row-padding-inline: 14px;
+    --urlbarview-row-padding-block: 0px;
+    min-height: 40px !important;
+    border: none !important;
+    border-radius: 12px !important;
+    color: var(--core-urlbar-text) !important;
+
+    &:hover {
+      background-color: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06)) !important;
+    }
+
+    &[selected] {
+      background-color: light-dark(rgba(0, 0, 40, 0.1), rgba(255, 255, 255, 0.14)) !important;
+
+      & *,
+      & .urlbarView-title-separator::before {
+        color: inherit !important;
+      }
+
+      & .urlbarView-favicon {
+        fill: currentColor !important;
+        background-color: transparent !important;
+      }
+    }
+  }
+
+  & .urlbarView-favicon {
+    width: 17px !important;
+    height: 17px !important;
+    margin-inline-end: 12px !important;
+    background: transparent !important;
+    -moz-context-properties: fill;
+    fill: var(--core-urlbar-muted) !important;
+  }
+
+  & .urlbarView-title {
+    font-size: 14.5px !important;
+    font-weight: 400 !important;
+    color: var(--core-urlbar-text) !important;
+  }
+
+  & .urlbarView-url,
+  & .urlbarView-action,
+  & .urlbarView-title-separator::before {
+    font-size: 14.5px !important;
+    color: var(--core-urlbar-muted) !important;
+  }
+
+  & .urlbarView-row[selected] :is(.urlbarView-url, .urlbarView-action, .urlbarView-title-separator::before) {
+    color: var(--core-urlbar-muted) !important;
+  }
+}
+
+@keyframes core-urlbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes core-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Closing: a short fade of a ghost card (see ZenUIManager). */
+#core-urlbar-ghost {
+  position: fixed;
+  z-index: 2147483647;
+  pointer-events: none;
+  border-radius: 20px;
+  background: light-dark(rgb(255, 255, 255), rgb(36, 36, 38));
+  box-shadow:
+    0 18px 50px -12px light-dark(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.6)),
+    0 4px 14px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.3));
+}
+
+/* The browser top bar: no flexible spacers, so the address starts right after
+ * the reload button (like Dia) instead of drifting to the middle. */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]) #nav-bar toolbarspring {
+  display: none !important;
+}
+
+/* 9.35 recording: selected text in the whole browser is the skin's colour,
+ * or the Master colour with no skin (light enough to be seen), not the system
+ * blue. With no Master colour, the green of Settings. */
+::selection {
+  background-color: var(--my-master, light-dark(#55851f, #a6d75b));
+  color: var(--my-master-ink, light-dark(#fff, #1a231c));
+}
+
+/* The floating search shows no selection highlight in the bar for the
+ * instant before its card is drawn, so the change looks like one step. */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]) #urlbar[zen-floating-urlbar="true"]:not([breakout-extend]) .urlbar-input::selection {
+  background-color: transparent;
+}
+
+/* ==========================================================================
+ * the top bar takes the website's own colour (like Dia).
+ * ZenUIManager reads the page's top edge and sets --core-site-color
+ * and core-site-tone="dark" | "light" on the page card.
+ * ========================================================================== */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]) #zen-appcontent-wrapper[core-site-tone] {
+  & #zen-appcontent-navbar-wrapper {
+    background: var(--core-site-color) !important;
+    transition: background-color 0.2s ease;
+  }
+
+  /* Hover tint follows the text colour, so it works on any background. */
+  & #urlbar:not([focused="true"]):not([open]):not([zen-floating-urlbar="true"]):hover > .urlbar-background {
+    background: color-mix(in srgb, currentColor 9%, transparent) !important;
+  }
+}
+
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]) #zen-appcontent-wrapper[core-site-tone="dark"] {
+  & #nav-bar {
+    color: rgba(255, 255, 255, 0.92) !important;
+    --toolbar-color: rgba(255, 255, 255, 0.92);
+    --toolbarbutton-icon-fill: rgba(255, 255, 255, 0.92);
+    --toolbarbutton-hover-background: rgba(255, 255, 255, 0.12);
+    --toolbarbutton-active-background: rgba(255, 255, 255, 0.18);
+  }
+
+  & #urlbar:not([zen-floating-urlbar="true"]) {
+    color: rgba(255, 255, 255, 0.92) !important;
+
+    & .urlbar-input {
+      color: rgba(255, 255, 255, 0.92) !important;
+    }
+
+    & .urlbar-input::placeholder {
+      color: rgba(255, 255, 255, 0.5) !important;
+    }
+  }
+}
+
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]) #zen-appcontent-wrapper[core-site-tone="light"] {
+  & #nav-bar {
+    color: rgb(29, 29, 31) !important;
+    --toolbar-color: rgb(29, 29, 31);
+    --toolbarbutton-icon-fill: rgb(29, 29, 31);
+    --toolbarbutton-hover-background: rgba(0, 0, 0, 0.06);
+    --toolbarbutton-active-background: rgba(0, 0, 0, 0.1);
+  }
+
+  & #urlbar:not([zen-floating-urlbar="true"]) {
+    color: rgb(29, 29, 31) !important;
+
+    & .urlbar-input {
+      color: rgb(29, 29, 31) !important;
+    }
+
+    & .urlbar-input::placeholder {
+      color: rgba(0, 0, 0, 0.45) !important;
+    }
+  }
+}
+
+/* ==========================================================================
+ * new tab page (Settings > Tabs > "New tab opens: New Tab Page").
+ * The top bar keeps its buttons but has no address field on that page.
+ * ========================================================================== */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]) #zen-appcontent-wrapper[core-newtab-page] {
+  /* Only the address field is hidden; the sidebar toggle, back, forward and
+   * reload stay where they are. The field still exists (invisible), because
+   * it opens as the page's search box (in the top layer, so it shows). */
+  & #urlbar-container:not(:has(#urlbar[breakout-extend])) {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+}
+
+/* ==========================================================================
+ * The floating-search rules below skip [ba-single-search]: tabs on top with
+ * the Zen address bar chosen for vertical tabs, so the floating search is
+ * the same in both layouts (2.16 recording; ZenUIManager).
+ * ========================================================================== */
+/* ==========================================================================
+ * the floating search (new tab), redesigned to be minimal:
+ * one clean card, no divider, no extra buttons, soft shadow, and it
+ * animates in (and out, see ZenUrlbarController).
+ * ========================================================================== */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"], [ba-single-search]) #urlbar[zen-floating-urlbar="true"] {
+  --urlbarview-separator-color: transparent;
+
+  /* Typed on the New Tab page, the card has the page box's own look
+   * ([ba-newtab-handoff], below). */
+  &:not([ba-newtab-handoff]) > .urlbar-background {
+    background: light-dark(rgb(255, 255, 255), rgb(30, 30, 33)) !important;
+    border: none !important;
+    outline: 0.5px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1)) !important;
+    box-shadow:
+      0 2px 6px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.3)),
+      0 30px 80px -20px light-dark(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.7)) !important;
+    backdrop-filter: none !important;
+    transform-origin: 50% 30%;
+    animation: core-float-in 0.18s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+
+  &,
+  & > .urlbar-background {
+    border-radius: 18px !important;
+  }
+
+  & .urlbar-input-container,
+  & .urlbarView {
+    animation: core-fade-in 0.16s ease-out both;
+  }
+
+  & .urlbar-input {
+    font-size: 17px !important;
+    font-weight: 400;
+  }
+
+  & .urlbarView,
+  & .urlbarView-body-outer,
+  & .urlbarView-body-inner,
+  & #urlbar-results {
+    border: none !important;
+    border-top: none !important;
+  }
+
+  & #urlbar-results {
+    margin-block: 4px 8px !important;
+  }
+
+  & .urlbarView-row {
+    border-radius: 10px !important;
+    border: none !important;
+
+    &[selected] {
+      background-color: light-dark(rgba(0, 0, 40, 0.07), rgba(255, 255, 255, 0.1)) !important;
+
+      & *,
+      & .urlbarView-title-separator::before {
+        color: inherit !important;
+      }
+    }
+  }
+
+  /* The "Visit from clipboard" style labels become quiet text. */
+  & .urlbarView-action {
+    background: none !important;
+    opacity: 0.6;
+  }
+}
+
+@keyframes core-float-in {
+  from {
+    opacity: 0;
+    scale: 0.965;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Settings-style menus in forms keep their natural width. */
+
+/* The browser new tab page: the search card sits exactly on the page's box,
+ * so it never animates there; it just shows the cursor and suggestions. */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"], [ba-single-search]) #zen-appcontent-wrapper[core-newtab-page] #urlbar[zen-floating-urlbar="true"] {
+  &,
+  & > .urlbar-background,
+  & .urlbar-input-container,
+  & .urlbarView {
+    animation: none !important;
+  }
+}
+
+/* The browser new tab page: the search card opens exactly on the page's box
+ * (which hides meanwhile) with the same colour, outline and soft shadow, so
+ * the only change you see is the suggestions growing below. */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"], [ba-single-search]) #zen-appcontent-wrapper[core-newtab-page] #urlbar[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) > .urlbar-background {
+  background-color: light-dark(rgb(255, 255, 255), rgb(34, 34, 39)) !important;
+  outline: 0.5px solid light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
+  box-shadow:
+    0 1px 2px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.25)),
+    0 10px 30px -12px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.5)) !important;
+}
+
+
+/* ==========================================================================
+ * Dia-style sidebar. Frosted glass over the window (the space's
+ * colour only shows through faintly), calm rows, a white pill for the
+ * selected tab, and glass tiles for Essentials. Everything the browser has
+ * (folders, pinned tabs and their divider with "Clear", the space name,
+ * "Add to Essentials") stays, in the same look.
+ * ========================================================================== */
+/* The browser's sidebar: both looks (the browser and Zen) share it. */
+:root:has(#tabbrowser-tabs[orient]) {
+  /* Arc: no frosted glass over the space's colour; the colour itself is
+   * see-through (or solid, with the picker's Solid switch). Private windows
+   * set their own below. */
+  --core-glass: linear-gradient(transparent, transparent);
+  --core-row-ink: light-dark(rgba(22, 22, 28, 0.92), rgba(240, 240, 245, 0.92));
+  --core-row-muted: light-dark(rgba(22, 22, 28, 0.5), rgba(240, 240, 245, 0.5));
+
+  & .zen-browser-generic-background {
+    /* The glass goes light or dark with the space's colour, as the sidebar's
+     * text does. It used to follow the system instead, so a light colour in
+     * dark mode gave dark glass under dark text (unreadable), and the other
+     * way round. */
+    color-scheme: var(--toolbar-color-scheme, light dark);
+
+    &::after {
+      background: var(--core-glass), var(--zen-main-browser-background) !important;
+    }
+    &::before {
+      background: var(--core-glass), var(--zen-main-browser-background-old) !important;
+    }
+    &.zen-toolbar-background::after {
+      background: var(--core-glass), var(--zen-main-browser-background-toolbar) !important;
+    }
+    &.zen-toolbar-background::before {
+      background: var(--core-glass), var(--zen-main-browser-background-toolbar-old) !important;
+    }
+  }
+
+  & #tabbrowser-tabs {
+    --tab-min-height: 32px;
+  }
+
+  /* Tabs and folder rows */
+  & .tabbrowser-tab:not([zen-essential]),
+  & zen-folder > .tab-group-label-container {
+    color: var(--core-row-ink);
+  }
+
+  & .tabbrowser-tab:not([zen-essential]) .tab-label {
+    font-size: 14px;
+    letter-spacing: -0.005em;
+  }
+
+  & .tabbrowser-tab:not([zen-essential]) .tab-background {
+    border-radius: 10px !important;
+    transition: background-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  & .tabbrowser-tab:not([zen-essential]):not([selected], [visuallyselected], [multiselected]):hover .tab-background {
+    background: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.06)) !important;
+  }
+
+  & .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background {
+    background: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.13)) !important;
+    box-shadow:
+      0 1px 2px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3)),
+      0 3px 10px -4px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.45)) !important;
+  }
+
+  & .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-label {
+    font-weight: 500;
+  }
+
+  /* Tab look "Accent" (Settings > Tabs): the chosen tab takes the space's
+   * colour, a deep fill with a bright outline. */
+  &[core-tab-look="accent"] .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background {
+    /* Settings > Tabs > Accent colour, or the space's colour (Automatic). */
+    --core-accent: var(--core-tab-accent, var(--zen-primary-color));
+    background: color-mix(in srgb, var(--core-accent) 30%, light-dark(rgb(255, 255, 255), rgb(22, 21, 30))) !important;
+    box-shadow:
+      inset 0 0 0 2px var(--core-accent),
+      0 3px 10px -4px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.45)) !important;
+  }
+
+  /* Tab look "Solid": the chosen tab is a solid block of the colour (Accent
+   * colour, or the space's), with a white title; the icon stays as it is. */
+  &[core-tab-look="solid"] {
+    /* The title is white on dark colours and black on light ones (a white
+     * Accent colour made a white title on a white tab). */
+    --core-solid-tab: var(--core-tab-accent, var(--zen-primary-color));
+    --core-solid-text: lch(from var(--core-solid-tab) calc((62 - l) * infinity) 0 0);
+  }
+  &[core-tab-look="solid"] .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) {
+    color: var(--core-solid-text) !important;
+
+    & .tab-background {
+      background: var(--core-solid-tab) !important;
+      box-shadow: 0 3px 10px -4px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.5)) !important;
+    }
+    & .tab-label,
+    & .tab-close-button,
+    & .tab-reset-button {
+      color: var(--core-solid-text) !important;
+      fill: var(--core-solid-text) !important;
+    }
+  }
+
+  /* A plain black icon on a dark selected tab, or a white one on a light
+   * tab, sits on a small contrasting tile so it doesn't vanish. */
+  & .tabbrowser-tab[core-icon-backing] .tab-icon-image {
+    border-radius: 4px;
+    transition: background-color 0.2s, box-shadow 0.2s;
+  }
+  & .tabbrowser-tab[core-icon-backing="light"] .tab-icon-image {
+    background-color: rgb(255, 255, 255);
+    box-shadow: 0 0 0 2px rgb(255, 255, 255);
+  }
+  & .tabbrowser-tab[core-icon-backing="dark"] .tab-icon-image {
+    background-color: rgb(24, 24, 28);
+    box-shadow: 0 0 0 2px rgb(24, 24, 28);
+  }
+
+  /* A split pair (two pages side by side) is one pill: with Solid or Accent
+   * its pill takes the colour, and with Solid both names are white on it.
+   * (Before, the selected half's name turned white on the plain light pill
+   * and vanished in light space colours.) */
+  &[core-tab-look="solid"] tab-group[split-view-group]:not([ba-one]) > .tab-group-container:not(#ba-split):has(> .tabbrowser-tab:is([selected], [visuallyselected])) {
+    background: var(--core-tab-accent, var(--zen-primary-color)) !important;
+    box-shadow: 0 3px 10px -4px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.5)) !important;
+
+    & > .tabbrowser-tab {
+      color: var(--core-solid-text) !important;
+
+      & .tab-background {
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      & :is(.tab-label, .tab-close-button, .tab-reset-button) {
+        color: var(--core-solid-text) !important;
+        fill: var(--core-solid-text) !important;
+      }
+    }
+  }
+  &[core-tab-look="accent"] tab-group[split-view-group]:not([ba-one]) > .tab-group-container:not(#ba-split):has(> .tabbrowser-tab:is([selected], [visuallyselected])) {
+    --core-accent: var(--core-tab-accent, var(--zen-primary-color));
+    background: color-mix(in srgb, var(--core-accent) 30%, light-dark(rgb(255, 255, 255), rgb(22, 21, 30))) !important;
+    box-shadow:
+      inset 0 0 0 2px var(--core-accent),
+      0 3px 10px -4px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.45)) !important;
+
+    & > .tabbrowser-tab .tab-background {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+
+  /* Tab look "Dia": like Dia's sidebar. The chosen tab is frosted white
+   * glass (the space's colour shows through a little), with a bright top
+   * edge and a tight, soft shadow; the others are plain. */
+  &[core-tab-look="dia"] .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background {
+    background: light-dark(rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.12)) !important;
+    backdrop-filter: blur(12px) saturate(1.4);
+    border-radius: 9px !important;
+    box-shadow:
+      inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1)),
+      0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)),
+      0 1px 1px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3)),
+      0 2px 6px -1px light-dark(rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0.35)) !important;
+  }
+  &[core-tab-look="dia"] .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-label {
+    color: light-dark(rgb(29, 29, 31), rgb(245, 245, 247));
+  }
+  &[core-tab-look="dia"] tab-group[split-view-group]:not([ba-one]) > .tab-group-container:not(#ba-split):has(> .tabbrowser-tab:is([selected], [visuallyselected])) {
+    background: light-dark(rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.12)) !important;
+    box-shadow:
+      inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1)),
+      0 1px 1px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3)),
+      0 2px 6px -1px light-dark(rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0.35)) !important;
+
+    & > .tabbrowser-tab .tab-background {
+      background: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Tab size "Compact" (Settings > Tabs): smaller, tighter tabs, like Dia's. */
+  &[core-tabs-compact] #tabbrowser-tabs {
+    --tab-min-height: 28px;
+  }
+  &[core-tabs-compact] .tabbrowser-tab:not([zen-essential]) .tab-label {
+    font-size: 13px;
+  }
+  &[core-tabs-compact] .tabbrowser-tab:not([zen-essential]) .tab-background {
+    border-radius: 8px !important;
+  }
+
+  /* Tab spacing (Settings > Tabs): room between tabs. */
+  &[core-tabs-spacing="tight"] .tabbrowser-tab:not([zen-essential]) .tab-background {
+    margin-block: 1px !important;
+  }
+  &[core-tabs-spacing="airy"] .tabbrowser-tab:not([zen-essential]) .tab-background {
+    margin-block: 4px !important;
+  }
+
+  /* Tab look "Arc" (Settings > Tabs): measured from Arc's sidebar side by
+   * side. Taller tabs (36 px) that sit closer (5 px apart), 13 px medium
+   * names that stay medium when chosen, and the chosen tab is a soft white
+   * veil over the space's colour (8% in dark colours, a white card in
+   * light ones) with no outline. */
+  &[core-tab-look="arc"] #tabbrowser-tabs {
+    --tab-min-height: 36px;
+  }
+  &[core-tab-look="arc"] .tabbrowser-tab:not([zen-essential]) {
+    & .tab-background {
+      margin-block: 2.5px !important;
+      border-radius: 8px !important;
+    }
+    & .tab-label {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      letter-spacing: 0 !important;
+    }
+    &:not([selected], [visuallyselected]) .tab-label {
+      color: light-dark(rgba(0, 0, 0, 0.82), rgba(255, 255, 255, 0.86));
+    }
+    &:not([selected], [visuallyselected]):hover .tab-background {
+      background: light-dark(rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.05)) !important;
+      box-shadow: none !important;
+    }
+    &:is([selected], [visuallyselected]) .tab-background {
+      background: light-dark(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.085)) !important;
+      box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.1)) !important;
+      outline: none !important;
+      backdrop-filter: none;
+    }
+    &:is([selected], [visuallyselected]) .tab-label {
+      color: light-dark(rgb(20, 20, 24), rgba(255, 255, 255, 0.92)) !important;
+    }
+  }
+  &[core-tab-look="arc"] tab-group[split-view-group]:not([ba-one]) > .tab-group-container:not(#ba-split):has(> .tabbrowser-tab:is([selected], [visuallyselected])) {
+    background: light-dark(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.085)) !important;
+    box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.1)) !important;
+
+    & > .tabbrowser-tab .tab-background {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+
+  /* Tab size and Tab spacing sliders (Settings > Tabs): your own height and
+   * gap win over the look's own. */
+  &[core-tab-height]:not([core-top-tabs]) #tabbrowser-tabs {
+    --tab-min-height: var(--ba-tab-height);
+  }
+  /* Tab whiteness slider: the chosen tab's white veil (the browser, Glass
+   * and Arc looks); in a light colour it is a white card, whiter as well. */
+  &[core-tab-white]:not([core-top-tabs]):is(:not([core-tab-look]), [core-tab-look="dia"], [core-tab-look="arc"]) {
+    & .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background,
+    & tab-group[split-view-group]:not([ba-one]) > .tab-group-container:has(> .tabbrowser-tab:is([selected], [visuallyselected])) {
+      background: light-dark(
+        rgba(255, 255, 255, calc(0.45 + var(--ba-tab-white) * 1.4)),
+        rgba(255, 255, 255, var(--ba-tab-white))
+      ) !important;
+    }
+  }
+  &[core-tab-radius]:not([core-top-tabs]) .tabbrowser-tab:not([zen-essential]) .tab-background,
+  &[core-tab-radius]:not([core-top-tabs]) tab-group[split-view-group]:not([ba-one]) > .tab-group-container {
+    border-radius: var(--ba-tab-radius) !important;
+  }
+  &[core-tab-gap]:not([core-top-tabs]) .tabbrowser-tab:not([zen-essential]) .tab-background {
+    margin-block: calc(var(--ba-tab-gap) / 2) !important;
+  }
+
+  /* Tab look "Icon colour": the chosen tab is tinted with its icon's
+   * colour, a little stronger behind the icon (stopping before the title),
+   * with an outline in that colour. Other tabs stay as usual. */
+  &[core-tab-look="icon"] .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) {
+    /* Settings > Tabs > Colour: one chosen colour wins over the icon's. */
+    --core-tab-tint: var(--core-chameleon-color, var(--core-tab-color, 128, 128, 140));
+
+    & .tab-background {
+      background:
+        linear-gradient(
+          to right,
+          light-dark(rgba(var(--core-tab-tint), 0.32), rgba(var(--core-tab-tint), 0.42)) 0 31px,
+          light-dark(rgba(var(--core-tab-tint), 0.16), rgba(var(--core-tab-tint), 0.24)) 31px
+        ) !important;
+      box-shadow:
+        inset 0 0 0 2px light-dark(rgba(var(--core-tab-tint), 0.75), rgba(var(--core-tab-tint), 0.85)),
+        0 3px 10px -4px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.45)) !important;
+    }
+  }
+
+  /* Essentials: glass tiles, side by side */
+  & .tabbrowser-tab[zen-essential] .tab-background {
+    border-radius: 12px !important;
+    background: light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.07)) !important;
+    box-shadow:
+      inset 0 0 0 1px light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.08)),
+      0 1px 2px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.25)) !important;
+  }
+
+  & .tabbrowser-tab[zen-essential]:hover .tab-background {
+    background: light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.11)) !important;
+  }
+
+  & .tabbrowser-tab[zen-essential]:is([selected], [visuallyselected]) .tab-background {
+    background: light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.17)) !important;
+  }
+
+  /* Pinned tiles shape (Settings > Tabs): sharp corners, or round icons. */
+  &[core-essentials-shape="sharp"] {
+    & .tabbrowser-tab[zen-essential] .tab-background,
+    & .tabbrowser-tab[zen-essential] .tab-background::before,
+    & zen-essentials-promo {
+      border-radius: 5px !important;
+    }
+  }
+  &[core-essentials-shape="circle"] {
+    & .zen-essentials-container:not([hidden="true"]) {
+      display: flex !important;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+    }
+    & .tabbrowser-tab[zen-essential] {
+      flex: none;
+      width: 50px !important;
+      min-width: 50px !important;
+      height: 50px;
+    }
+    & .tabbrowser-tab[zen-essential] .tab-background,
+    & .tabbrowser-tab[zen-essential] .tab-background::before {
+      border-radius: 50% !important;
+      /* A true circle (the browser's squircle corners made it a rounded square). */
+      corner-shape: round;
+    }
+  }
+
+  & zen-essentials-promo {
+    background: light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.06)) !important;
+    border: none !important;
+    border-radius: 12px !important;
+    outline: 1px dashed light-dark(rgba(22, 22, 28, 0.22), rgba(240, 240, 245, 0.22)) !important;
+    outline-offset: -1px;
+    box-shadow: none !important;
+    color: var(--core-row-ink);
+
+    &[dragover="true"] {
+      background: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.12)) !important;
+      outline-color: light-dark(rgba(22, 22, 28, 0.4), rgba(240, 240, 245, 0.4)) !important;
+    }
+  }
+
+  /* The space name: a quiet label, like a section title */
+  & .zen-current-workspace-indicator-name {
+    color: var(--core-row-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  /* The divider between pinned tabs and the rest, with "Clear" */
+  & .pinned-tabs-container-separator > toolbarseparator {
+    border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
+  }
+
+  & .zen-workspace-close-unpinned-tabs-button {
+    color: var(--core-row-muted);
+  }
+
+  /* "Clear" shows only while the pointer is on the divider line itself,
+   * not whenever the tabs are hovered. */
+  & .pinned-tabs-container-separator > toolbarbutton {
+    #navigator-toolbox[zen-has-implicit-hover="true"] & {
+      pointer-events: none;
+      background-image: linear-gradient(
+          var(--zen-pinned-separator-color),
+          var(--zen-pinned-separator-color)
+        );
+
+      & .toolbarbutton-icon,
+      & .toolbarbutton-text {
+        opacity: 0;
+      }
+    }
+  }
+  & .pinned-tabs-container-separator:hover > toolbarbutton {
+    pointer-events: auto !important;
+    background-image: none !important;
+
+
+    &:hover .toolbarbutton-icon,
+    &:hover .toolbarbutton-text {
+      opacity: 1 !important;
+    }
+  }
+
+  /* "+ New Tab" */
+  & #tabs-newtab-button {
+    color: var(--core-row-muted);
+  }
+}
+
+/* ==========================================================================
+ * Dia-style tab hover card (title, site, three actions).
+ * ========================================================================== */
+#core-tab-card {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+/* Matches Dia: one small, soft card, no arrow. */
+#core-tab-card > .core-tab-card-box {
+  width: 172px;
+  box-sizing: border-box;
+  padding: 11px 12px 5px;
+  border-radius: 12px;
+  background: light-dark(rgb(241, 241, 242), rgb(44, 44, 48));
+  outline: 0.5px solid light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.07));
+  box-shadow:
+    0 1px 2px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.25)),
+    0 6px 18px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.4));
+  color: light-dark(rgb(28, 28, 30), rgb(238, 238, 240));
+  font: message-box;
+  animation: core-tab-card-in 0.12s ease-out;
+}
+
+@keyframes core-tab-card-in {
+  from { opacity: 0; transform: scale(0.98); }
+}
+
+/* The page's picture: it fades in once it is ready. */
+.core-tab-card-shot {
+  height: 84px;
+  margin: -5px -6px 9px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06));
+  outline: 0.5px solid light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+
+  &[hidden] {
+    display: none;
+  }
+  & > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: core-tab-card-shot-in 0.2s ease-out;
+  }
+}
+
+@keyframes core-tab-card-shot-in {
+  from { opacity: 0; }
+}
+
+.core-tab-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.core-tab-card-host {
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: light-dark(rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.5));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.core-tab-card-actions {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px -6px 0;
+}
+
+.core-tab-card-button {
+  appearance: none;
+  width: 34px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent center / 16px no-repeat;
+  -moz-context-properties: fill, fill-opacity;
+  fill: light-dark(rgba(0, 0, 0, 0.62), rgba(255, 255, 255, 0.7));
+
+  &:hover:not(:disabled) {
+    background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+  }
+  &:disabled {
+    opacity: 0.35;
+  }
+  &[active] {
+    fill: light-dark(rgb(28, 28, 30), white);
+  }
+  &[action="pin"] { background-image: url("chrome://browser/skin/zen-icons/pin.svg"); }
+  &[action="pin"][active] { background-image: url("chrome://browser/skin/zen-icons/unpin.svg"); }
+  &[action="bookmark"] { background-image: url("chrome://browser/skin/zen-icons/bookmark-hollow.svg"); }
+  &[action="bookmark"][active] { background-image: url("chrome://browser/skin/zen-icons/bookmark.svg"); }
+  &[action="split"] { background-image: url("chrome://browser/content/zen-components/core-split-one.svg"); }
+  &[action="split"][current] { background-image: url("chrome://browser/content/zen-components/core-split-two.svg"); }
+
+  /* Dia-style tooltip under the button. */
+  position: relative;
+  &[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: light-dark(rgb(246, 246, 246), rgb(58, 58, 62));
+    outline: 0.5px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12));
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    color: light-dark(rgb(30, 30, 30), rgb(235, 235, 235));
+    font-size: 11.5px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  &[data-tip]:hover::after {
+    opacity: 1;
+    transition-delay: 0.6s;
+  }
+}
+
+/* ==========================================================================
+ * split view like Dia.
+ * Each page is its own rounded card with a soft shadow and a gap between
+ * them; the shared top bar floats above both. In the sidebar, the split tabs
+ * share one white pill.
+ * ========================================================================== */
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
+  & #zen-appcontent-wrapper:has(#tabbrowser-tabpanels[zen-split-view="true"]) {
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+
+    & #zen-appcontent-navbar-wrapper {
+      background: transparent;
+    }
+
+
+    & #tabbrowser-tabpanels[zen-split-view="true"] > .browserSidebarContainer[zen-split="true"]:not(.zen-glance-overlay) {
+      border-radius: var(--core-card-radius) !important;
+      background: var(--core-card-bg);
+      outline: none !important;
+      /* Dia: the page you are using has a thin light-blue border, drawn on
+       * top of the page so it follows the rounded corners all the way round. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border: 1.5px solid transparent;
+        pointer-events: none;
+        z-index: 10;
+        transition: border-color 0.15s ease;
+      }
+      &.deck-selected::after {
+        border-color: light-dark(rgba(90, 145, 255, 0.8), rgba(120, 165, 255, 0.75));
+      }
+      box-shadow:
+        0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)),
+        0 0 12px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.3)),
+        0 2px 6px light-dark(rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.2)) !important;
+      overflow: clip;
+    }
+  }
+
+  /* One pill for the split pair; no inner pills or divider. */
+  & tab-group[split-view-group]:not([ba-one]) > .tab-group-container {
+    border-radius: 10px !important;
+    outline: none !important;
+    transition: background-color 0.12s ease, box-shadow 0.12s ease;
+
+
+    & > .tabbrowser-tab .tab-background {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    & > .tabbrowser-tab::after {
+      display: none !important;
+    }
+    /* Like Dia: no close buttons inside the pair (Close is in its menu). */
+    & > .tabbrowser-tab .tab-close-button {
+      display: none !important;
+    }
+  }
+}
+
+/* ---- Split view: Dia-style top bar on each page ---- */
+.core-pane-bar {
+  display: none;
+}
+
+:root:has(#tabbrowser-tabs[orient]):not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
+  & #zen-appcontent-wrapper:has(#tabbrowser-tabpanels[zen-split-view="true"]) {
+    /* The shared bar steps aside; its search still opens on top. */
+    & #zen-appcontent-navbar-wrapper {
+      height: 0 !important;
+      min-height: 0 !important;
+      overflow: visible;
+    }
+    /* The pages are over it: a painted address row (tabs on top, skins)
+     * covered their own bars (4.14 recording, 28 Dec 2026). */
+    & #zen-tabbox-wrapper {
+      z-index: 1;
+    }
+    /* The invisible shared bar must never catch clicks meant for the
+     * pages' own bars; only the open search box takes the mouse. */
+    & #zen-appcontent-navbar-wrapper,
+    & #zen-appcontent-navbar-container,
+    & #nav-bar,
+    & #nav-bar-customization-target,
+    & #urlbar-container {
+      pointer-events: none !important;
+    }
+    & #urlbar:is([breakout-extend], [zen-floating-urlbar="true"]) {
+      pointer-events: auto !important;
+    }
+    & #nav-bar > :not(#urlbar-container),
+    & #urlbar-container > :not(#urlbar),
+    & #urlbar:not([breakout-extend], [zen-floating-urlbar="true"]) {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    & #tabbrowser-tabbox {
+      --zen-split-row-gap: 6px;
+      --zen-split-column-gap: 6px;
+    }
+
+    & .browserSidebarContainer[zen-split="true"] {
+      display: flex;
+      flex-direction: column;
+
+      & > .browserContainer {
+        flex: 1;
+        min-height: 0;
+      }
+
+      & > .core-pane-bar {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: 2px;
+        height: 38px;
+        padding: 0 8px;
+        background: var(--core-card-bg);
+        border-bottom: 0.5px solid light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08));
+        color: var(--core-row-ink, light-dark(rgb(28, 28, 30), rgb(238, 238, 240)));
+        font: message-box;
+        font-size: 13px;
+
+        /* Tabs on top, no skin: painted as the address row is. */
+        :root[core-top-tabs]:not([core-skin]) & {
+          background: var(--dk-row-fill);
+          color: var(--dk-row-ink);
+        }
+      }
+
+      /* Zen's hover buttons for rearranging/unsplitting: Dia has none
+       * (Separate Tabs is in the right-click menu). */
+      & > .zen-view-splitter-header-container {
+        display: none !important;
+      }
+    }
+  }
+}
+
+.core-pane-button {
+  appearance: none;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent center / 16px no-repeat;
+  -moz-context-properties: fill, fill-opacity;
+  fill: light-dark(rgba(0, 0, 0, 0.62), rgba(255, 255, 255, 0.7));
+
+  &:hover:not(:disabled) {
+    background-color: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+  }
+  &:disabled {
+    fill-opacity: 0.35;
+  }
+  &[hidden] {
+    display: none;
+  }
+  &[action="sidebar"] { background-image: url("chrome://browser/skin/zen-icons/sidebar.svg"); margin-inline-end: 4px; }
+  &[action="back"] { background-image: url("chrome://browser/skin/zen-icons/back.svg"); }
+  &[action="forward"] { background-image: url("chrome://browser/skin/zen-icons/forward.svg"); }
+  &[action="reload"] { background-image: url("chrome://browser/skin/zen-icons/reload.svg"); }
+  &[action="close"] { background-image: url("chrome://browser/skin/zen-icons/close.svg"); background-size: 14px; }
+}
+
+.core-pane-address {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+
+  &:hover {
+    background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
+  }
+}
+
+.core-pane-host {
+  flex-shrink: 0;
+}
+
+.core-pane-title {
+  min-width: 0;
+  padding-inline-start: 0.3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: light-dark(rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.5));
+}
+
+/* ==========================================================================
+ * private windows look like Dia's Incognito, always (light or
+ * dark mode): a deep navy sidebar with white text and an "Incognito" label,
+ * and a light page card.
+ * ========================================================================== */
+:root[privatebrowsingmode="temporary"]:has(#tabbrowser-tabs[orient]) {
+  --core-glass: linear-gradient(
+    180deg,
+    rgb(40, 45, 76) 0%,
+    rgb(37, 48, 86) 55%,
+    rgb(36, 54, 104) 100%
+  );
+  --core-row-ink: rgba(255, 255, 255, 0.94);
+  --core-row-muted: rgb(159, 161, 174);
+
+  & .zen-browser-generic-background {
+    &::after,
+    &::before,
+    &.zen-toolbar-background::after,
+    &.zen-toolbar-background::before {
+      background: var(--core-glass) !important;
+    }
+  }
+
+  & #navigator-toolbox {
+    color-scheme: dark;
+    color: var(--core-row-ink);
+  }
+
+  /* The page card and its own bar stay light. */
+  & #zen-appcontent-wrapper {
+    color-scheme: light;
+    --core-card-bg: rgb(255, 255, 255);
+  }
+
+  /* Dia's Incognito tab: a dark pill with a thin light hairline, no shadow. */
+  & .tabbrowser-tab:not([zen-essential]) {
+    --tab-min-height: 33px;
+  }
+  & .tabbrowser-tab:not([zen-essential]) .tab-background {
+    margin-inline: 3px !important;
+  }
+  & .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background,
+  & tab-group[split-view-group]:not([ba-one]) > .tab-group-container:has(> .tabbrowser-tab:is([selected], [visuallyselected])) {
+    background: rgb(30, 32, 47) !important;
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16) !important;
+    border-radius: 10px !important;
+  }
+  & .tabbrowser-tab:not([zen-essential]) .tab-label {
+    color: rgba(255, 255, 255, 0.82);
+  }
+  & .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-label {
+    font-weight: 400;
+  }
+  & #tabs-newtab-button .toolbarbutton-icon {
+    fill-opacity: 0.55;
+  }
+  & .tabbrowser-tab:not([zen-essential]):not([selected], [visuallyselected], [multiselected]):hover .tab-background {
+    background: rgba(10, 12, 25, 0.25) !important;
+  }
+  & .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-label {
+    color: white;
+  }
+  & #tabs-newtab-button,
+  & .zen-workspace-empty-space {
+    color: var(--core-row-muted) !important;
+  }
+
+  /* No Essentials box. The space row stays: like Zen, it shows the
+   * Incognito icon and name above the tabs. */
+  & #zen-essentials {
+    display: none !important;
+  }
+
+  /* Never force "position: relative" on #navigator-toolbox here: Zen
+   * positions it, and hiding the sidebar needs that. */
+}
+
+/* no Library button in private windows. */
+:root[privatebrowsingmode="temporary"] #zen-library-button {
+  display: none !important;
+}
+
+/* ==========================================================================
+ * The Plugins menu (opened by its shortcut): in the middle of the window, it
+ * pops in and out with a small bounce. Two looks, "list" (Command bar) and
+ * "ring" (Drop of ink). The menu has its own colours, whatever the Master
+ * colour or the skin (owner, 26 Dec).
+ * ========================================================================== */
+#core-plugins-float {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: "Geist", -apple-system, system-ui, sans-serif;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: visible;
+
+  &.opening {
+    animation: ba-float-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  &.closing {
+    animation: ba-float-out 0.22s cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+
+  /* Everything behind it dims a little, so the menu stands out. */
+  &::backdrop {
+    color-scheme: inherit;
+    background: light-dark(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.55));
+  }
+
+  &.opening::backdrop {
+    animation: ba-float-dim-in 0.25s ease-out both;
+  }
+
+  &.closing::backdrop {
+    animation: ba-float-dim-out 0.22s ease-in both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.opening,
+    &.closing {
+      animation-name: ba-float-fade;
+    }
+    &.closing {
+      animation-direction: reverse;
+    }
+  }
+
+  .ba-plugins-mark {
+    flex: none;
+    width: 20px;
+    height: 22px;
+    background-color: currentColor;
+    mask: var(--mark) center / contain no-repeat;
+  }
+
+  .ba-plugins-manage {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+  }
+}
+
+/* -- Command bar -- */
+#core-plugins-float[look="list"] {
+  --pm-card: light-dark(#fff, #121317);
+  --pm-text: light-dark(#17181c, #f3f4f7);
+  --pm-note: light-dark(#686b72, #97999e);
+  --pm-line: light-dark(#e2e4e8, #2b2d33);
+  /* The glow (Aurora): always white (owner, 26 Dec 8.22 recording). */
+  --pm-glow: #fff;
+
+  width: min(640px, 100vw - 40px);
+  color: var(--pm-text);
+  font-size: 14px;
+  line-height: 20px;
+
+  .ba-bar-glow {
+    position: absolute;
+    inset: -14px -18px;
+    border-radius: 50px;
+    background: rgb(from var(--pm-glow) r g b / 0.62);
+    filter: blur(34px);
+    opacity: 0.5;
+    animation: ba-bar-breathe 7s ease-in-out infinite alternate;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    &::before {
+      inset: 0 38% 42% 0;
+      background: radial-gradient(closest-side, var(--pm-glow) 40%, rgb(from var(--pm-glow) r g b / 0.6) 75%, transparent);
+      translate: 0 calc(var(--p) * 60%);
+    }
+
+    &::after {
+      inset: 42% 0 0 38%;
+      background: radial-gradient(closest-side, var(--pm-glow) 35%, rgb(from var(--pm-glow) r g b / 0.6) 75%, transparent);
+      translate: 0 calc(var(--p) * -60%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  .ba-bar-card {
+    position: relative;
+    border-radius: 20px;
+    background: var(--pm-card);
+    box-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.7);
+
+    /* The lit edge, brightest beside the chosen row. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      pointer-events: none;
+      background: radial-gradient(
+        420px 220px at 50% calc(98px + var(--y) * 48px),
+        rgb(from var(--pm-glow) r g b / 0.45),
+        light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12)) 100%
+      );
+      mask:
+        linear-gradient(black 0 0) content-box exclude,
+        linear-gradient(black 0 0);
+    }
+  }
+
+  .ba-bar-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 66px;
+    padding: 0 22px;
+    border-bottom: 1px solid var(--pm-line);
+  }
+
+  .ba-bar-search {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 17px;
+    line-height: 24px;
+
+    &::placeholder {
+      color: var(--pm-note);
+      opacity: 1;
+    }
+  }
+
+  .ba-bar-list {
+    box-sizing: border-box;
+    /* As high as all its plugins, also while the search hides some. */
+    height: calc(var(--n) * 48px + 16px);
+    padding: 8px;
+  }
+
+  .ba-bar-row {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding-inline-end: 14px;
+    border-radius: 12px;
+
+    &[chosen] {
+      background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.07));
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:not(:has(:checked)) .ba-bar-open {
+      color: var(--pm-note);
+    }
+  }
+
+  .ba-bar-open {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+    margin: 0;
+    padding: 0 14px 0 12px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+
+    &::before {
+      content: "";
+      flex: none;
+      width: 20px;
+      height: 20px;
+      background-color: currentColor;
+      mask: var(--icon) center / contain no-repeat;
+    }
+  }
+
+  .ba-bar-name {
+    flex: none;
+    font-weight: 500;
+  }
+
+  .ba-bar-desc {
+    min-width: 0;
+    font-size: 13px;
+    color: var(--pm-note);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ba-bar-switch {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    border-radius: 10px;
+    background: rgb(128 132 142 / 0.38);
+    transition: background-color 0.2s;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      transition:
+        translate 0.25s cubic-bezier(0.3, 1.4, 0.5, 1),
+        background-color 0.2s;
+    }
+
+    &:checked {
+      background: var(--pm-text);
+
+      &::before {
+        translate: 14px 0;
+        background: var(--pm-card);
+      }
+    }
+  }
+
+  .ba-bar-empty {
+    padding: 14px 12px;
+    color: var(--pm-note);
+  }
+
+  .ba-bar-foot {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 46px;
+    padding: 0 22px;
+    border-top: 1px solid var(--pm-line);
+    font-size: 12px;
+    color: var(--pm-note);
+  }
+
+  .ba-bar-hint {
+    display: flex;
+    gap: 7px;
+
+    & > kbd {
+      padding: 0 7px;
+      border-radius: 6px;
+      background: rgb(128 132 142 / 0.2);
+      font: 500 11px/18px "Geist", -apple-system, system-ui, sans-serif;
+    }
+  }
+
+  .ba-plugins-manage {
+    margin-inline-start: auto;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--pm-text);
+    }
+  }
+}
+
+@keyframes ba-bar-breathe {
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* -- Drop of ink --
+ * Every plugin is a drop (.ba-ink-blob) with its button on top. The filter
+ * blurs the drops and cuts the blur sharp again, so drops that are near melt
+ * into one. --d is how far a plugin sits from the middle. */
+#core-plugins-float[look="ring"] {
+  /* A little lighter over a dark page, so the drop is seen. */
+  --pm-drop: light-dark(#0b0b0d, #1d1e22);
+
+  width: 500px;
+  height: 548px;
+  color: white;
+
+  .ba-ink {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 500px;
+    /* The thin light edge keeps the ink visible over a dark page. */
+    filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='ink' color-interpolation-filters='sRGB'%3E%3CfeGaussianBlur stdDeviation='11'/%3E%3CfeColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9'/%3E%3C/filter%3E%3C/svg%3E#ink")
+      drop-shadow(0 0 0.6px rgb(255 255 255 / 0.55)) drop-shadow(0 24px 30px rgb(0 0 0 / 0.35));
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 152px;
+      border-radius: 50%;
+      background: var(--pm-drop);
+    }
+  }
+
+  .ba-ink-blob,
+  .ba-ring-node {
+    --d: 212px;
+    --a: calc(var(--i) * 1turn / var(--n));
+    position: absolute;
+    top: 208px;
+    left: 208px;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    translate: calc(sin(var(--a)) * var(--d)) calc(cos(var(--a)) * -1 * var(--d));
+    scale: 0.72;
+    transition:
+      translate 0.55s cubic-bezier(0.3, 1.5, 0.5, 1),
+      scale 0.4s;
+
+    &[on] {
+      --d: 143px;
+      scale: 1;
+    }
+  }
+
+  .ba-ink-blob {
+    background: var(--pm-drop);
+  }
+
+  .ba-ring-node {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 30px;
+      background-color: white;
+      mask: var(--icon) center / contain no-repeat;
+      transition: scale 0.2s;
+    }
+
+    &:not([on])::after {
+      inset: 26px;
+      background-color: #9c9ca3;
+    }
+
+    &[pointed]::after {
+      scale: 1.3;
+    }
+  }
+
+  &.opening :is(.ba-ink-blob, .ba-ring-node) {
+    animation: ba-ink-out 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+
+  .ba-ring-core {
+    position: absolute;
+    inset: 162px 162px auto;
+    height: 176px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    .ba-plugins-mark {
+      width: 22px;
+      height: 25px;
+      margin-bottom: 7px;
+      background-color: white;
+    }
+  }
+
+  .ba-ring-name {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .ba-ring-desc {
+    max-width: 150px;
+    font-size: 12px;
+    line-height: 15px;
+    color: #b9b9bf;
+  }
+
+  .ba-ring-open {
+    appearance: none;
+    margin: 9px 0 0;
+    padding: 3px 14px;
+    border: none;
+    border-radius: 999px;
+    background: white;
+    color: #0b0b0d;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+
+    &:hover {
+      background: #dcdce0;
+    }
+  }
+
+  .ba-plugins-manage {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    height: 34px;
+    padding: 0 16px;
+
+    &:has(.ba-plugins-key) {
+      padding-inline-end: 8px;
+    }
+
+    border: none;
+    border-radius: 999px;
+    background: var(--pm-drop);
+    translate: -50% 0;
+
+    &:hover {
+      background: #33353b;
+    }
+
+    .ba-plugins-key {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 0.12);
+      font: 400 11px/16px "SF Mono", ui-monospace, monospace;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ba-ink-blob,
+    .ba-ring-node {
+      transition: none;
+    }
+
+    &.opening :is(.ba-ink-blob, .ba-ring-node) {
+      animation: none;
+    }
+  }
+}
+
+/* The plugins come out of the middle drop. */
+@keyframes ba-ink-out {
+  from {
+    translate: 0 0;
+  }
+}
+
+/* MYRA gives every element a squircle corner
+ * (zen-theme.css), which turned the ring's circles into rounded
+ * squares. Both looks use true round corners. */
+#core-plugins-float[look],
+#core-plugins-float[look] *,
+#core-plugins-float[look] *::before,
+#core-plugins-float[look] *::after {
+  corner-shape: round;
+}
+
+@keyframes ba-float-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.035);
+  }
+  78% {
+    transform: scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ba-float-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.025);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes ba-float-dim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ba-float-dim-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ba-float-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Special Tab Page (10.52 recording): while it loads, the cover is its
+ * picture as the page starts it (same zoom, blur, darkness and shade), so
+ * a new tab shows the picture at once and the page fades in on an identical
+ * picture. ZenUIManager keeps the picture ready and sets these. */
+/* The page is identical to the cover: it shows at once, no fade. */
+:root[ba-special-cover] .browserStack > browser {
+  transition: none;
+}
+:root[ba-special-cover] .browserStack[ba-newtab-cover] {
+  overflow: clip;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--ba-special-blur, 0px) * -2);
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(0, 0, 0, var(--ba-special-dim, 0)), rgba(0, 0, 0, var(--ba-special-dim, 0))),
+      linear-gradient(rgba(8, 14, 32, 0.38), transparent 26%, transparent 70%, rgba(8, 14, 32, 0.45)),
+      var(--ba-special-cover) center / cover no-repeat,
+      rgb(18, 20, 24);
+    filter: blur(var(--ba-special-blur, 0px));
+    scale: 1.12;
+    /* The zoom-out starts the moment the tab opens (the page goes on with
+     * it from the same point once it has loaded). */
+    animation: ba-cover-zoom 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes ba-cover-zoom {
+  from {
+    scale: 1.12;
+  }
+  to {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[ba-special-cover] .browserStack[ba-newtab-cover]::before {
+    animation: none;
+  }
+}
+
+/* while the New Tab page loads, its own background shows
+ * instead of an empty flash; the page then fades in on top. */
+.browserStack[ba-newtab-cover] {
+  background: light-dark(rgb(248, 246, 250), rgb(22, 22, 26)) !important;
+}
+.browserStack > browser {
+  transition: opacity 0.16s ease;
+}
+.browserStack[ba-newtab-cover] > browser {
+  opacity: 0;
+}
+
+/* Behind the page: the page's own colour. While the content area grows (the
+ * sidebar hiding, the window resizing) the page is redrawn a frame late, and
+ * the dark default showed through as a black strip on light sites. */
+#tabbrowser-tabpanels .browserStack:not([ba-newtab-cover]) {
+  background-color: var(--core-site-color, transparent);
+}
+:root[style*="--core-site-color"] #tabbrowser-tabpanels .browserStack:not([ba-newtab-cover]) > browser:not([transparent="true"]) {
+  background: var(--core-site-color) !important;
+}
+
+/* ==========================================================================
+ * Page corners and Page margin (Settings > Appearance), for both
+ * looks. Corners: sharp, rounded (as before) or extra round.
+ * ========================================================================== */
+:root[core-page-corners="sharp"] {
+  --zen-webview-border-radius: 3px;
+}
+:root[core-page-corners="round"] {
+  --zen-webview-border-radius: 26px;
+}
+/* Match window (3 Dec 2026): the page's corners follow the window's own
+ * (26 pt on macOS Tahoe, measured; 10 pt before), less the gap between the
+ * page and the window's edge, so both curves share one centre. */
+:root[core-page-corners="window"] {
+  --core-window-radius: 10px;
+  /* Zen divides the page's radius by its squircle factor; multiplied back
+   * here so the drawn corner is exactly the concentric one. */
+  --zen-webview-border-radius: calc(max(4px, var(--core-window-radius) - var(--zen-element-separation)) * var(--zen-squircle-value, 1));
+  @media (-moz-mac-tahoe-theme) {
+    --core-window-radius: 26px;
+  }
+}
+:root[core-page-corners] #zen-appcontent-wrapper,
+:root[core-page-corners] #tabbrowser-tabpanels .browserSidebarContainer {
+  corner-shape: round;
+}
+/* No frame around the page: it reaches the window's edges. */
+:root[core-page-no-margin] {
+  --zen-element-separation: 0px !important;
+
+  & #zen-appcontent-wrapper {
+    margin: 0 !important;
+  }
+}
+
+/* ==========================================================================
+ * Settings > Fonts. The browser font everywhere; the sidebar and
+ * address bar can have their own.
+ * ========================================================================== */
+:root[core-font-ui],
+:root[core-font-ui] * {
+  font-family: var(--core-font-ui) !important;
+}
+:root[core-font-sidebar] #navigator-toolbox,
+:root[core-font-sidebar] #navigator-toolbox * {
+  font-family: var(--core-font-sidebar) !important;
+}
+:root[core-font-urlbar] #urlbar,
+:root[core-font-urlbar] #urlbar * {
+  font-family: var(--core-font-urlbar) !important;
+}
+
+/* Dark Mode turned on or off for a site (⌥⇧D or the moon
+ * button): the page dims for a moment and a moon or a sun pops up in its
+ * middle, so you see that it worked. Nothing can be clicked on it. */
+.ba-darkmode-signal {
+  grid-area: 1 / 1;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.45);
+  animation: ba-darkmode-dim 1.2s ease-in-out both;
+}
+.ba-darkmode-signal-badge {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.55);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 40px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  /* A sun: Dark Mode is now off for this site. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2' fill='white'/%3E%3Cpath d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6'/%3E%3C/svg%3E");
+  animation: ba-darkmode-badge 1.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+
+  .ba-darkmode-signal[dark-on] & {
+    /* A moon: Dark Mode is now on for this site. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z'/%3E%3C/svg%3E");
+  }
+}
+@keyframes ba-darkmode-dim {
+  0% { opacity: 0; }
+  20%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes ba-darkmode-badge {
+  0% { opacity: 0; transform: scale(0.6); }
+  22% { opacity: 1; transform: scale(1); }
+  65% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ba-darkmode-signal-badge {
+    animation-name: ba-darkmode-dim;
+  }
+}
+
+/* ---- the closing picture of the address box ---------------- */
+#core-urlbar-ghost[snapshot] {
+  overflow: hidden;
+}
+
+/* ---- Settings > Search > Match browser colours --------------
+ * The open address box and the floating search take the sidebar's look
+ * (ZenUrlbarController writes --ba-search-*), light or dark text to suit. */
+/* The sidebar's gradient (in --ba-search-bg, set on the window) is drawn
+   with these sizes, so they must be on the window too: a variable's own
+   variables are resolved where it is set. */
+:root[ba-search-match] {
+  --zen-gradient-width: 100vw;
+  --zen-gradient-height: 100vh;
+  --zen-gradient-tilt: 1;
+  --zen-gradient-phi: atan2(var(--zen-gradient-height), var(--zen-gradient-width));
+  --zen-gradient-tan: tan(var(--zen-gradient-phi));
+  --zen-gradient-dx: min(var(--zen-gradient-width), var(--zen-gradient-width) / (var(--zen-gradient-tan) * var(--zen-gradient-tilt)));
+  --zen-gradient-dy: min(var(--zen-gradient-height), var(--zen-gradient-height) * var(--zen-gradient-tan) * var(--zen-gradient-tilt));
+  --zen-gradient-slope: atan2(var(--zen-gradient-dy), var(--zen-gradient-dx));
+  --zen-gradient-base-angle: calc(90deg + var(--zen-gradient-slope));
+  --zen-gradient-sin: sin(var(--zen-gradient-slope));
+  --zen-gradient-cos: cos(var(--zen-gradient-slope));
+  --zen-gradient-x0: calc((var(--zen-gradient-width) - var(--zen-gradient-dx)) / 2);
+  --zen-gradient-y0: calc((var(--zen-gradient-height) - var(--zen-gradient-dy)) / 2);
+  --zen-gradient-base-start: calc(var(--zen-gradient-x0) * var(--zen-gradient-cos) + var(--zen-gradient-y0) * var(--zen-gradient-sin));
+  --zen-gradient-base-span: calc(var(--zen-gradient-dx) * var(--zen-gradient-cos) + var(--zen-gradient-dy) * var(--zen-gradient-sin));
+}
+
+:root[ba-search-match] #urlbar[breakout-extend] {
+  --core-urlbar-text: var(--ba-search-ink);
+  --core-urlbar-muted: var(--ba-search-muted);
+  color: var(--ba-search-ink) !important;
+
+  & > .urlbar-background {
+    background: var(--ba-search-bg) !important;
+    backdrop-filter: none !important;
+    outline-color: color-mix(in srgb, var(--ba-search-ink) 16%, transparent) !important;
+  }
+
+  & .urlbar-input,
+  & .urlbarView-row,
+  & .urlbarView-title {
+    color: var(--ba-search-ink) !important;
+  }
+
+  & .urlbar-input::placeholder,
+  & .urlbarView-url,
+  & .urlbarView-action,
+  & .urlbarView-title-separator::before {
+    color: var(--ba-search-muted) !important;
+  }
+
+  & .urlbarView-row:hover {
+    background-color: color-mix(in srgb, var(--ba-search-ink) 8%, transparent) !important;
+  }
+
+  & .urlbarView-row[selected] {
+    background-color: color-mix(in srgb, var(--ba-search-ink) 16%, transparent) !important;
+  }
+
+  & .urlbarView-favicon,
+  & #urlbar-search-button,
+  & .urlbar-icon {
+    fill: var(--ba-search-ink) !important;
+  }
+}
+:root[ba-search-match="dark"] #urlbar[breakout-extend] {
+  color-scheme: dark;
+}
+:root[ba-search-match="light"] #urlbar[breakout-extend] {
+  color-scheme: light;
+}
+
+/* ---- Settings > Search > Floating search look ---------------
+ * Looks for the search in the middle of the window (⌘T, New Tab). */
+
+/* Every floating search look (both sidebar looks): a black to deep blue
+ * surface, a little see-through, over a blurred picture of the page (19 Nov
+ * recording: no grey). The browser cannot blur a web page behind its own
+ * window parts (backdrop-filter shows the page sharp), so ZenUrlbarController
+ * takes a small picture of the page when the search opens (--ba-frost-*):
+ * it is blurred here and shows through the surface, like Arc. Until it is
+ * ready (or if it can't be taken) the surface is simply less see-through. */
+#urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) > .urlbar-background {
+  background: linear-gradient(
+    180deg,
+    light-dark(rgba(252, 252, 254, 0.9), rgba(21, 23, 32, 0.92)),
+    light-dark(rgba(243, 245, 251, 0.93), rgba(10, 13, 30, 0.94))
+  ) !important;
+  backdrop-filter: none !important;
+  outline: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1)) !important;
+  outline-offset: -1px !important;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6) !important;
+  overflow: hidden;
+  isolation: isolate;
+}
+#urlbar#urlbar#urlbar[ba-frost-ready]:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) > .urlbar-background {
+  background: none !important;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* The page behind, blurred. */
+  &::before {
+    left: var(--ba-frost-x);
+    top: var(--ba-frost-y);
+    width: var(--ba-frost-w);
+    height: var(--ba-frost-h);
+    background: var(--ba-frost-img) 0 0 / 100% 100% no-repeat;
+    filter: blur(28px) saturate(1.7);
+    animation: ba-frost-in 0.2s ease-out both;
+  }
+  /* The black to blue surface over it. */
+  &::after {
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      light-dark(rgba(252, 252, 254, 0.74), rgba(21, 23, 32, 0.8)),
+      light-dark(rgba(243, 245, 251, 0.8), rgba(10, 13, 30, 0.86))
+    );
+  }
+}
+@keyframes ba-frost-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Arc: Arc's own command bar, measured from Arc side by side (19 Nov):
+ * neutral near-black, not tinted (#303030 over a white page, #161616 over
+ * a dark one), 10 px corners, the first result already chosen in the space
+ * colour (Arc always shows one chosen), and no space labels. */
+:root:is([ba-search-look="arc"], [ba-search-look="custom"]) #urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) {
+  --ba-arc-surface: light-dark(rgba(252, 252, 252, 0.9), rgba(22, 22, 22, 0.86));
+
+  & > .urlbar-background {
+    background: var(--ba-arc-surface) !important;
+    box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  }
+  &,
+  & > .urlbar-background {
+    border-radius: 10px !important;
+  }
+  &[ba-frost-ready] > .urlbar-background {
+    background: none !important;
+  }
+  &[ba-frost-ready] > .urlbar-background::before {
+    filter: blur(28px) saturate(1.2) brightness(0.8);
+  }
+  &[ba-frost-ready] > .urlbar-background::after {
+    background: var(--ba-arc-surface);
+  }
+  & .urlbarView-tabGroup {
+    display: none !important;
+  }
+  /* Nothing chosen yet (empty search): the first row looks chosen, as in Arc. */
+  & .urlbarView-results:not(:has(.urlbarView-row[selected])) > :is(.urlbarView-row:first-child:not([type="clipboard"]), .urlbarView-row[type="clipboard"]:first-child + .urlbarView-row) {
+    background-color: var(--ba-arc-row) !important;
+    color: white !important;
+
+    &:is([type="switchtab"], [type="remotetab"]) .urlbarView-action:last-child {
+      color: white !important;
+
+      &::after {
+        background-color: white;
+      }
+      &::before {
+        background-color: var(--ba-arc-row);
+      }
+    }
+  }
+}
+
+/* Arc: a pixel copy of Arc's command bar, measured from the owner's two
+ * screenshots side by side (19 Nov, both at 2x): 765 px wide, a 63 px
+ * search row (a small bold white magnifier, 18 px dark grey placeholder)
+ * over a line that stops 11 px from each side, 46 px rows 50 px apart and
+ * 9.5 px in from the edge, 13 px names, the chosen row in the space colour
+ * the way Arc's sidebar paints it with a white tile behind its icon, 13 px
+ * "Switch to Tab" and a 24 px arrow box with a thick arrow (white with the
+ * row colour's arrow when chosen, faint grey with a bright arrow
+ * otherwise), and a light 1 px edge. (#urlbar three times: it must win over
+ * the sidebar layout's own floating search rules.) */
+:root:is([ba-search-look="arc"], [ba-search-look="custom"]) #urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"] {
+  /* Arc's chosen row: the space colour nearly as strong and a touch deeper
+   * (9.59 recording: Arc paints #1e3a85 for its blue window, #0b389c; this
+   * gives #1d3b89 for it). Kept between 0.3 and 0.46 lightness so a very
+   * dark or light space still gets a clear blue row. */
+  --ba-arc-row: oklch(from var(--ba-space-color, var(--zen-primary-color)) clamp(0.3, calc(l - 0.01), 0.46) calc(c * 0.78) h);
+  /* The text on it: white on a deep colour, black on a light one. */
+  --ba-arc-on: lch(from var(--ba-arc-row) calc((62 - l) * infinity) 0 0);
+  --ba-arc-ink: light-dark(rgb(28, 28, 32), rgba(255, 255, 255, 0.94));
+  /* 6.06 recording, measured on Arc: "Switch to Tab" 30%, names 81%. */
+  --ba-arc-muted: light-dark(rgba(28, 28, 32, 0.45), rgba(255, 255, 255, 0.3));
+  --ba-arc-name: light-dark(rgb(28, 28, 32), rgba(255, 255, 255, 0.81));
+  --ba-arc-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.6 8h10.3M8.6 3.6 13 8l-4.4 4.4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* The New Tab search takes the page box's width, edge, font and margins
+   * instead (ba-newtab-handoff, below). */
+  &:not([ba-newtab-handoff]) {
+    min-width: min(90%, 765px) !important;
+    width: min(90%, 765px) !important;
+  }
+  --urlbar-container-height: 63px !important;
+  color: var(--ba-arc-ink) !important;
+
+  &:not([ba-newtab-handoff]) > .urlbar-background {
+    /* 5.42 recording, measured again from Arc: a fainter edge (13%). */
+    outline: 1px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.13)) !important;
+    outline-offset: -1px !important;
+  }
+  /* The line under the search row, stopping short of both sides. */
+  & .urlbar-input-container {
+    border-bottom: none !important;
+    background: linear-gradient(light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.035)), light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.035)))
+      center bottom / calc(100% - 23px) 1px no-repeat !important;
+  }
+  & #identity-icon {
+    width: 12px !important;
+    height: 12px !important;
+    margin-inline-start: 3.5px !important;
+    list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='5.1' cy='5.1' r='3.9' fill='none' stroke='white' stroke-width='1.5'/%3E%3Cpath d='m8 8 3 3' stroke='white' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+    opacity: 1 !important;
+  }
+  & .urlbar-input-box {
+    margin-inline-start: 5.5px !important;
+  }
+  & .urlbar-input {
+    font-weight: 400;
+  }
+  &:not([ba-newtab-handoff]) .urlbar-input {
+    font-size: 18px !important;
+    color: var(--ba-arc-ink) !important;
+  }
+  & .urlbar-input::placeholder {
+    /* 6.06 recording: Arc's placeholder is brighter (53%). */
+    color: light-dark(rgba(28, 28, 32, 0.35), rgba(255, 255, 255, 0.53)) !important;
+    opacity: 1 !important;
+  }
+  &:not([ba-newtab-handoff]) .urlbarView {
+    margin-inline: 0 !important;
+    padding-inline: 9.5px !important;
+  }
+  /* The list starts below the line (it slid up under it, cutting the
+   * first row) and shows every row in full, never scrolled part-way. */
+  & #urlbar-results {
+    margin-block: 0 7px !important;
+    /* 6.06 recording: Arc's first row starts 6.5 px under the line. */
+    padding-top: 1.5px !important;
+    max-height: none !important;
+    overflow: visible;
+  }
+  & .urlbarView-body-inner,
+  & .urlbarView-results {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  /* Arc lists your open tabs first; no "Visit from clipboard" row. */
+  & .urlbarView-row[type="clipboard"] {
+    display: none !important;
+  }
+  & .urlbarView-row {
+    min-height: 46px !important;
+    /* 6.06 recording: Arc's rows are 50 px apart (they were 54; the
+     * margins meet, so 4 px is the gap). */
+    margin-block: var(--ba-row-gap, 4px) !important;
+    margin-inline-start: 1.5px !important;
+    /* Zen's 2 px row border made them 50 tall; Arc's are 46. */
+    border: 0 !important;
+    /* The New Tab search gives its own through --zen-row-*. */
+    border-radius: var(--zen-row-radius, 8px) !important;
+    background-color: transparent !important;
+    color: var(--zen-row-ink, var(--ba-arc-name)) !important;
+  }
+  & .urlbarView-row:not([selected]):hover {
+    background-color: var(--zen-row-hover, light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.04))) !important;
+  }
+  & .urlbarView-row[selected] {
+    background-color: var(--zen-row-selected, var(--ba-arc-row)) !important;
+    color: var(--zen-selected-ink, var(--ba-arc-on)) !important;
+  }
+  & .urlbarView-favicon {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    padding: 0 !important;
+    margin-inline-start: 5.75px !important;
+    fill: currentColor !important;
+  }
+  /* The chosen row's icon sits on a small white tile, as in Arc. */
+  & .urlbarView-row[selected] .urlbarView-favicon,
+  & .urlbarView-results:not(:has(.urlbarView-row[selected])) > :is(.urlbarView-row:first-child:not([type="clipboard"]), .urlbarView-row[type="clipboard"]:first-child + .urlbarView-row) .urlbarView-favicon {
+    background-color: white !important;
+    border-radius: 1px !important;
+    box-shadow: 0 0 0 4px white !important;
+    /* A one-colour icon (globe, magnifier) is drawn dark on the white
+     * tile, never white on white (the empty square, 6.12 recording). */
+    fill: rgb(28, 28, 32) !important;
+    stroke: rgb(28, 28, 32) !important;
+    -moz-context-properties: fill, fill-opacity, stroke !important;
+  }
+  & .urlbarView-title {
+    /* The row's own text: the bar's could be white on this white panel. */
+    color: inherit !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+  }
+  & .urlbarView-row:not([type="search"], [type="tip"]) :is(.urlbarView-url, .urlbarView-title-separator) {
+    display: none !important;
+  }
+  & .urlbarView-row:is([type="switchtab"], [type="remotetab"]) .urlbarView-action:last-child {
+    font-size: 13px;
+    font-weight: 600 !important;
+    color: var(--ba-arc-muted) !important;
+    opacity: 1 !important;
+    scale: 1 !important;
+    margin-right: 26px !important;
+
+    &::after {
+      right: -25.5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.055));
+      background-image: none;
+      mask-image: none;
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      right: -25.5px;
+      width: 24px;
+      height: 24px;
+      z-index: 1;
+      background-color: light-dark(rgba(28, 28, 32, 0.7), rgba(255, 255, 255, 0.65));
+      mask: var(--ba-arc-arrow) center / 20px no-repeat;
+      pointer-events: none;
+    }
+  }
+  & .urlbarView-row[selected]:is([type="switchtab"], [type="remotetab"]) .urlbarView-action:last-child {
+    color: var(--ba-arc-on) !important;
+
+    &::after {
+      background-color: white;
+    }
+    &::before {
+      background-color: oklch(from var(--ba-arc-row) min(l, 0.55) c h);
+    }
+  }
+}
+
+/* Settings > Customize > Search Box: your own design, built on the Arc
+ * look, with the values from the window's --ba-sc-* variables. */
+:root[ba-search-look="custom"] #urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) {
+  min-width: min(90%, var(--ba-sc-width, 765px)) !important;
+  width: min(90%, var(--ba-sc-width, 765px)) !important;
+  --ba-arc-surface: light-dark(rgba(252, 252, 252, var(--ba-sc-alpha, 0.89)), rgba(22, 22, 22, var(--ba-sc-alpha, 0.89)));
+
+  &,
+  & > .urlbar-background {
+    border-radius: var(--ba-sc-radius, 10px) !important;
+  }
+  & .urlbar-input {
+    font-size: var(--ba-sc-font, 18px) !important;
+  }
+  & .urlbarView-row {
+    min-height: var(--ba-sc-row, 46px) !important;
+  }
+  & :is(.urlbarView-title, .urlbarView-row .urlbarView-action:last-child) {
+    font-size: var(--ba-sc-title, 13px) !important;
+  }
+  &[ba-frost-ready] > .urlbar-background::before {
+    filter: blur(var(--ba-sc-blur, 28px)) saturate(1.2) brightness(0.8);
+  }
+}
+:root[ba-search-look="custom"] #urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) {
+  --ba-arc-row: var(--ba-sc-select, oklch(from var(--ba-space-color, var(--zen-primary-color)) clamp(0.3, calc(l - 0.01), 0.46) calc(c * 0.78) h));
+}
+/* 6.19 recording: hidden until its list and backdrop are ready
+ * (ZenUrlbarController #arcWait), so it never flashes half-built. */
+#urlbar[ba-arc-wait] {
+  opacity: 0 !important;
+}
+
+/* 11 Dec 2026 (6.06 recording): Arc, exactly Arc's colours, measured from
+ * Arc side by side: a navy panel rgb(22 24 39) and Arc's blue chosen row
+ * rgb(37 50 168), whatever the space's colour. */
+:root[ba-search-look="arc"] #urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) {
+  --ba-arc-row: rgb(37, 50, 168);
+  --ba-arc-surface: light-dark(rgba(252, 252, 252, 0.94), rgba(22, 24, 39, 0.97));
+}
+
+/* Glass: a soft light sheen and a bright top edge over the surface. */
+:root[ba-search-look="custom"][ba-sc-glass] #urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) > .urlbar-background {
+  box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.18)), 0 24px 60px -16px rgba(0, 0, 0, 0.55) !important;
+  &::after {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), transparent 45%), var(--ba-arc-surface);
+  }
+}
+
+/* Settings > Search Box (6.30 recording): the font you pick. */
+:root[ba-search-look="custom"] #urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) :is(.urlbar-input, .urlbarView-row) {
+  font-family: var(--ba-sc-family, -apple-system, system-ui, sans-serif) !important;
+}
+
+/* Glow (6.30 recording), drawn after the owner's picture: the search bar
+ * is a round glass pill and the list a separate glass panel under it, in the
+ * browser's own colour (--core-strong; 29 Dec), with a glowing chosen row,
+ * round arrow buttons and a ⌘ key.
+ * Each piece takes its own share of the blurred page picture. Sizes come
+ * from the Search Box settings (--ba-sc-*). */
+:root[ba-search-look="custom"][ba-sc-style="glow"] #urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) {
+  --ba-glow-gap: 6px;
+  --ba-glow-pill: 56px;
+  /* 6.41 recording: the glassy rounded rim of the picture: a bright line
+   * on the edge and a soft light band about 4 px wide inside it. */
+  /* (6.47 recording: softer, it was too sharp and contrasted.) */
+  --ba-glow-rim:
+    inset 0 0 0 1px oklch(from var(--core-strong) 0.86 min(c, 0.07) h / 0.24),
+    inset 0 0 9px 1px oklch(from var(--core-strong) 0.82 min(c, 0.09) h / 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --ba-glow-panel: linear-gradient(180deg, oklch(from var(--core-strong) 0.30 min(c, 0.10) h / calc(var(--ba-sc-alpha, 0.62) + 0.12)), oklch(from var(--core-strong) 0.21 min(c, 0.08) h / calc(var(--ba-sc-alpha, 0.62) + 0.2)));
+  --ba-glow-bar: linear-gradient(180deg, oklch(from var(--core-strong) 0.50 min(c, 0.14) h / calc(var(--ba-sc-alpha, 0.62) + 0.04)), oklch(from var(--core-strong) 0.39 min(c, 0.14) h / calc(var(--ba-sc-alpha, 0.62) + 0.1)));
+  --urlbar-container-height: var(--ba-glow-pill) !important;
+  color-scheme: dark;
+  color: rgba(255, 255, 255, 0.94) !important;
+
+  /* No shared box: the two pieces draw themselves. */
+  &,
+  &[ba-frost-ready] {
+    & > .urlbar-background {
+      background: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    & > .urlbar-background::before,
+    & > .urlbar-background::after {
+      display: none;
+    }
+  }
+
+  /* The search bar: a glass pill. */
+  & .urlbar-input-container {
+    position: relative !important;
+    isolation: isolate;
+    overflow: clip !important;
+    border: 0 !important;
+    border-radius: calc(var(--ba-glow-pill) / 2) !important;
+    background: var(--ba-glow-bar) !important;
+    box-shadow: var(--ba-glow-rim), 0 18px 46px -16px rgba(0, 0, 0, 0.6) !important;
+    /* 6.47 recording: the magnifier and the ⌘ key, alike and 11 px from
+     * each end: the bar is symmetric. */
+    padding: 11px !important;
+  }
+  /* The list: its own glass panel, a little under the bar. */
+  & .urlbarView {
+    position: relative !important;
+    isolation: isolate;
+    overflow: clip !important;
+    margin-top: var(--ba-glow-gap) !important;
+    margin-inline: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    padding-inline: 8px !important;
+    border-radius: var(--ba-sc-radius, 20px) !important;
+    background: var(--ba-glow-panel) !important;
+    box-shadow: var(--ba-glow-rim), 0 30px 70px -20px rgba(0, 0, 0, 0.65) !important;
+  }
+  & #urlbar-results {
+    margin-block: 0 !important;
+    padding-block: 8px !important;
+  }
+  /* The blurred page behind each piece. */
+  &[ba-frost-ready] :is(.urlbar-input-container, .urlbarView) {
+    background: none !important;
+
+    &::before,
+    &::after {
+      content: "" !important;
+      position: absolute !important;
+      z-index: -1 !important;
+      pointer-events: none;
+    }
+    &::before {
+      left: var(--ba-frost-px);
+      top: var(--ba-frost-py);
+      width: var(--ba-frost-w);
+      height: var(--ba-frost-h);
+      background: var(--ba-frost-img) 0 0 / 100% 100% no-repeat;
+      filter: blur(var(--ba-sc-blur, 30px)) saturate(1.4) brightness(0.45);
+      animation: ba-frost-in 0.2s ease-out both;
+    }
+  }
+  &[ba-frost-ready] .urlbar-input-container::after {
+    inset: 0;
+    border-radius: inherit;
+    background: var(--ba-glow-bar);
+    box-shadow: var(--ba-glow-rim);
+  }
+  &[ba-frost-ready] .urlbarView {
+    &::before {
+      top: calc(var(--ba-frost-py) - var(--ba-glow-pill) - var(--ba-glow-gap));
+    }
+    &::after {
+      inset: 0;
+      border-radius: inherit;
+      background: var(--ba-glow-panel);
+      box-shadow: var(--ba-glow-rim);
+    }
+  }
+  /* The magnifier, a thin line, the text. */
+  & #identity-box {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  & #identity-icon-box {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px !important;
+  }
+  & #identity-icon-box:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: inset 0 0 0 1px oklch(from var(--core-strong) 0.89 min(c, 0.05) h / 0.18) !important;
+  }
+  & #identity-icon-box > :not(#identity-icon) {
+    display: none !important;
+  }
+  & #identity-icon {
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.6' cy='8.6' r='6.4' fill='none' stroke='white' stroke-opacity='.85' stroke-width='2.2'/%3E%3Cpath d='m13.4 13.4 4.6 4.6' stroke='white' stroke-opacity='.85' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  }
+  & .urlbar-input-box {
+    margin-inline-start: 10px !important;
+    padding-inline-start: 15px !important;
+    background: linear-gradient(oklch(from var(--core-strong) 0.91 min(c, 0.04) h / 0.22), oklch(from var(--core-strong) 0.91 min(c, 0.04) h / 0.22)) left center / 1px 22px no-repeat !important;
+  }
+  & .urlbar-input {
+    color: white !important;
+  }
+  & .urlbar-input::placeholder {
+    color: oklch(from var(--core-strong) 0.91 min(c, 0.04) h / 0.62) !important;
+  }
+  /* The ⌘ key at the end of the bar. */
+  & #urlbar-go-button,
+  & .urlbar-go-button {
+    display: none !important;
+  }
+  & .urlbar-input-box::after {
+    content: "⌘";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px oklch(from var(--core-strong) 0.89 min(c, 0.05) h / 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    color: oklch(from var(--core-strong) 0.97 min(c, 0.01) h / 0.92);
+    font: 17px -apple-system, system-ui, sans-serif;
+    pointer-events: none;
+  }
+  & .urlbar-input-box {
+    position: relative !important;
+    padding-inline-end: 46px !important;
+    margin-inline-end: 0 !important;
+  }
+
+  /* The rows. */
+  & .urlbarView-row {
+    min-height: var(--ba-sc-row, 46px) !important;
+    margin-block: 1px !important;
+    margin-inline-start: 0 !important;
+    border-radius: 13px !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+  }
+  & .urlbarView-row:not([selected]):hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+  }
+  & :is(.urlbarView-row[selected], .urlbarView-results:not(:has(.urlbarView-row[selected])) > :is(.urlbarView-row:first-child:not([type="clipboard"]), .urlbarView-row[type="clipboard"]:first-child + .urlbarView-row)) {
+    background-color: transparent !important;
+    background-image: linear-gradient(90deg, oklch(from var(--core-strong) 0.49 min(c, 0.18) h), oklch(from var(--core-strong) 0.55 min(c, 0.17) h) 60%, oklch(from var(--core-strong) 0.52 min(c, 0.18) h)) !important;
+    box-shadow:
+      inset 0 0 0 1px oklch(from var(--core-strong) 0.79 min(c, 0.11) h / 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 0 22px -2px oklch(from var(--core-strong) 0.61 min(c, 0.21) h / 0.55) !important;
+    color: white !important;
+  }
+  & .urlbarView-favicon {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    margin-inline: 6px 12px !important;
+  }
+  & :is(.urlbarView-row[selected], .urlbarView-results:not(:has(.urlbarView-row[selected])) > :is(.urlbarView-row:first-child:not([type="clipboard"]), .urlbarView-row[type="clipboard"]:first-child + .urlbarView-row)) .urlbarView-favicon {
+    border-radius: 3px !important;
+    box-shadow: 0 0 0 5px white !important;
+  }
+  & .urlbarView-title {
+    font-size: var(--ba-sc-title, 15px) !important;
+    font-weight: 400 !important;
+  }
+  & .urlbarView-row:is([type="switchtab"], [type="remotetab"]) .urlbarView-action:last-child {
+    font-size: calc(var(--ba-sc-title, 15px) * 0.9) !important;
+    font-weight: 400 !important;
+    color: oklch(from var(--core-strong) 0.93 min(c, 0.03) h / 0.72) !important;
+    margin-right: 42px !important;
+
+    &::after {
+      right: -38px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 0 0 1px oklch(from var(--core-strong) 0.89 min(c, 0.05) h / 0.2);
+    }
+    &::before {
+      right: -38px;
+      width: 28px;
+      height: 28px;
+      background-color: oklch(from var(--core-strong) 0.97 min(c, 0.01) h / 0.92) !important;
+      mask-size: 16px;
+    }
+  }
+  & :is(.urlbarView-row[selected], .urlbarView-results:not(:has(.urlbarView-row[selected])) > :is(.urlbarView-row:first-child:not([type="clipboard"]), .urlbarView-row[type="clipboard"]:first-child + .urlbarView-row)):is([type="switchtab"], [type="remotetab"]) .urlbarView-action:last-child {
+    color: color-mix(in srgb, currentColor 90%, transparent) !important;
+
+    &::after {
+      background-color: rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 0 0 1px oklch(from var(--core-strong) 0.93 min(c, 0.03) h / 0.35);
+    }
+    &::before {
+      background-color: currentColor !important;
+    }
+  }
+}
+
+/* Master colour (7.23 recording): the chosen row in the picked colour,
+ * never lost in the panel, in every look. */
+:root[ba-search-row]:is([ba-search-look="arc"], [ba-search-look="custom"]) #urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) {
+  --ba-arc-row: oklch(from var(--ba-search-rowpick) clamp(0.32, l, 0.78) c h);
+}
+:root[ba-search-row][ba-search-look="custom"][ba-sc-style="glow"] #urlbar#urlbar#urlbar:is([open], [core-empty-newtab])[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) :is(.urlbarView-row[selected], .urlbarView-results:not(:has(.urlbarView-row[selected])) > :is(.urlbarView-row:first-child:not([type="clipboard"]), .urlbarView-row[type="clipboard"]:first-child + .urlbarView-row)) {
+  background-image: linear-gradient(90deg, var(--ba-arc-row), oklch(from var(--ba-arc-row) calc(l + 0.06) c h) 60%, var(--ba-arc-row)) !important;
+  color: var(--ba-arc-on) !important;
+  box-shadow:
+    inset 0 0 0 1px oklch(from var(--ba-arc-row) calc(l + 0.25) c h / 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 22px -2px oklch(from var(--ba-arc-row) calc(l + 0.1) c h / 0.55) !important;
+}
+
+/* ---- Option+Tab switcher (ZenUIManager) ---------------------
+ * The page dims; the tabs show as previews in a glass panel in the middle. */
+#core-tab-switcher {
+  --ba-switcher-card: 220px;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  max-width: min(92vw, calc(var(--ba-switcher-cols, 4) * (var(--ba-switcher-card) + 14px) + 36px));
+  height: fit-content;
+  max-height: 82vh;
+  padding: 18px;
+  border: none;
+  border-radius: 24px;
+  background: light-dark(rgba(250, 250, 252, 0.94), rgba(28, 28, 32, 0.94));
+  backdrop-filter: blur(40px) saturate(1.6);
+  outline: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
+  box-shadow: 0 40px 110px -20px rgba(0, 0, 0, 0.6);
+  color: light-dark(rgb(28, 28, 34), rgb(238, 238, 244));
+  font: message-box;
+  overflow: auto;
+  scrollbar-width: none;
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.34);
+  }
+  &.opening {
+    animation: ba-switcher-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+  &.opening::backdrop {
+    animation: ba-float-dim-in 0.2s ease-out both;
+  }
+  &.closing {
+    animation: ba-switcher-out 0.16s cubic-bezier(0.4, 0, 0.6, 1) both;
+  }
+  &.closing::backdrop {
+    animation: ba-float-dim-out 0.16s ease-in both;
+  }
+}
+/* Matching the browser's colours (Settings > Search), it takes them too. */
+:root[ba-search-match] #core-tab-switcher {
+  background: color-mix(in srgb, var(--ba-search-accent) 94%, transparent);
+  color: var(--ba-search-ink);
+}
+.ba-switcher-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ba-switcher-cols, 4), var(--ba-switcher-card));
+  gap: 14px;
+}
+.ba-switcher-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  outline: 2.5px solid transparent;
+  outline-offset: -1px;
+  transition: background-color 0.12s, outline-color 0.12s, scale 0.12s;
+
+  &[selected] {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    outline-color: color-mix(in srgb, currentColor 75%, transparent);
+    scale: 1.02;
+  }
+}
+.ba-switcher-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45);
+
+  & .ba-switcher-pane {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  /* A split view: its pages side by side, a thin gap between. */
+  .ba-switcher-card[split] & {
+    gap: 3px;
+    background: color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .ba-switcher-card[split] & .ba-switcher-pane {
+    background: color-mix(in srgb, Canvas 70%, transparent);
+  }
+  & .ba-switcher-big-icon {
+    width: 40px;
+    height: 40px;
+    -moz-context-properties: fill;
+    fill: currentColor;
+    opacity: 0.85;
+  }
+  & .ba-switcher-picture {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    animation: core-fade-in 0.15s ease-out both;
+  }
+}
+.ba-switcher-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+
+  & .ba-switcher-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+  & span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+@keyframes ba-switcher-in {
+  from { opacity: 0; scale: 0.94; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes ba-switcher-out {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: 0.96; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #core-tab-switcher.opening,
+  #core-tab-switcher.closing {
+    animation-name: ba-float-fade;
+  }
+}
+
+/* ---- the screen's Timer pop-up (ZenUIManager) ---------------- */
+#core-timer-picker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 272px;
+  padding: 16px;
+  border: none;
+  border-radius: 22px;
+  background: light-dark(rgba(255, 255, 255, 0.97), rgba(28, 28, 32, 0.97));
+  color: light-dark(rgb(28, 28, 34), rgb(240, 240, 246));
+  outline: 1px solid light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.1));
+  box-shadow: 0 24px 60px -14px rgba(0, 0, 0, 0.5);
+  font: message-box;
+  transform-origin: left top;
+  --ba-tp-accent: rgb(255, 149, 0);
+
+  &.opening {
+    animation: ba-float-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+  &.closing {
+    animation: ba-float-out 0.16s cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+}
+:root[ba-search-match] #core-timer-picker {
+  background: color-mix(in srgb, var(--ba-search-accent) 94%, transparent);
+  color: var(--ba-search-ink);
+}
+.ba-tp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.ba-tp-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--ba-tp-accent);
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    background: white;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 0h4v1.5H6zM8 2.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm0 1.6a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8ZM7.25 6h1.5v3.6l2 1.2-.75 1.3-2.75-1.6Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+.ba-tp-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.ba-tp-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.ba-tp-chip {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 7px 0 6px;
+  border: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+  font: inherit;
+  transition: background-color 0.12s, scale 0.12s;
+
+  & b {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  & span {
+    font-size: 9.5px;
+    opacity: 0.6;
+  }
+  &:hover {
+    background: color-mix(in srgb, currentColor 13%, transparent);
+  }
+  &:active {
+    scale: 0.95;
+  }
+  &[selected] {
+    background: var(--ba-tp-accent);
+    color: white;
+
+    & span {
+      opacity: 0.85;
+    }
+  }
+}
+.ba-tp-sub {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.55;
+}
+.ba-tp-own {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ba-tp-cell {
+  position: relative;
+  flex: 1;
+
+  & span {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: 10px;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+}
+.ba-tp-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 32px 8px 8px;
+  border: none;
+  border-radius: 10px;
+  text-align: center;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+
+  &:focus {
+    outline: 2px solid var(--ba-tp-accent);
+    outline-offset: -2px;
+  }
+}
+.ba-tp-sep {
+  font-weight: 700;
+  opacity: 0.35;
+}
+.ba-tp-btn {
+  appearance: none;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background-color 0.12s, scale 0.12s, filter 0.12s;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  &:active {
+    scale: 0.97;
+  }
+}
+.ba-tp-primary,
+.ba-tp-primary:hover {
+  background: var(--ba-tp-accent);
+  color: white;
+}
+.ba-tp-primary:hover {
+  filter: brightness(1.08);
+}
+.ba-tp-danger {
+  color: rgb(255, 69, 58);
+}
+.ba-tp-start {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  font-size: 13.5px;
+}
+/* Running: a ring that empties as time passes. */
+.ba-tp-ring {
+  --p: 1;
+  width: 168px;
+  height: 168px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(closest-side, light-dark(rgb(255, 255, 255), rgb(28, 28, 32)) 86%, transparent 87% 100%),
+    conic-gradient(var(--ba-tp-accent) calc(var(--p) * 360deg), color-mix(in srgb, currentColor 10%, transparent) 0);
+
+  &[paused] {
+    filter: saturate(0.3);
+  }
+}
+:root[ba-search-match] .ba-tp-ring {
+  background:
+    radial-gradient(closest-side, var(--ba-search-accent) 86%, transparent 87% 100%),
+    conic-gradient(var(--ba-tp-accent) calc(var(--p) * 360deg), color-mix(in srgb, currentColor 14%, transparent) 0);
+}
+.ba-tp-ring-time {
+  font-size: 34px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.ba-tp-ring-sub {
+  font-size: 11px;
+  opacity: 0.55;
+}
+.ba-tp-row {
+  display: flex;
+  gap: 6px;
+
+  & > * {
+    flex: 1;
+  }
+}
+.ba-tp-warn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+.ba-tp-warn-label {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.55;
+}
+.ba-tp-seg {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+
+  & button {
+    appearance: none;
+    flex: 1;
+    padding: 4px 0;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+  & button[selected] {
+    background: light-dark(white, rgba(255, 255, 255, 0.16));
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    opacity: 1;
+  }
+}
+
+/* ---- drawn menus (Menu style Easel, or Custom) ---------------
+ * Every menu drawn by the browser (right-click menus and their sub-menus).
+ * Easel: a white rounded card with a soft wide shadow, roomy rows and
+ * shortcut hints in light grey, dark with Dark mode. Customize > Menus
+ * (21 Nov) sets the --bam-* variables and ba-menu-* attributes on the root
+ * (ZenUIManager); the fallbacks below are Easel's look. */
+:root[ba-menu-easel] menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox, [type="arrow"]) {
+  --bam-bg: color-mix(in srgb, var(--bam-bg-base, light-dark(rgb(255, 255, 255), rgb(38, 38, 42))) var(--bam-opacity, 100%), transparent);
+  appearance: none !important;
+  background-color: transparent !important;
+  --panel-background-color: var(--bam-bg) !important;
+  --panel-background: var(--panel-background-color);
+  --panel-color: var(--bam-ink, light-dark(rgb(28, 28, 32), rgb(238, 238, 242)));
+  --panel-border-radius: var(--bam-radius, 14px) !important;
+  --panel-border-color: var(--bam-border, light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.1))) !important;
+  /* The shadow must end inside the margin around the card, or the popup's
+   * edge cuts it into a hard line (12.22 recording, 24 Nov: it reached 40 px
+   * below the card with an 18 px margin). This one ends 24 px below, 16 px
+   * at the sides and 8 px above. */
+  --panel-box-shadow-margin: 24px !important;
+  --panel-box-shadow:
+    0 8px 22px -6px rgba(0, 0, 0, var(--bam-shadow, 0.3)),
+    0 2px 6px rgba(0, 0, 0, calc(var(--bam-shadow, 0.3) / 3.75));
+  --panel-padding: var(--bam-pad, 6px);
+  --menuitem-hover-background-color: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.09));
+  --menuitem-disabled-hover-background-color: transparent;
+  --menu-background-color: var(--panel-background-color);
+  --menu-color: var(--panel-color);
+  --menu-border-color: var(--panel-border-color);
+  --menuitem-padding: 7px 12px;
+  color: var(--panel-color) !important;
+
+  &::part(content) {
+    background: var(--panel-background-color);
+    border: 1px solid var(--panel-border-color);
+    border-radius: var(--bam-radius, 14px);
+    box-shadow: var(--panel-box-shadow);
+    padding: var(--bam-pad, 6px);
+    min-width: var(--bam-minw, 200px);
+  }
+  & > menu,
+  & > menuitem {
+    min-height: var(--bam-row, 32px);
+    padding: 0 12px !important;
+    margin: 0 !important;
+    border-radius: var(--bam-hover-radius, 8px) !important;
+    font-size: var(--bam-font, 13.5px);
+    font-weight: var(--bam-weight, 400);
+    color: var(--panel-color) !important;
+    appearance: none;
+    background-color: transparent;
+    transition: background-color 0.12s, box-shadow 0.12s, padding-inline-start 0.16s ease;
+
+    &[_moz-menuactive]:not([disabled]) {
+      background-color: var(--bam-hover) !important;
+      color: var(--bam-hover-ink) !important;
+      fill: var(--bam-hover-ink) !important;
+
+      & .menu-accel,
+      & .menu-accel-container,
+      & > .menu-right {
+        color: color-mix(in srgb, var(--bam-hover-ink) 85%, transparent) !important;
+        opacity: 1;
+      }
+    }
+    &[disabled] {
+      opacity: 0.4;
+    }
+  }
+  & > menu:not([_moz-menuactive]) > .menu-right,
+  & > menu:not([_moz-menuactive])::after {
+    opacity: 0.45;
+  }
+  & > :not([_moz-menuactive]) .menu-accel,
+  & > :not([_moz-menuactive]) .menu-accel-container {
+    color: color-mix(in srgb, var(--panel-color) 45%, transparent) !important;
+  }
+  & .menu-accel,
+  & .menu-accel-container {
+    font-size: calc(var(--bam-font, 13.5px) - 1px);
+  }
+  & > menuseparator {
+    appearance: none;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: 5px 10px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: color-mix(in srgb, var(--panel-color) 10%, transparent) !important;
+
+    &::before {
+      display: none !important;
+    }
+  }
+}
+
+/* Hover effects other than Fill: the text keeps its colour. */
+:root[ba-menu-easel]:is([ba-menu-effect="tint"], [ba-menu-effect="outline"], [ba-menu-effect="slide"]) menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox, [type="arrow"]) > :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+  color: var(--panel-color) !important;
+  fill: var(--panel-color) !important;
+
+  & .menu-accel,
+  & .menu-accel-container,
+  & > .menu-right {
+    color: color-mix(in srgb, var(--panel-color) 60%, transparent) !important;
+  }
+}
+:root[ba-menu-easel]:is([ba-menu-effect="tint"], [ba-menu-effect="slide"]) menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox, [type="arrow"]) > :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+  background-color: color-mix(in srgb, var(--bam-hover) 24%, transparent) !important;
+}
+:root[ba-menu-easel][ba-menu-effect="slide"] menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox, [type="arrow"]) > :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+  padding-inline-start: 18px !important;
+}
+:root[ba-menu-easel][ba-menu-effect="outline"] menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox, [type="arrow"]) > :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+  background-color: color-mix(in srgb, var(--bam-hover) 8%, transparent) !important;
+  box-shadow: inset 0 0 0 1.5px var(--bam-hover) !important;
+}
+/* One highlight that glides with the cursor (4.12 recording; ZenUIManager
+ * initCoreMenuGlide): the rows lose their own hover background and the
+ * glide draws it, in the same colour, corners and effect. */
+:root[ba-menu-easel][ba-menu-glide] menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox, [type="arrow"]) {
+  /* The rows (and their text) sit above the glide; before, the glide was
+   * drawn over the text and hid every row it passed (12.22 recording). */
+  & > :is(menu, menuitem) {
+    position: relative;
+    z-index: 1;
+    /* Colour and text change together, at once (the glide is the motion). */
+    transition: padding-inline-start 0.16s ease;
+  }
+  /* The row under the cursor lights up and turns its text white at once
+   * (12.30 recording: waiting for the glide felt slow); the glide is a
+   * short trail under it that catches up from the last row. */
+  & > .ba-menu-glide {
+    z-index: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-radius: var(--bam-hover-radius, 8px);
+    background-color: var(--bam-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.09s cubic-bezier(0.25, 0.9, 0.3, 1),
+      width 0.09s cubic-bezier(0.25, 0.9, 0.3, 1),
+      height 0.09s cubic-bezier(0.25, 0.9, 0.3, 1),
+      opacity 0.12s ease;
+  }
+  & > .ba-menu-glide[shown] {
+    opacity: 1;
+  }
+  & > .ba-menu-glide-origin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+:root[ba-menu-easel][ba-menu-glide]:is([ba-menu-effect="tint"], [ba-menu-effect="slide"]) menupopup > .ba-menu-glide {
+  background-color: color-mix(in srgb, var(--bam-hover) 24%, transparent);
+}
+:root[ba-menu-easel][ba-menu-glide][ba-menu-effect="outline"] menupopup > .ba-menu-glide {
+  background-color: color-mix(in srgb, var(--bam-hover) 8%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--bam-hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[ba-menu-easel][ba-menu-glide] menupopup > .ba-menu-glide {
+    transition: opacity 0.12s ease;
+  }
+}
+:root[ba-menu-easel][ba-menu-noaccel] menupopup :is(.menu-accel, .menu-accel-container) {
+  display: none !important;
+}
+:root[ba-menu-easel][ba-menu-noseps] menupopup > menuseparator {
+  display: none !important;
+}
+/* Frosted glass: macOS blurs what is behind the menu (the menu's own
+ * see-through colour sits on it). As with macOS's own menus, the menu has
+ * no shadow margin (the blur fills the whole popup window, which drew a grey
+ * box round the card) and macOS draws the shadow and the window's corners. */
+:root[ba-menu-easel][ba-menu-glass] menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox, [type="arrow"]) {
+  appearance: auto !important;
+  -moz-default-appearance: menupopup;
+  --panel-box-shadow-margin: 0px !important;
+  margin: 0 !important;
+  -moz-window-input-region-margin: 0 !important;
+
+  &::part(content) {
+    margin: 0 !important;
+    box-shadow: none;
+  }
+}
+/* Opening: a fade, or a small pop. */
+:root[ba-menu-easel][ba-menu-anim="fade"] menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox, [type="arrow"])::part(content) {
+  animation: ba-menu-fade 0.14s ease-out;
+}
+:root[ba-menu-easel][ba-menu-anim="pop"] menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox, [type="arrow"])::part(content) {
+  animation: ba-menu-pop 0.18s cubic-bezier(0.2, 1.2, 0.4, 1);
+  transform-origin: top left;
+}
+@keyframes ba-menu-fade {
+  from { opacity: 0; }
+}
+@keyframes ba-menu-pop {
+  from { opacity: 0; transform: scale(0.94); }
+}
+
+/* The sidebar's + menu in Arc's look (core.create-menu.style = "arc"; 17 Dec,
+ * 12.33 recording). Sizes, colours and the opening are measured from Arc: a
+ * 210 x 290 card, rows of 40, 8 around them, and a 12 x 6 arrow. */
+#coreCreateArcPopup {
+  --panel-background-color: #020521;
+  --panel-border-radius: 12px;
+  --panel-box-shadow-margin: 0px;
+  --panel-padding: 8px;
+  --panel-width: 210px;
+  --menuitem-border-radius: 8px;
+  --menuitem-icon-fill: currentColor;
+  appearance: none;
+  background-color: transparent;
+  -moz-window-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+
+  &::part(content) {
+    border: none;
+    color: white;
+    margin-bottom: 6px;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--core-create-arrow, 191px) - 6px);
+    width: 12px;
+    height: 6px;
+    background: var(--panel-background-color);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  &[core-open] {
+    animation: core-create-arc-open 0.06s ease-out;
+  }
+  /* Not display: none, which rebuilds the open menu and so closes it. */
+  &[core-below]::after {
+    visibility: hidden;
+  }
+  & > menuitem {
+    height: 40px;
+    padding: 0 13px 0 7px;
+    margin: 0;
+    color: white;
+
+    & > .menu-icon {
+      width: 25px;
+      height: 25px;
+      margin: 0 10px 0 0;
+    }
+    & > .menu-accel {
+      color: rgba(255, 255, 255, 0.45);
+      font-weight: 400;
+      letter-spacing: 2px;
+      margin-inline-end: -2px;
+    }
+    &[_moz-menuactive]:not([disabled]) {
+      background-color: #272a82;
+    }
+    &[disabled] {
+      color: rgba(255, 255, 255, 0.45);
+      background-color: transparent;
+    }
+  }
+  & > menuseparator {
+    margin: 0 4px;
+    padding: 8px 0;
+
+    &::before {
+      border-color: #2c2f77;
+    }
+  }
+}
+
+@keyframes core-create-arc-open {
+  /* Grows from the arrow: the window scales around its middle. */
+  from { -moz-window-opacity: 0.3; -moz-window-transform: translate(4px, 7px) scale(0.95); }
+}
+
+/* Typing on the New Tab page (ZenUIManager.openCoreNewTabSearch measures
+ * the page's search box into the --ba-nt-* variables). The search sits
+ * exactly on that box, in its font and ink; the suggestions use the box's
+ * ink, a soft tint for the row you point at or pick (12.10 recording). */
+#urlbar[ba-newtab-handoff][breakout-extend] {
+  --zen-row-ink: var(--ba-nt-ink);
+  --zen-selected-ink: var(--ba-nt-ink);
+  --zen-row-hover: color-mix(in srgb, var(--ba-nt-ink) 6%, transparent);
+  --zen-row-selected: color-mix(in srgb, var(--ba-nt-ink) 10%, transparent);
+  position: fixed !important;
+  top: var(--ba-nt-y) !important;
+  left: var(--ba-nt-x) !important;
+  right: auto !important;
+  width: var(--ba-nt-w) !important;
+  max-width: none !important;
+  /* The floating search's own minimum (765px) must not widen it. */
+  min-width: 0 !important;
+  translate: none !important;
+  transform: none !important;
+  margin: 0 !important;
+  transition: none !important;
+
+  & > .urlbar-input-container {
+    height: var(--ba-nt-row) !important;
+    border: 0 !important;
+  }
+  & .urlbar-input {
+    font-size: var(--ba-nt-font) !important;
+    color: var(--ba-nt-ink) !important;
+  }
+  & .urlbarView {
+    width: 100% !important;
+    box-sizing: border-box;
+    inset-inline: 0 !important;
+    border: 0 !important;
+  }
+  & .urlbarView-row-inner {
+    background-color: transparent !important;
+  }
+}
+
+/* 3.24 and 4.02 recordings: the page's own pill stays on screen,
+ * untouched (its glass, its button, its place); the search lies on it
+ * see-through, only its words showing where the page's were. The
+ * suggestions open in their own glass card under it, with no animation. */
+#urlbar[ba-newtab-handoff][breakout-extend] {
+  & > .urlbar-background {
+    display: none !important;
+  }
+  & > .urlbar-input-container {
+    padding-inline: 22px 8px !important;
+    /* The page pill's own magnifier shows through: none of the address
+     * bar's icons. */
+    & > :not(.urlbar-input-box, #urlbar-search-mode-indicator) {
+      display: none !important;
+    }
+    /* Room for the page's magnifier (14px like the page; the container
+     * adds 6px of its own). */
+    &::before {
+      content: "";
+      flex: none;
+      width: 16px;
+      margin-inline-end: 8px;
+    }
+    /* Over the page's round button: clicking it searches (ZenUIManager). */
+    &::after {
+      content: "";
+      flex: none;
+      width: 46px;
+      height: 46px;
+      margin-block: auto;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+  }
+  --zen-row-radius: 16px;
+  & .urlbarView {
+    margin: 10px 0 0 !important;
+    padding: 8px !important;
+    border-radius: 24px !important;
+    background: var(--ba-nt-bg) !important;
+    box-shadow: var(--ba-nt-shadow) !important;
+    outline: var(--ba-nt-outline, none) !important;
+    color: var(--ba-nt-ink);
+  }
+  & .urlbarView-row :is(.urlbarView-action, .urlbarView-url, .urlbarView-title-separator) {
+    opacity: 0.6;
+  }
+  /* The bar was moved low on the page (Settings > New Tab): the card opens
+   * above it, the first suggestion next to the bar, so it stays still while
+   * the list grows. */
+  &[ba-newtab-up] {
+    /* Margins do not meet in a flex list: half each keeps the same gap. */
+    --ba-row-gap: 2px;
+    & .urlbarView {
+      position: absolute;
+      bottom: calc(100% + 10px);
+    }
+    & .urlbarView-results {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #urlbar[ba-newtab-handoff][breakout-extend] :is(.urlbar-background, .urlbarView) {
+    animation: none !important;
+  }
+}
+
+/* Settings > Websites > Media > Show the media player: off hides it in
+ * both layouts (the sidebar card and the floating pill on the top bar). */
+:root[ba-hide-media-controls] #zen-media-controls-toolbar#zen-media-controls-toolbar {
+  display: none;
+}
+
+/* ---- the empty page, see-through like Arc ---------------------
+ * 9.59 recording: Arc opens on an empty window where the page area shows the
+ * window's own colour (no card). On Zen's empty tab (start, ⌘T, last tab
+ * closed) the page card, its address strip and the empty page's white veil
+ * become see-through, so the space colour fills the window. Sidebar layout
+ * only; the top bar keeps its own look. */
+:root[zen-has-empty-tab="true"]:not([core-top-tabs]) {
+  & #zen-appcontent-wrapper,
+  & #zen-appcontent-navbar-wrapper {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  & #tabbrowser-tabpanels browser[primary] {
+    background: transparent !important;
+  }
+}
+/* Tabs on top too (3.09 recording): the empty page shows the window's glass
+ * under the floating search; the top bar's two rows keep their look. */
+:root[zen-has-empty-tab="true"][core-top-tabs] {
+  & #zen-appcontent-wrapper,
+  & #tabbrowser-tabbox,
+  & #tabbrowser-tabpanels,
+  & #tabbrowser-tabpanels .browserSidebarContainer,
+  & #tabbrowser-tabpanels .browserStack,
+  & #tabbrowser-tabpanels browser[primary] {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Tabs on top with the Zen address bar: the floating search has the height
+ * it has in the sidebar (the top bar's own field is 34px, so the search's
+ * padding came out 1px off). 2.16 recording. */
+:root[ba-single-search] #nav-bar #urlbar[zen-floating-urlbar="true"] {
+  --urlbar-height: 38px !important;
+}
+/* As it opens it takes its final shape at once: on top it started from the
+ * top bar's focused pill (999px corners and an accent ring) and its corners
+ * shrank to the card's over 0.15s, a big rounded blob the sidebar layout
+ * never shows (its field is already 14px). 2.27 recording. */
+:root[ba-single-search] #urlbar#urlbar#urlbar#urlbar[zen-floating-urlbar="true"]:not([ba-newtab-handoff]) > .urlbar-background {
+  transition-property: background-color !important;
+}
+
+
+/* Tab menu > Add Tab to Group (8.33 recording): each group with a dot in its
+ * colour, unnamed groups as a quiet "Group", sub-groups indented under
+ * their group (ZenUIManager #initCoreGroupMenuColors). */
+:root menupopup:not(#ContentSelectDropdown menupopup) > menuitem[ba-group-item][ba-group-item] {
+  padding-inline-start: calc(12px + var(--ba-group-depth, 0) * 18px) !important;
+}
+menupopup > menuitem[ba-group-item][ba-group-dot] > .menu-icon {
+  display: none !important;
+}
+menupopup > menuitem[ba-group-item][ba-group-dot]::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 9px;
+  border-radius: 50%;
+  background-color: var(--ba-group-dot);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+menupopup > menuitem[ba-group-item][ba-group-unnamed] {
+  opacity: 0.7;
+}
+
+/* ---- the locked spaces screen (ZenUIManager initCoreSpaceLock) ----
+ * 3 Dec 2026 (11.18 recording): the browser is veiled and frosted behind one
+ * calm card: the space's picture, its name, one password field holding the
+ * Touch ID and Open buttons. */
+/* 11 Dec 2026 (8.02 recording): restyled with the MYRA brand guide.
+ * Dark: a Deep card, Paper text, Sage notes, Lime for actions and focus.
+ * Light: a Paper card, Deep text, Forest for actions. Geist type,
+ * 1.75 px round icons. Colours are the guide's (see core-brand.css). */
+#core-space-lock-veil {
+  --lk-card: light-dark(#ECECE7, #253126);
+  --lk-raise: light-dark(#FAFAF7, #2E3C2F);
+  --lk-line: light-dark(rgb(37 49 38 / 0.12), rgb(236 236 231 / 0.10));
+  --lk-text: light-dark(#253126, #ECECE7);
+  --lk-note: light-dark(#5F7359, #B7C3B0);
+  --lk-act: light-dark(#3D533A, #D8F594);
+  --lk-act-ink: light-dark(#ECECE7, #253126);
+  --lk-alert: light-dark(#B4501A, #E58A57);
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: light-dark(rgb(236 236 231 / 0.45), rgb(26 35 28 / 0.55));
+  backdrop-filter: blur(22px) saturate(1.1);
+  animation: dk-veil-in 0.2s ease-out;
+}
+/* 8.36 recording: Settings' Master colour, when one is picked. */
+#core-space-lock-veil[master] {
+  /* Neutral surfaces, as Settings has with a Master colour (no green). */
+  --lk-card: light-dark(#ECECE7, #161618);
+  --lk-raise: light-dark(#FAFAF7, #242427);
+  --lk-line: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
+  --lk-text: light-dark(#1c1c1e, #ededee);
+  --lk-note: light-dark(#6b6b70, #a1a1a6);
+  --lk-act: light-dark(oklch(from var(--lk-master) min(l, var(--lk-depth)) c h), var(--lk-master));
+  --lk-act-ink: light-dark(#ffffff, var(--lk-master-ink));
+  background: light-dark(rgb(236 236 231 / 0.45), rgb(10 10 12 / 0.55));
+}
+#core-space-lock-veil[closing] {
+  opacity: 0;
+  transition: opacity 0.15s ease-in;
+  pointer-events: none;
+}
+@keyframes dk-veil-in {
+  from { opacity: 0; }
+}
+#core-space-lock-box {
+  position: relative;
+  width: 344px;
+  box-sizing: border-box;
+  padding: 32px 24px 22px;
+  border-radius: 24px;
+  background: var(--lk-card);
+  color: var(--lk-text);
+  box-shadow: 0 40px 100px -20px rgb(10 14 11 / 0.65), 0 0 0 1px var(--lk-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: "Geist", -apple-system, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  animation: dk-lock-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes dk-lock-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+#core-space-lock-box .dk-lock-face {
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--size) * 0.42);
+  font-weight: 600;
+  color: white;
+  background: var(--face) center / cover no-repeat;
+  box-shadow: 0 0 0 1px var(--lk-line);
+}
+/* No space picture (the list and the "create password" cards): the lock
+ * sits in a rounded Lime square, like the brand's app icon. */
+#core-space-lock-box > .dk-lock-face:not([style*="--face"]) {
+  border-radius: 30%;
+  background: var(--lk-act);
+  color: var(--lk-act-ink);
+  box-shadow: none;
+}
+#core-space-lock-box > .dk-lock-face { margin-bottom: 10px; }
+#core-space-lock-box > .dk-lock-face[style*="--face"] { box-shadow: 0 0 0 3px var(--lk-card), 0 0 0 4.5px var(--lk-act); }
+#core-space-lock-box .dk-lock-title { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; letter-spacing: -0.01em; }
+#core-space-lock-box .dk-lock-note { color: var(--lk-note); font-weight: 400; text-align: center; margin-bottom: 10px; }
+#core-space-lock-box .dk-lock-msg { min-height: 16px; color: var(--lk-alert); text-align: center; font-size: 12px; }
+#core-space-lock-box .dk-lock-msg:empty { min-height: 2px; }
+#core-space-lock-box .dk-lock-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--lk-line);
+  background: var(--lk-raise);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  outline: none;
+}
+#core-space-lock-box .dk-lock-input::placeholder { color: var(--lk-note); opacity: 0.8; }
+#core-space-lock-box .dk-lock-input:focus {
+  border-color: var(--lk-act);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lk-act) 22%, transparent);
+}
+#core-space-lock-box .dk-lock-field { position: relative; width: 100%; display: flex; align-items: center; }
+#core-space-lock-box .dk-lock-field .dk-lock-input { padding-inline-end: 82px; }
+#core-space-lock-box :is(.dk-lock-go, .dk-lock-touch, .dk-lock-back) {
+  appearance: none;
+  border: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+#core-space-lock-box .dk-lock-go {
+  position: absolute;
+  inset-inline-end: 5px;
+  color: var(--lk-act-ink);
+  background: var(--lk-act);
+}
+#core-space-lock-box .dk-lock-go:hover { filter: brightness(1.06); }
+#core-space-lock-box .dk-lock-touch {
+  position: absolute;
+  inset-inline-end: 41px;
+  color: var(--lk-note);
+}
+#core-space-lock-box :is(.dk-lock-touch, .dk-lock-back):hover { color: var(--lk-text); background: var(--lk-line); }
+#core-space-lock-box .dk-lock-back { position: absolute; top: 14px; inset-inline-start: 14px; color: var(--lk-note); }
+#core-space-lock-box :is(button, .dk-lock-tile):focus-visible { outline: 2px solid var(--lk-act); outline-offset: 2px; }
+/* "Just this time" / "Remove the lock" */
+#core-space-lock-box .dk-lock-choice {
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  margin-top: 4px;
+  border-radius: 12px;
+  background: var(--lk-raise);
+  border: 1px solid var(--lk-line);
+}
+#core-space-lock-box .dk-lock-option {
+  appearance: none;
+  border: 0;
+  height: 30px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--lk-note);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+#core-space-lock-box .dk-lock-option:hover { color: var(--lk-text); }
+#core-space-lock-box .dk-lock-option[aria-checked="true"] { background: var(--lk-act); color: var(--lk-act-ink); }
+#core-space-lock-box .dk-lock-check {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+#core-space-lock-box .dk-lock-check input { accent-color: var(--lk-act); }
+#core-space-lock-box .dk-lock-tiles { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+#core-space-lock-box .dk-lock-tile {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--lk-line);
+  border-radius: 14px;
+  background: var(--lk-raise);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+#core-space-lock-box .dk-lock-tile:is(:hover, :focus-visible) { border-color: var(--lk-act); outline: none; }
+#core-space-lock-box .dk-lock-tile-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#core-space-lock-box .dk-lock-tile > svg { color: var(--lk-note); transition: transform 0.15s ease, color 0.15s ease; }
+#core-space-lock-box .dk-lock-tile:is(:hover, :focus-visible) > svg { color: var(--lk-act); transform: translateX(2px); }
+#core-space-lock-box .dk-lock-actions { width: 100%; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+#core-space-lock-box .dk-lock-btn {
+  appearance: none;
+  border: 1px solid var(--lk-line);
+  border-radius: 10px;
+  padding: 8px 15px;
+  font: inherit;
+  color: inherit;
+  background: var(--lk-raise);
+  cursor: pointer;
+}
+#core-space-lock-box .dk-lock-btn:hover { border-color: color-mix(in srgb, var(--lk-text) 25%, transparent); }
+#core-space-lock-box .dk-lock-primary { background: var(--lk-act); color: var(--lk-act-ink); border-color: transparent; }
+#core-space-lock-box .dk-lock-primary:hover { background: var(--lk-act); border-color: transparent; filter: brightness(1.06); }
+
+/* ---- no half-drawn window on launch (6.25 recording) -----------
+ * Until the session, merged tabs and the look are back (ZenUIManager
+ * initCoreStartReveal sets [core-ready]), the window's contents are
+ * hidden; then they fade in once. The animation shows them after 4 s even
+ * if that never happens. */
+@keyframes core-start-show { to { opacity: 1; } }
+@keyframes core-start-fade { from { opacity: 0; } }
+:root[windowtype="navigator:browser"]:not([core-ready]) #zen-main-app-wrapper {
+  opacity: 0;
+  animation: core-start-show 0.2s ease 4s forwards;
+}
+:root[windowtype="navigator:browser"][core-ready] #zen-main-app-wrapper {
+  animation: core-start-fade 0.18s ease-out;
+}
+
+/* ==========================================================================
+ * Later: the card that pops up where you ⌃⌥-clicked.
+ * ========================================================================== */
+#core-later-toast {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 520px;
+  padding: 12px 14px 12px 12px;
+  border: 0;
+  border-radius: 22px;
+  color: #f2f3f7;
+  background: rgba(20, 21, 28, 0.84);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 22px 50px -14px rgba(0, 0, 0, 0.75);
+  font: 14.5px/1.4 -apple-system, system-ui, sans-serif;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.2s, transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.25);
+  z-index: 2147483647;
+  /* 10 Dec 2026: a faded card can never catch a click (it opened Later
+     from Flaticon's "Free download" under it). */
+  pointer-events: none;
+
+  &.shown {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  & .dlt-pic {
+    position: relative;
+    flex: none;
+    width: 112px;
+    height: 63px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--dlt-a1, #ff8a3d), var(--dlt-a2, #e0457b));
+
+    & img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  & .dlt-tick {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--dlt-a1, #ff8a3d), var(--dlt-a2, #e0457b));
+    box-shadow: 0 0 0 2px rgba(20, 21, 28, 0.9);
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  &.shown .dlt-tick {
+    animation: core-later-tick 0.5s 0.1s cubic-bezier(0.2, 0.9, 0.25, 1.5) both;
+  }
+
+  & .dlt-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  & .dlt-head {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  & .dlt-title {
+    color: rgba(242, 243, 247, 0.62);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & .dlt-buttons {
+    display: flex;
+    gap: 4px;
+    flex: none;
+  }
+
+  & .dlt-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 9px;
+    padding: 8px 13px;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+  }
+
+  & .dlt-open {
+    background: linear-gradient(135deg, var(--dlt-a1, #ff8a3d), var(--dlt-a2, #e0457b));
+  }
+}
+
+@keyframes core-later-tick {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* 10 Dec 2026: smooth window resizing. While the window changes
+ * size (ZenUIManager sets [dk-resizing]) nothing in the browser's own bars
+ * animates or blurs; the page itself is not touched. */
+:root[dk-resizing] #navigator-toolbox,
+:root[dk-resizing] #navigator-toolbox *,
+:root[dk-resizing] #zen-appcontent-navbar-wrapper * {
+  transition: none !important;
+  animation-play-state: paused !important;
+}
+:root[dk-resizing] :is(#navigator-toolbox, #zen-appcontent-navbar-wrapper, #nav-bar, #TabsToolbar, .urlbar-background) {
+  backdrop-filter: none !important;
+}
+
+/* 10.04 recording: a split page's address is edited in its own bar, with
+ * suggestions under it (ZenViewSplitter #corePaneEdit). */
+.core-pane-address[editing] {
+  position: relative;
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16));
+  & > :is(.core-pane-host, .core-pane-title) {
+    display: none;
+  }
+}
+.core-pane-input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.core-pane-bar {
+  position: relative;
+}
+.core-pane-suggest {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 8px;
+  right: 8px;
+  z-index: 20;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: 12px;
+  corner-shape: round;
+  background: light-dark(rgb(255 255 255), rgb(36 37 42));
+  box-shadow: 0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12)), 0 12px 32px rgba(0, 0, 0, 0.28);
+  &[hidden] {
+    display: none;
+  }
+}
+.core-pane-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  corner-shape: round;
+  cursor: default;
+  &[selected] {
+    background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
+  }
+}
+.core-pane-row-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+.core-pane-row-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.core-pane-row-url {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.5;
+  font-size: 12px;
+}

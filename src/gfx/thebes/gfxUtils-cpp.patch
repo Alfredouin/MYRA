@@ -1,0 +1,16 @@
+diff --git a/gfx/thebes/gfxUtils.cpp b/gfx/thebes/gfxUtils.cpp
+index bf2f8bf80664db0ee311596cc61eb07af4636089..99496a6f86a5553eaf4b4221cb09f37b71b16309 100644
+--- a/gfx/thebes/gfxUtils.cpp
++++ b/gfx/thebes/gfxUtils.cpp
+@@ -1746,8 +1746,9 @@ DeviceColor ToDeviceColor(nscolor aColor) {
+   return ToDeviceColor(sRGBColor::FromABGR(aColor));
+ }
+ 
+-DeviceColor ToDeviceColor(const StyleAbsoluteColor& aColor) {
+-  return ToDeviceColor(aColor.ToColor());
++DeviceColor ToDeviceColor(const StyleAbsoluteColor& aColor,
++                          const nsIFrame* aFrame) {
++  return ToDeviceColor(aColor.ToColor(aFrame));
+ }
+ 
+ sRGBColor ToSRGBColor(const StyleAbsoluteColor& aColor) {

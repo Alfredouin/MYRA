@@ -1,0 +1,25 @@
+diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
+index 04bd23515eb4505cee3d9752db6388c4961ec315..f2f206d007af65ca165bd50b7cb57f63ace9732e 100644
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -223,6 +223,8 @@
+ 
+ ; [Browser Chrome Files]
+ @RESPATH@/browser/chrome.manifest
++; MYRA: Shield's engine and lists, and the app icons.
++@RESPATH@/browser/core/*
+ @RESPATH@/browser/chrome/browser@JAREXT@
+ @RESPATH@/browser/chrome/browser.manifest
+ @RESPATH@/chrome/toolkit@JAREXT@
+@@ -395,9 +397,9 @@ bin/libfreebl_64int_3.so
+ ;
+ #ifdef MOZ_CRASHREPORTER
+ #ifdef XP_MACOSX
+-@BINPATH@/crashreporter.app/
++;@BINPATH@/crashreporter.app/
+ #else
+-@BINPATH@/crashreporter@BIN_SUFFIX@
++;@BINPATH@/crashreporter@BIN_SUFFIX@
+ #if defined(XP_WIN)
+ @BINPATH@/@DLL_PREFIX@mozwer@DLL_SUFFIX@
+ #endif

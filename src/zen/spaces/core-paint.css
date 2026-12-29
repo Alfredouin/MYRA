@@ -1,0 +1,414 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* What CorePaint paints with: real colours, so they can fade ([core-look-morph]). */
+@property --dk-window-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --dk-window-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --dk-tab-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --dk-tab-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --dk-row-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --dk-row-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --dk-field-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --dk-tab-line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* The browser's colours (CorePaint): the small drawing of a theme and the colour
+ * picker, for Settings and the browser, then the Theme panel. */
+
+.core-paint-pic {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--window), var(--window)),
+    linear-gradient(115deg, #3d5a2c 45%, #7f9f58 45% 70%, #2e4a35 70%);
+
+  & i {
+    width: 46%;
+    margin: 6px 0 0 14%;
+    border-radius: 5px 5px 0 0;
+    background: var(--tab);
+  }
+  & b {
+    background: var(--row);
+  }
+  /* A tab on its own. */
+  &[alone] i {
+    margin-block: 4px 3px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  /* Glass: the line along the row and around the tab. */
+  &[lined]:not([alone]) i {
+    margin-bottom: -1px;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    background-clip: padding-box;
+  }
+  &[lined]:not([alone]) b {
+    background: linear-gradient(90deg, var(--line) 14%, transparent 0 60%, var(--line) 0) top / 100% 1px no-repeat, var(--row);
+  }
+  /* Your colour, before you pick one. */
+  &[pick] {
+    place-items: center;
+    grid-template-rows: 1fr;
+    background: linear-gradient(90deg, #d98a8a, #d3bf7c, #86bd83, #79b8bd, #8b98d6, #c489c4);
+
+    & i {
+      display: none;
+    }
+    & b {
+      background: none;
+      color: #17181c;
+      font-size: 17px;
+      line-height: 1;
+
+      &::before {
+        content: "+";
+      }
+    }
+  }
+}
+
+/* ---- The colour picker (CoreColorPicker) ---- */
+.ba-cp {
+  position: fixed;
+  z-index: 1000;
+  width: 248px;
+  padding: 12px;
+  border-radius: 16px;
+  background: light-dark(#ffffff, #26262a);
+  box-shadow:
+    0 0 0 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1)),
+    0 18px 40px -12px rgba(0, 0, 0, 0.5);
+  transform-origin: top left;
+  animation: ba-cp-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &[closing] {
+    animation: ba-cp-out 0.14s ease-in forwards;
+    pointer-events: none;
+  }
+}
+@keyframes ba-cp-in {
+  from { opacity: 0; scale: 0.94; translate: 0 -4px; }
+}
+@keyframes ba-cp-out {
+  to { opacity: 0; scale: 0.96; translate: 0 -3px; }
+}
+.ba-cp-pad {
+  position: relative;
+  height: 150px;
+  border-radius: 10px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, hsl(var(--hue, 0), 100%, 50%));
+  cursor: crosshair;
+  touch-action: none;
+}
+.ba-cp-dot,
+.ba-cp-thumb {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.35);
+  background: var(--current, #000);
+  pointer-events: none;
+}
+.ba-cp-hue {
+  position: relative;
+  height: 12px;
+  margin: 14px 4px 4px;
+  border-radius: 6px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: pointer;
+  touch-action: none;
+
+  & .ba-cp-thumb {
+    top: 50%;
+    background: hsl(var(--hue, 0), 100%, 50%);
+  }
+}
+.ba-cp-presets {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  margin-top: 14px;
+
+  & button {
+    appearance: none;
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+    transition: scale 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    &:hover { scale: 1.18; }
+  }
+}
+.ba-cp-hex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+
+  & .ba-cp-chip {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: 8px;
+    background: var(--current, #000);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+  }
+  & input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 8px;
+    background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+    color: inherit;
+    font: 13px ui-monospace, Menlo, monospace;
+    text-transform: uppercase;
+    outline: none;
+
+    &:focus {
+      box-shadow: 0 0 0 2px var(--ba-accent);
+    }
+  }
+  /* The eyedropper: picks a colour from anywhere on screen. */
+  & .ba-cp-eyedropper {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+    color: inherit;
+    opacity: 0.85;
+    transition: background-color 0.15s, opacity 0.15s;
+
+    &:hover {
+      background: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.14));
+      opacity: 1;
+    }
+    &[sampling] {
+      box-shadow: 0 0 0 2px var(--ba-accent);
+    }
+    & svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+}
+/* ---- The Theme panel (CorePaintPanel) ---- */
+#core-paint-panel {
+  --panel-padding: 0;
+
+  & .cpp {
+    --ba-accent: light-dark(#4d8a1e, #a5d65a);
+    --cpp-soft: color-mix(in srgb, currentColor 9%, transparent);
+    box-sizing: border-box;
+    width: 372px;
+    padding: 14px 16px 16px;
+    font: menu;
+    font-size: 13px;
+
+    & :where(button) {
+      appearance: none;
+      box-sizing: border-box;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--ba-accent);
+        outline-offset: 2px;
+      }
+    }
+    & [hidden] {
+      display: none;
+    }
+    & > p {
+      margin: 14px 0 0;
+      line-height: 1.45;
+      opacity: 0.75;
+    }
+  }
+  & header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    & h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+  & .cpp-seg {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--cpp-soft);
+
+    & button {
+      flex: 1 1 auto;
+      height: 24px;
+      padding-inline: 8px;
+      border-radius: 7px;
+      background: none;
+      font-size: 12px;
+      white-space: nowrap;
+
+      &[aria-checked="true"] {
+        background: light-dark(#ffffff, rgb(255 255 255 / 0.18));
+        font-weight: 600;
+      }
+    }
+  }
+  & .cpp-row {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+
+    & > b {
+      font-weight: 500;
+    }
+    & > span {
+      min-width: 38px;
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+    & > :is(.cpp-themes, .cpp-seg, .cpp-dots) {
+      grid-column: 2 / -1;
+    }
+    & input {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--ba-accent);
+    }
+  }
+  & .cpp-themes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px;
+  }
+  & .cpp-theme {
+    background: none;
+    font-size: 10px;
+    line-height: 1.2;
+
+    & .core-paint-pic {
+      height: 34px;
+      margin-bottom: 4px;
+      border-radius: 7px;
+    }
+    &[aria-checked="true"] .core-paint-pic {
+      box-shadow: 0 0 0 2px var(--ba-accent);
+    }
+  }
+  & .cpp-dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  & .cpp-none {
+    height: 24px;
+    padding-inline: 9px;
+    border-radius: 7px;
+    background: var(--cpp-soft);
+    font-size: 12px;
+  }
+  /* Back to original. */
+  & .cpp-controls > .cpp-none {
+    display: block;
+    height: 28px;
+    margin: 14px 0 0 auto;
+  }
+  & .cpp-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
+  }
+  & .cpp-own {
+    display: grid;
+    place-items: center;
+
+    &:not([aria-checked="true"])::after {
+      content: "+";
+      line-height: 1;
+    }
+  }
+  & :is(.cpp-none, .cpp-dot)[aria-checked="true"] {
+    outline: 2px solid var(--ba-accent);
+    outline-offset: 2px;
+  }
+  /* In place, not floating at a button. */
+  & .ba-cp {
+    position: static;
+    box-sizing: border-box;
+    width: auto;
+    margin-top: 12px;
+    box-shadow: none;
+    background: var(--cpp-soft);
+  }
+}

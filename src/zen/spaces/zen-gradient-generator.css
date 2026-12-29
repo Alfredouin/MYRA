@@ -1,0 +1,1010 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+#PanelUI-zen-gradient-generator {
+  --panel-width: 364px;
+  --panel-padding: 10px;
+  min-width: var(--panel-width);
+}
+
+#PanelUI-zen-gradient-generator .panel-viewcontainer,
+#PanelUI-zen-gradient-generator .panel-viewstack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+#PanelUI-zen-gradient-generator-controls {
+  align-items: center;
+  gap: var(--panel-padding);
+  padding-top: 10px;
+}
+
+#zen-theme-picker-color {
+  align-items: start;
+  width: 100%;
+
+  & label {
+    font-size: 12px;
+    margin-left: 0;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  & input,
+  & > hbox {
+    width: 100%;
+    position: relative;
+  }
+
+  & #PanelUI-zen-gradient-generator-custom-input {
+    padding: 0;
+    align-self: center;
+    border: none;
+    background: transparent;
+  }
+
+  & #PanelUI-zen-gradient-generator-custom-opacity {
+    max-width: 50px;
+  }
+}
+
+#PanelUI-zen-gradient-generator-custom-input {
+  padding-right: 6px !important;
+}
+
+#PanelUI-zen-gradient-generator-color-custom-add {
+  cursor: pointer;
+}
+
+#PanelUI-zen-gradient-colors-wrapper {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 10px;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0 var(--panel-padding);
+
+  @media (-moz-platform: macos) {
+    gap: 2rem;
+  }
+
+  #PanelUI-zen-gradient-opacity-wrapper {
+    position: relative;
+  }
+
+  & label {
+    margin-left: 0;
+    font-weight: 600;
+    margin-inline: 0;
+    margin-bottom: 2px;
+    @media (-moz-platform: macos) {
+      font-size: larger;
+    }
+  }
+}
+
+#PanelUI-zen-gradient-generator-color-pages {
+  display: flex;
+  justify-content: space-around;
+  margin: 0 10px;
+  align-items: center;
+  width: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+
+  & > hbox {
+    justify-content: space-between;
+    min-width: 100%;
+    padding: 0 1px;
+
+    & > box {
+      width: 26px;
+      height: 26px;
+      box-shadow: 0 0 1px 1px rgba(0, 0, 0, 0.1);
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s;
+
+      &[data-num-dots="3"] {
+        background:
+          radial-gradient(circle at 0% 0%, var(--c1), transparent 100%), radial-gradient(circle at 100% 0%, var(--c2), transparent 100%),
+          linear-gradient(to top, var(--c3) 0%, transparent 60%);
+      }
+
+      &:hover {
+        transform: scale(1.05);
+
+        &::after {
+          transform: scale(1.05);
+        }
+      }
+
+      &:hover:active {
+        transform: scale(0.95);
+
+        &::after {
+          transform: scale(0.95);
+        }
+      }
+    }
+  }
+}
+
+#PanelUI-zen-gradient-generator-custom-list {
+  margin-top: 15px;
+
+  &:empty {
+    display: none;
+  }
+
+  & .zen-theme-picker-custom-list-item {
+    display: flex;
+    padding: 5px;
+    position: relative;
+
+    & .zen-theme-picker-dot.custom {
+      background: var(--zen-theme-picker-dot-color);
+      border: 1px solid var(--zen-colors-border);
+      border-radius: 5px;
+      width: var(--icon-size-medium);
+      height: var(--icon-size-medium);
+      margin-right: 10px;
+    }
+
+    & .zen-theme-picker-custom-list-item-label {
+      font-size: 12px;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    & .zen-theme-picker-custom-list-item-remove {
+      padding: 2px 4px !important;
+      margin: 0 !important;
+      margin-left: auto !important;
+      transition: opacity 0.1s;
+      opacity: 0;
+    }
+
+    &:hover .zen-theme-picker-custom-list-item-remove {
+      opacity: 1;
+    }
+  }
+}
+
+#PanelUI-zen-gradient-slider-wave {
+  position: absolute;
+  left: -5px;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  &::before {
+    content: "";
+    position: absolute;
+    width: calc(100% - 8px);
+    height: var(--size-item-small);
+    background: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: -1;
+    top: 50%;
+    left: 8px;
+    transform: translateY(-50%);
+  }
+
+  & svg {
+    overflow: visible;
+    min-width: calc(100% * 1.1);
+    scale: 1.2;
+    margin-left: 4px;
+  }
+}
+
+#PanelUI-zen-gradient-generator-opacity {
+  margin: 0 !important;
+  background: transparent;
+  z-index: 2;
+  padding: 0 5px;
+
+  &::-moz-range-thumb {
+    background: light-dark(black, white);
+    border-radius: 999px;
+    height: var(--zen-thumb-height);
+    width: var(--zen-thumb-width);
+    cursor: pointer;
+    border: none;
+    transform: scale(1);
+    transform-origin: center;
+    transition: transform 0.5s;
+  }
+
+  &:hover::-moz-range-thumb {
+    transform: scale(1.1);
+  }
+
+  &::-moz-range-track {
+    border-radius: 999px;
+    height: 18px;
+  }
+
+  &::-moz-range-progress {
+    background: transparent;
+  }
+}
+
+.zen-theme-picker-gradient {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--panel-border-radius) - 4px);
+
+  min-height: calc(var(--panel-width) - var(--panel-padding) * 2 - 2px);
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.03));
+  background-image: radial-gradient(light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.05)) 1px, transparent 0);
+  background-position: -23px -23px;
+  background-size: 6px 6px;
+
+  & .zen-theme-picker-dot {
+    position: fixed;
+    z-index: 2;
+    width: var(--icon-size-medium);
+    height: var(--icon-size-medium);
+    border-radius: 50%;
+    background: var(--zen-theme-picker-dot-color);
+    @media (-prefers-color-scheme: dark) {
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+    }
+    border: 3px solid #ffffff;
+    transform: translate(-50%, -50%);
+    /* every dot can be grabbed and moved on its own. */
+    pointer-events: all;
+    cursor: grab;
+    transform-origin: left top;
+    margin: 10px 0 0 10px;
+
+    &:first-of-type {
+      width: 38px;
+      height: 38px;
+      border-width: 6px;
+      pointer-events: all;
+      transition: transform 0.2s;
+      z-index: 999;
+      &:hover {
+        transform: scale(1.05) translate(-50%, -50%);
+      }
+    }
+
+    &.dragging {
+      cursor: grabbing;
+    }
+
+    &[dragging="true"] {
+      transform: scale(1.2) translate(-25%, -25%) !important;
+    }
+  }
+}
+
+#PanelUI-zen-gradient-generator-view {
+  gap: 10px;
+}
+
+#PanelUI-zen-gradient-generator-color-click-to-add {
+  position: absolute;
+  font-weight: 600;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: small;
+  margin: 0;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+#PanelUI-zen-gradient-generator-color-actions,
+#PanelUI-zen-gradient-generator-scheme {
+  display: flex;
+  position: absolute;
+  bottom: var(--size-item-xsmall);
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  gap: 5px;
+
+  & button {
+    border: none !important;
+    padding: 0 !important;
+    transition: background 0.2s;
+    appearance: none;
+    max-height: 30px;
+    max-width: 30px;
+    min-height: 30px;
+    min-width: 30px !important;
+    color: light-dark(rgba(0, 0, 0, 0.7), rgba(255, 255, 255, 0.9));
+
+    & .button-box {
+      gap: 0.1rem;
+    }
+
+    & .button-text {
+      display: none;
+    }
+
+    &:not([disabled]):hover {
+      background: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+    }
+
+    &[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+#PanelUI-zen-gradient-generator-scheme {
+  top: 15px;
+  max-height: var(--size-item-large);
+}
+
+/* stylelint-disable-next-line media-query-no-invalid */
+@media not -moz-pref("zen.theme.gradient.show-custom-colors") {
+  #PanelUI-zen-gradient-generator-custom-colors {
+    display: none !important;
+  }
+}
+
+#PanelUI-zen-gradient-generator-texture-wrapper {
+  width: 5rem;
+  height: 5rem;
+  position: relative;
+
+  @media (-moz-platform: macos) {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    width: 60%;
+    height: 60%;
+    border: 1px solid color-mix(in srgb, var(--zen-colors-border) 50%, transparent 50%);
+    border-radius: 50%;
+    /* 3d effect */
+    background: linear-gradient(-45deg, transparent -10%, light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1)) 110%);
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  & .zen-theme-picker-texture-face {
+    background-image: var(--zen-grain-texture);
+    background-size: var(--zen-grain-tile) var(--zen-grain-tile);
+    opacity: calc(var(--zen-grain-alpha) * max(0.5, var(--zen-grainy-background-opacity, 0)));
+    width: 60%;
+    height: 60%;
+    pointer-events: none;
+    top: 50%;
+    border-radius: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    position: absolute;
+  }
+
+  &[zen-grain-texture="none"] .zen-theme-picker-texture-face {
+    display: none;
+  }
+
+  & .zen-theme-picker-texture-dot {
+    height: 4px;
+    width: 4px;
+    border-radius: 50%;
+    background: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
+    position: absolute;
+    transition: opacity 0.2s;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    &:not(.active) {
+      opacity: 0.4;
+    }
+  }
+
+  & #PanelUI-zen-gradient-generator-texture-handler {
+    width: 6px;
+    height: var(--size-item-xsmall);
+    background: light-dark(#757575, #d1d1d1);
+    position: absolute;
+    transition: height 0.1s;
+    z-index: 2;
+    border-radius: 2px;
+    cursor: pointer;
+    &:hover {
+      height: 14px;
+    }
+  }
+}
+
+#PanelUI-zen-gradient-generator-color-page-left,
+#PanelUI-zen-gradient-generator-color-page-right {
+  max-width: 28px;
+  max-height: 28px;
+  margin: 0 !important;
+}
+
+#PanelUI-zen-gradient-generator[invalidate-controls="true"] {
+  #PanelUI-zen-gradient-generator-opacity {
+    display: none !important;
+  }
+
+  #PanelUI-zen-gradient-slider-wave svg path {
+    stroke: light-dark(rgba(77, 77, 77, 0.5), rgba(161, 161, 161, 0.5));
+  }
+}
+
+/* ---- Solid colour ---- */
+#core-solid-color {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px var(--panel-padding) 4px;
+  margin-top: 4px;
+  border-top: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+}
+#core-solid-title {
+  font-weight: 600;
+  margin: 0;
+  @media (-moz-platform: macos) {
+    font-size: larger;
+  }
+}
+#core-solid-toggle {
+  appearance: none;
+  width: 30px;
+  height: 17px;
+  margin: 0;
+  border-radius: 9px;
+  background: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.2));
+  position: relative;
+  transition: background-color 0.18s ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: translate 0.18s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  &:checked {
+    background: AccentColor;
+
+    &::before {
+      translate: 13px 0;
+    }
+  }
+}
+/* the Code row under the ready-made colours (your own colour by
+ * its code, or with the picker that opens under it). */
+/* The colour code's picker (restored 23 Nov: the Arc theme change removed
+ * these with the old Solid section, so the button opened an empty box). */
+#core-code-pad {
+  position: relative;
+  height: 110px;
+  border-radius: 10px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, hsl(var(--hue, 0), 100%, 50%));
+  cursor: crosshair;
+  touch-action: none;
+}
+#core-code-pad-dot,
+#core-code-hue-thumb {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+#core-code-hue {
+  position: relative;
+  height: 12px;
+  margin: 2px 6px;
+  border-radius: 6px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: pointer;
+  touch-action: none;
+}
+#core-code-hue-thumb {
+  top: 50%;
+  background: hsl(var(--hue, 0), 100%, 50%);
+}
+#core-code-chip {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.18));
+}
+#core-code-hex {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 8px;
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+  color: inherit;
+  font: 12.5px ui-monospace, Menlo, monospace;
+  text-transform: uppercase;
+  outline: none;
+}
+#core-code {
+  gap: 10px;
+  margin: 2px 6px 8px;
+}
+#core-code-row {
+  gap: 8px;
+}
+#core-code-pick {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: none;
+  border-radius: 8px;
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08)) url("chrome://browser/skin/zen-icons/palette.svg") center / 14px no-repeat;
+  -moz-context-properties: fill;
+  fill: currentColor;
+  cursor: pointer;
+}
+#core-code-pick:hover {
+  background-color: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.14));
+}
+#core-code-pick[aria-expanded="true"] {
+  background-color: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.18));
+}
+#core-code-picker {
+  gap: 10px;
+}
+
+/* The browser, Arc: the dots are placed freely, so the button that turned
+ * them round the wheel in colour harmonies is gone (Arc has only - and +). */
+#PanelUI-zen-gradient-generator-color-toggle-algo {
+  display: none !important;
+}
+
+/* ==== the browser: Chrome-style colours (1 Dec 2026 recording) ==================
+ * One colour per space seeds solid tones, like Chrome and Brave
+ * (ZenGradientGenerator.mjs, coreChromePalette): --dk-frame (window and
+ * tab strip), --dk-toolbar (toolbar and the tab you are on), --dk-omnibox
+ * (address field), --dk-panel (menus), --dk-text... Glass style
+ * (core.theme.style = "glass") does not set [core-chrome-colors]. */
+:root[core-chrome-colors] {
+  color-scheme: light;
+  --toolbar-bgcolor: var(--dk-toolbar);
+  --toolbar-color: var(--dk-text) !important;
+  --toolbar-field-background-color: var(--dk-omnibox) !important;
+  --toolbar-field-focus-background-color: var(--dk-omnibox-focus) !important;
+  --toolbar-field-color: var(--dk-text) !important;
+  --toolbar-field-focus-color: var(--dk-text);
+  --tab-selected-bgcolor: var(--dk-toolbar);
+  --tab-selected-textcolor: var(--dk-text);
+  --tab-hover-background-color: var(--dk-tab-hover);
+  --arrowpanel-background: var(--dk-panel) !important;
+  --arrowpanel-border-color: var(--dk-border);
+  --zen-dialog-background: var(--dk-panel);
+  --zen-colors-border: var(--dk-border);
+  --zen-colors-input-bg: var(--dk-omnibox);
+  --zen-colors-hover-bg: var(--dk-tab-hover);
+  --toolbarbutton-icon-fill: var(--dk-text-soft) !important;
+  --lwt-text-color: var(--dk-text);
+  --sidebar-text-color: var(--dk-text);
+  /* The top bar's Brave shades (core-top-tabs.css) come from here too. */
+  --ba-brave-frame: var(--dk-frame) !important;
+  --ba-brave-toolbar: var(--dk-toolbar) !important;
+  --ba-brave-ink: var(--dk-text) !important;
+  --ba-brave-ink-soft: var(--dk-text-soft) !important;
+}
+:root[core-chrome-colors][core-chrome-scheme="dark"] {
+  color-scheme: dark;
+}
+
+/* Solid, never see-through: the window is the frame tone. */
+:root[core-chrome-colors] #zen-main-app-wrapper {
+  background: var(--dk-frame) !important;
+}
+:root[core-chrome-colors] :is(#zen-browser-background, #zen-toolbar-background)::before,
+:root[core-chrome-colors] :is(#zen-browser-background, #zen-toolbar-background)::after {
+  background: var(--dk-frame) !important;
+  opacity: 1 !important;
+}
+:root[core-chrome-colors] #navigator-toolbox {
+  color: var(--dk-text) !important;
+}
+:root[core-chrome-colors]:not([core-top-tabs]) #navigator-toolbox :is(.tab-label, .toolbarbutton-text) {
+  color: var(--dk-text) !important;
+}
+
+/* Sidebar (vertical tabs): the tabs keep the Tab Studio look you chose
+ * (2 Dec 2026: forcing the toolbar tone on them made those looks do
+ * nothing); the address field gets its own tone. */
+:root[core-chrome-colors]:not([core-top-tabs]) #urlbar:not([open], [breakout-extend]) > .urlbar-background,
+:root[core-chrome-colors]:not([core-top-tabs]) #urlbar:not([open], [breakout-extend]) #urlbar-background {
+  background: var(--dk-omnibox) !important;
+  border-color: transparent !important;
+}
+:root[core-chrome-colors]:not([core-top-tabs]) #urlbar:not([open], [breakout-extend]):hover > .urlbar-background {
+  background: var(--dk-omnibox-hover) !important;
+}
+
+/* Menus and panels. On macOS a panel is the system's see-through material,
+ * light or dark by the system, not by this colour; so its text stays the
+ * system's own (9.31 / 9.51 recordings: a dark colour put white text on the
+ * light material). Only the edge takes the colour. */
+:root[core-chrome-colors] :is(panel, menupopup)::part(content) {
+  --panel-border-color: var(--dk-border);
+}
+
+/* The page's rounded frame sits on the frame tone. */
+:root[core-chrome-colors] #tabbrowser-tabpanels {
+  background: var(--dk-frame) !important;
+}
+
+/* ---- the Chrome-style colour panel (like Brave's "Theme and
+ * colors"). With Chrome-style on, the panel shows only this block; in glass
+ * style only its "Glass style" switch shows, under the glass picker. */
+#PanelUI-zen-gradient-generator[core-chrome] #PanelUI-zen-gradient-generator-view > :not(#core-chrome-picker) {
+  display: none !important;
+}
+#PanelUI-zen-gradient-generator[core-chrome] #PanelUI-zen-gradient-generator-view {
+  width: 336px !important;
+  min-width: 336px !important;
+  padding: 0 !important;
+}
+#core-chrome-picker {
+  --dk-cp-fg: light-dark(#1f2328, #eef0f3);
+  --dk-cp-soft: light-dark(#5b6270, #aab1bd);
+  --dk-cp-line: color-mix(in srgb, var(--dk-cp-fg) 12%, transparent);
+  --dk-cp-fill: color-mix(in srgb, var(--dk-cp-fg) 7%, transparent);
+  --dk-cp-accent: var(--dk-accent, light-dark(#3b6fd8, #8fb0f5));
+  color: var(--dk-cp-fg);
+  padding: 14px 16px 12px;
+  gap: 12px;
+  font: menu;
+  font-size: 13px;
+}
+#core-chrome-picker[glass] {
+  order: 99;
+  padding: 6px 12px 10px;
+  border-top: 1px solid var(--dk-cp-line);
+}
+#core-chrome-picker[glass] > :not(.dk-cp-style-row) {
+  display: none !important;
+}
+.dk-cp-title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Light / Dark / Device: one pill, the chosen part filled. */
+.dk-cp-seg {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--dk-cp-line);
+  gap: 2px;
+}
+.dk-cp-seg-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dk-cp-soft);
+  font: inherit;
+  font-weight: 500;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: default;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.dk-cp-seg-btn:hover:not([selected]) {
+  background: var(--dk-cp-fill);
+  color: var(--dk-cp-fg);
+}
+.dk-cp-seg-btn[selected] {
+  background: var(--dk-cp-accent);
+  color: light-dark(#fff, #10131a);
+}
+.dk-cp-ico::before {
+  font-size: 12px;
+  line-height: 1;
+}
+.dk-cp-ico-light::before { content: "☀"; }
+.dk-cp-ico-dark::before { content: "☾"; }
+.dk-cp-ico-device::before { content: "◐"; }
+.dk-cp-ico-ultra::before { content: "●"; }
+.dk-cp-ico-glass::before { content: "◇"; }
+
+/* The colours: four to a row (3.24 recording, 11 Dec 2026: the hard
+   two-tone circles looked sharp and grew under the mouse). Each is one soft
+   colour now — its light tone melting into its strong tone, with a gentle
+   light on top — and stays still under the mouse; only a quiet ring shows
+   it can be picked. The picked one gets a ring in its own colour. */
+#core-chrome-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 12px;
+  justify-items: center;
+  padding: 6px 2px;
+}
+.dk-cp-swatch {
+  appearance: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background:
+    radial-gradient(circle at 34% 24%, rgb(255 255 255 / 0.16), transparent 55%),
+    linear-gradient(160deg, var(--dk-sw-a) 0%, color-mix(in oklab, var(--dk-sw-a), var(--dk-sw-b)) 45%, var(--dk-sw-b) 100%);
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--dk-cp-fg) 16%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.12);
+  cursor: default;
+  transition: box-shadow 0.15s ease;
+}
+.dk-cp-swatch:hover:not([selected]) {
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--dk-cp-fg) 16%, transparent),
+    0 0 0 2.5px var(--arrowpanel-background, Canvas),
+    0 0 0 4px color-mix(in srgb, var(--dk-cp-fg) 18%, transparent);
+}
+.dk-cp-swatch[selected] {
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--dk-cp-fg) 16%, transparent),
+    0 0 0 2.5px var(--arrowpanel-background, Canvas),
+    0 0 0 4.5px var(--dk-sw-b, var(--dk-cp-accent));
+}
+.dk-cp-swatch-custom {
+  background:
+    radial-gradient(circle at 34% 24%, rgb(255 255 255 / 0.16), transparent 55%),
+    var(--dk-sw-own, transparent);
+  box-shadow: inset 0 0 0 1px var(--dk-cp-line);
+}
+.dk-cp-swatch-custom::before {
+  content: "+";
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--dk-cp-fg);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgb(255 90 90 / 0.35), rgb(255 200 70 / 0.35), rgb(90 210 120 / 0.35), rgb(80 150 255 / 0.35), rgb(190 100 255 / 0.35), rgb(255 90 90 / 0.35));
+}
+.dk-cp-swatch-custom[selected] {
+  box-shadow:
+    0 0 0 2.5px var(--arrowpanel-background, Canvas),
+    0 0 0 4.5px var(--dk-sw-own, var(--dk-cp-accent));
+}
+.dk-cp-swatch-custom[selected]::before {
+  content: "";
+  background: transparent;
+}
+
+/* Rows with a switch. */
+.dk-cp-row {
+  gap: 10px;
+  padding: 8px 2px;
+  border-top: 1px solid var(--dk-cp-line);
+}
+.dk-cp-row > label {
+  flex: 1;
+}
+#core-chrome-picker[glass] .dk-cp-row {
+  border-top: 0;
+}
+.dk-cp-switch {
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dk-cp-fg) 22%, transparent);
+  position: relative;
+  margin: 0;
+  transition: background-color 0.15s ease;
+}
+.dk-cp-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: translate 0.15s ease;
+}
+.dk-cp-switch:checked {
+  background: var(--dk-cp-accent);
+}
+.dk-cp-switch:checked::before {
+  translate: 14px 0;
+}
+.dk-cp-switch:disabled {
+  opacity: 0.4;
+}
+
+/* 2 Dec 2026: glass style has no Solid colour switch any more. */
+#core-solid-color {
+  display: none !important;
+}
+
+/* 2 Dec 2026: your own colour is Brave's small "Color picker" card
+ * with one rainbow slider (it replaced the macOS colour window). */
+#core-chrome-custom {
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dk-cp-fg) 6%, transparent);
+  border: 1px solid var(--dk-cp-line);
+}
+.dk-cp-custom-title {
+  flex: 1;
+  font-weight: 600;
+}
+.dk-cp-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--dk-cp-soft);
+  font-size: 12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.dk-cp-close:hover {
+  background: var(--dk-cp-fill);
+  color: var(--dk-cp-fg);
+}
+#core-chrome-hue {
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  margin: 4px 0 2px;
+  border-radius: 999px;
+  background: linear-gradient(to right,
+    oklch(0.62 0.17 0), oklch(0.62 0.17 60), oklch(0.62 0.17 120), oklch(0.62 0.17 180),
+    oklch(0.62 0.17 240), oklch(0.62 0.17 300), oklch(0.62 0.17 359));
+}
+#core-chrome-hue::-moz-range-track {
+  background: transparent;
+  height: 10px;
+}
+#core-chrome-hue::-moz-range-progress {
+  background: transparent;
+}
+#core-chrome-hue::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--dk-sw-own, #3b6fd8);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+/* 2 Dec 2026: the Color picker card has two modes. Hue: the rainbow slider
+ * (the browser builds the shades). Any colour: a full picker, the colour applied
+ * exactly as picked. */
+.dk-cp-modes {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--dk-cp-line);
+}
+.dk-cp-mode {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dk-cp-soft);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 0;
+}
+.dk-cp-mode[selected] {
+  background: var(--dk-cp-accent);
+  color: light-dark(#fff, #10131a);
+}
+#core-chrome-custom[mode="hue"] #core-chrome-any,
+#core-chrome-custom[mode="any"] #core-chrome-hue {
+  display: none !important;
+}
+#core-chrome-any {
+  gap: 10px;
+}
+#core-chrome-pad {
+  position: relative;
+  height: 128px;
+  border-radius: 10px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, hsl(var(--hue, 220), 100%, 50%));
+  cursor: crosshair;
+  touch-action: none;
+}
+#core-chrome-huebar {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  touch-action: none;
+}
+.dk-pad-dot,
+.dk-hue-thumb {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.dk-hue-thumb {
+  top: 50%;
+}
+.dk-cp-hexrow {
+  gap: 8px;
+}
+#core-chrome-chip {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--dk-cp-line);
+  flex: none;
+}
+#core-chrome-hex {
+  flex: 1;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--dk-cp-line);
+  background: var(--dk-cp-fill);
+  color: var(--dk-cp-fg);
+  font: 12px ui-monospace, monospace;
+  padding: 0 10px;
+}

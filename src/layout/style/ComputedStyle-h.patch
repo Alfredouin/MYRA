@@ -1,0 +1,22 @@
+diff --git a/layout/style/ComputedStyle.h b/layout/style/ComputedStyle.h
+index df6836d6254ef3de2ec4be618fe9524d85a9b379..8e5730888300526764e512f19fdcbe413940d230 100644
+--- a/layout/style/ComputedStyle.h
++++ b/layout/style/ComputedStyle.h
+@@ -18,6 +18,7 @@
+ 
+ enum nsChangeHint : uint32_t;
+ class nsWindowSizes;
++class nsIFrame;
+ 
+ #define FORWARD_STRUCT(name_) struct nsStyle##name_;
+ FOR_EACH_STYLE_STRUCT(FORWARD_STRUCT, FORWARD_STRUCT)
+@@ -342,7 +343,8 @@ class ComputedStyle {
+    *               been listed in nsCSSVisitedDependentPropList.h.
+    */
+   template <typename T, typename S>
+-  nscolor GetVisitedDependentColor(T S::* aField) const;
++  nscolor GetVisitedDependentColor(T S::* aField,
++                                   const nsIFrame* aFrame) const;
+ 
+   /**
+    * aColors should be a two element array of nscolor in which the first

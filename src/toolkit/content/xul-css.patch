@@ -1,0 +1,14 @@
+diff --git a/toolkit/content/xul.css b/toolkit/content/xul.css
+index 1ace6020ae04cb6dcdbf40a051dfcbb4c8cb6a0d..3db00c01f6df37e7c561523745014cbd70d0b804 100644
+--- a/toolkit/content/xul.css
++++ b/toolkit/content/xul.css
+@@ -462,7 +462,8 @@ deck > *|*:not(:-moz-native-anonymous) {
+ tabpanels > .deck-selected,
+ tabpanels > .split-view-panel-active,
+ tabpanels > .split-view-splitter,
+-deck > .deck-selected {
++deck > .deck-selected,
++tabpanels > [zen-split="true"] {
+   -moz-subtree-hidden-only-visually: 0;
+   visibility: inherit;
+ }

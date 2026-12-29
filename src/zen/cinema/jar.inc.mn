@@ -1,0 +1,11 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Cinema native plugin (ported from the earlier design).
+        content/browser/zen-components/core-cinema.html                    (../../zen/cinema/core-cinema.html)
+        content/browser/zen-components/core-cinema.js                      (../../zen/cinema/core-cinema.js)
+        content/browser/zen-components/core-cinema-bridge.js               (../../zen/cinema/core-cinema-bridge.js)
+        content/browser/zen-components/core-cinema-icon.svg                (../../zen/cinema/core-cinema-icon.svg)
+        content/browser/zen-components/CoreCinema.sys.mjs                   (../../zen/cinema/CoreCinema.sys.mjs)
+        content/browser/zen-styles/core-cinema.css                         (../../zen/cinema/core-cinema.css)

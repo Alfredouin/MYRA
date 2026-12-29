@@ -1,0 +1,24 @@
+diff --git a/browser/base/content/browser-gestureSupport.js b/browser/base/content/browser-gestureSupport.js
+index 89aef994819370b0577923f488690558f010cdec..bb7e4844901d3205d17497b81e47fa8e5c538607 100644
+--- a/browser/base/content/browser-gestureSupport.js
++++ b/browser/base/content/browser-gestureSupport.js
+@@ -287,6 +287,10 @@ var gGestureSupport = {
+         : aEvent.DIRECTION_LEFT;
+     }
+ 
++    if (!gHistorySwipeAnimation._isSupported()) {
++      return;
++    }
++
+     return canGoBack || canGoForward;
+   },
+ 
+@@ -901,7 +905,7 @@ var gHistorySwipeAnimation = {
+    * @return true if there is a previous page in history, false otherwise.
+    */
+   canGoBack: function HSA_canGoBack() {
+-    return gBrowser.webNavigation.canGoBack;
++    return gBrowser.webNavigation.canGoBack || gZenCommonActions.shouldCloseTabOnBack();
+   },
+ 
+   /**

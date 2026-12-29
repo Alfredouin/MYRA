@@ -1,0 +1,24 @@
+diff --git a/toolkit/xre/MacApplicationDelegate.mm b/toolkit/xre/MacApplicationDelegate.mm
+index 50b2ec279ec9c702ebc3e5e347caae449b5e97e7..25325171e978946f4b8268df1ebba38804bbad26 100644
+--- a/toolkit/xre/MacApplicationDelegate.mm
++++ b/toolkit/xre/MacApplicationDelegate.mm
+@@ -446,6 +446,19 @@ - (void)applicationWillFinishLaunching:(NSNotification*)notification {
+   [[NSUserDefaults standardUserDefaults]
+       setBool:NO
+        forKey:@"NSFullScreenMenuItemEverywhere"];
++  // macOS reopens the system Colors window at launch if it was
++  // open when the app last quit. Nothing in the browser asked for it, so
++  // close it once the OS has restored its windows.
++  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)),
++                 dispatch_get_main_queue(), ^{
++                   if ([NSColorPanel sharedColorPanelExists]) {
++                     NSColorPanel* panel = [NSColorPanel sharedColorPanel];
++                     panel.restorable = NO;
++                     if (panel.isVisible) {
++                       [panel close];
++                     }
++                   }
++                 });
+ }
+ 
+ // If we don't handle applicationShouldTerminate:, a call to [NSApp terminate:]

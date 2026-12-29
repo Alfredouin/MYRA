@@ -1,0 +1,198 @@
+diff --git a/toolkit/components/pictureinpicture/PictureInPicture.sys.mjs b/toolkit/components/pictureinpicture/PictureInPicture.sys.mjs
+index 08c6951218e325c3facf9ae1a689e1bb9d5c5d48..76148eeebd1bf8edc86f5029c000263c0e7e1c4b 100644
+--- a/toolkit/components/pictureinpicture/PictureInPicture.sys.mjs
++++ b/toolkit/components/pictureinpicture/PictureInPicture.sys.mjs
+@@ -161,6 +161,10 @@ export class PictureInPictureToggleParent extends JSWindowActorParent {
+           break;
+         }
+ 
++        if (browser.audioMuted) {
++          break;
++        }
++
+         // Suppress auto-toggle if the user deliberately closed this PiP window
+         if (
+           PictureInPicture.weakAutoPipBrowserClosedDeliberately.has(browser)
+@@ -636,7 +640,7 @@ export var PictureInPicture = {
+     // focus the tab's window
+     tab.documentGlobal.focus();
+ 
+-    gBrowser.selectedTab = tab;
++    browser?.documentGlobal?.gZenWorkspaces.switchIfNeeded(browser);
+     await this.closeSinglePipWindow({ reason: "Unpip", actorRef: pipActor });
+   },
+ 
+@@ -1245,8 +1249,6 @@ export var PictureInPicture = {
+     this.removeOriginatingWinFromWeakMap(browser);
+ 
+     this.currentPlayerCount -= 1;
+-    // Saves the location of the Picture in Picture window
+-    this.savePosition(window);
+     this.clearPipTabIcon(window);
+     this.setUrlbarPipIconInactive(browser?.documentGlobal);
+   },
+@@ -1373,17 +1375,14 @@ export var PictureInPicture = {
+       requestingWin.devicePixelRatio / requestingWin.desktopToDeviceScale;
+ 
+     let top, left, width, height;
+-    if (!isPlayer) {
+-      // requestingWin is a content window, load last PiP's dimensions
+-      ({ top, left, width, height } = this.loadPosition());
+-    } else if (requestingWin.windowState === requestingWin.STATE_FULLSCREEN) {
++    if (isPlayer && requestingWin.windowState === requestingWin.STATE_FULLSCREEN) {
+       // `requestingWin` is a PiP window and in fullscreen. We stored the size
+       // and position before entering fullscreen and we will use that to
+       // calculate the new position
+       ({ top, left, width, height } = requestingWin.getDeferredResize());
+       left *= requestingCssToDesktopScale;
+       top *= requestingCssToDesktopScale;
+-    } else {
++    } else if (isPlayer) {
+       // requestingWin is a PiP player, conserve its dimensions in this case
+       left = requestingWin.screenX * requestingCssToDesktopScale;
+       top = requestingWin.screenY * requestingCssToDesktopScale;
+@@ -1391,7 +1390,7 @@ export var PictureInPicture = {
+       height = requestingWin.outerHeight;
+     }
+ 
+-    // Check that previous location and size were loaded.
++    // A new window has none of these: it goes to its usual place, below.
+     // Note that at this point left and top are in desktop pixels, while width
+     // and height are in CSS pixels.
+     if (!isNaN(top) && !isNaN(left) && !isNaN(width) && !isNaN(height)) {
+@@ -1475,8 +1474,7 @@ export var PictureInPicture = {
+       }
+     }
+ 
+-    // We don't have the size or position of the last PiP window, so fall
+-    // back to calculating the default location.
++    // A new window, or a player that is off the screen.
+     let screen = this.getWorkingScreen(
+       requestingWin.screenX * requestingCssToDesktopScale,
+       requestingWin.screenY * requestingCssToDesktopScale,
+@@ -1489,35 +1487,13 @@ export var PictureInPicture = {
+     let screenCssToDesktopScale =
+       screen.defaultCSSScaleFactor / screen.contentsScaleFactor;
+ 
+-    // The Picture in Picture window will be a maximum of a quarter of
+-    // the screen height, and a third of the screen width.
+-    const MAX_HEIGHT = screenHeight / 4;
+-    const MAX_WIDTH = screenWidth / 3;
+-
+-    width = videoWidth * screenCssToDesktopScale;
+-    height = videoHeight * screenCssToDesktopScale;
+-    let aspectRatio = videoWidth / videoHeight;
+-
+-    if (videoHeight > MAX_HEIGHT || videoWidth > MAX_WIDTH) {
+-      // We're bigger than the max.
+-      // Take the largest dimension and clamp it to the associated max.
+-      // Recalculate the other dimension to maintain aspect ratio.
+-      if (videoWidth >= videoHeight) {
+-        // We're clamping the width, so the height must be adjusted to match
+-        // the original aspect ratio. Since aspect ratio is width over height,
+-        // that means we need to _divide_ the MAX_WIDTH by the aspect ratio to
+-        // calculate the appropriate height.
+-        width = MAX_WIDTH;
+-        height = Math.round(MAX_WIDTH / aspectRatio);
+-      } else {
+-        // We're clamping the height, so the width must be adjusted to match
+-        // the original aspect ratio. Since aspect ratio is width over height,
+-        // this means we need to _multiply_ the MAX_HEIGHT by the aspect ratio
+-        // to calculate the appropriate width.
+-        height = MAX_HEIGHT;
+-        width = Math.round(MAX_HEIGHT * aspectRatio);
+-      }
+-    }
++    // MYRA (owner, 26 Dec 8.27 recording): it always opens this big, its
++    // longest side, and this far from the corner of the screen.
++    const LONGEST = 300 * screenCssToDesktopScale;
++    const MARGIN = 15 * screenCssToDesktopScale;
++    const fit = LONGEST / Math.max(videoWidth, videoHeight);
++    width = Math.round(videoWidth * fit);
++    height = Math.round(videoHeight * fit);
+ 
+     // Now that we have the dimensions of the video, we need to figure out how
+     // to position it in the bottom right corner. Since we know the width of the
+@@ -1534,8 +1510,8 @@ export var PictureInPicture = {
+     // the screenLeft and screenTop values, which tell us where this screen is
+     // located relative to the "origin" in absolute coordinates.
+     let isRTL = Services.locale.isAppLocaleRTL;
+-    left = isRTL ? screenLeft : screenLeft + screenWidth - width;
+-    top = screenTop + screenHeight - height;
++    left = isRTL ? screenLeft + MARGIN : screenLeft + screenWidth - width - MARGIN;
++    top = screenTop + screenHeight - height - MARGIN;
+ 
+     // Convert top/left from desktop pixels to requestingWin-relative CSS
+     // pixels, and width / height to the target screen's CSS pixels, which is
+@@ -1889,71 +1865,6 @@ export var PictureInPicture = {
+     return screenManager.screenForRect(left, top, width, height);
+   },
+ 
+-  /**
+-   * Saves position and size of Picture-in-Picture window
+-   *
+-   * @param {Window} win The Picture-in-Picture window
+-   */
+-  savePosition(win) {
+-    let xulStore = Services.xulStore;
+-
+-    // We store left / top position in desktop pixels, like SessionStore does,
+-    // so that we can restore them properly (as CSS pixels need to be relative
+-    // to a screen, and we won't have a target screen to restore).
+-    let cssToDesktopScale = win.devicePixelRatio / win.desktopToDeviceScale;
+-
+-    let left = win.screenX * cssToDesktopScale;
+-    let top = win.screenY * cssToDesktopScale;
+-    let width = win.outerWidth;
+-    let height = win.outerHeight;
+-
+-    xulStore.setValue(PLAYER_URI, "picture-in-picture", "left", left);
+-    xulStore.setValue(PLAYER_URI, "picture-in-picture", "top", top);
+-    xulStore.setValue(PLAYER_URI, "picture-in-picture", "width", width);
+-    xulStore.setValue(PLAYER_URI, "picture-in-picture", "height", height);
+-  },
+-
+-  /**
+-   * Load last Picture in Picture location and size
+-   *
+-   * @returns {object}
+-   *   The size and position of the last Picture in Picture window.
+-   *
+-   *   top (int):
+-   *     The top position for the last player window.
+-   *     Otherwise NaN
+-   *
+-   *   left (int):
+-   *     The left position for the last player window.
+-   *     Otherwise NaN
+-   *
+-   *   width (int):
+-   *     The width of the player last window.
+-   *     Otherwise NaN
+-   *
+-   *   height (int):
+-   *     The height of the player last window.
+-   *     Otherwise NaN
+-   */
+-  loadPosition() {
+-    let xulStore = Services.xulStore;
+-
+-    let left = parseInt(
+-      xulStore.getValue(PLAYER_URI, "picture-in-picture", "left")
+-    );
+-    let top = parseInt(
+-      xulStore.getValue(PLAYER_URI, "picture-in-picture", "top")
+-    );
+-    let width = parseInt(
+-      xulStore.getValue(PLAYER_URI, "picture-in-picture", "width")
+-    );
+-    let height = parseInt(
+-      xulStore.getValue(PLAYER_URI, "picture-in-picture", "height")
+-    );
+-
+-    return { top, left, width, height };
+-  },
+-
+   setFirstSeen(dateSeconds) {
+     if (!dateSeconds) {
+       return;

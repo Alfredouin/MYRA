@@ -1,0 +1,12 @@
+diff --git a/browser/components/search/SearchUIUtils.sys.mjs b/browser/components/search/SearchUIUtils.sys.mjs
+index d2a1a93992f6a9565299c68a92ccdfa64e6480fa..27e8869396f41f04d2396c8ef26ef5cb6c3286ad 100644
+--- a/browser/components/search/SearchUIUtils.sys.mjs
++++ b/browser/components/search/SearchUIUtils.sys.mjs
+@@ -470,6 +470,7 @@ export var SearchUIUtils = {
+       },
+     });
+ 
++    window.gZenGlanceManager?.onSearchSelectCommand(where);
+     lazy.BrowserSearchTelemetry.recordSearch(
+       window.gBrowser.selectedBrowser,
+       engine,

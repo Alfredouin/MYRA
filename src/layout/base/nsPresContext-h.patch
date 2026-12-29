@@ -1,0 +1,39 @@
+diff --git a/layout/base/nsPresContext.h b/layout/base/nsPresContext.h
+index 05a4f1109d1c7e82cb3de4aab85ab0eb5fa22ff4..4a00b05da26d872e7420c82d2b4caed326900774 100644
+--- a/layout/base/nsPresContext.h
++++ b/layout/base/nsPresContext.h
+@@ -596,6 +596,22 @@ class nsPresContext : public nsISupports,
+    */
+   void SetColorSchemeOverride(mozilla::dom::PrefersColorSchemeOverride);
+ 
++  // Zen boosts override. SVG images render in their own document, which has no
++  // BrowsingContext to carry the page's boost, so the host propagates it here.
++  void SetZenBoostsOverride(nscolor aAccent, float aComplementaryRotation,
++                            bool aInverted) {
++    mZenBoostsOverrideAccent = aAccent;
++    mZenBoostsOverrideComplementaryRotation = aComplementaryRotation;
++    mZenBoostsOverrideInverted = aInverted;
++    mHasZenBoostsOverride = true;
++  }
++  bool HasZenBoostsOverride() const { return mHasZenBoostsOverride; }
++  nscolor ZenBoostsOverrideAccent() const { return mZenBoostsOverrideAccent; }
++  float ZenBoostsOverrideComplementaryRotation() const {
++    return mZenBoostsOverrideComplementaryRotation;
++  }
++  bool ZenBoostsOverrideInverted() const { return mZenBoostsOverrideInverted; }
++
+   /**
+    * Sets the effective link parameters overrides, and invalidate stuff as
+    * needed.
+@@ -1480,6 +1496,11 @@ class nsPresContext : public nsISupports,
+   mozilla::StyleLinkParameters mLinkParameters;
+   nsMargin mEmbedderScrollbarInset;
+ 
++  nscolor mZenBoostsOverrideAccent = 0;
++  float mZenBoostsOverrideComplementaryRotation = 0.0f;
++  bool mZenBoostsOverrideInverted = false;
++  bool mHasZenBoostsOverride = false;
++
+  protected:
+   virtual ~nsPresContext();
+ 

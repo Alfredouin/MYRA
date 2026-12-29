@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- Settings in a tab: about:workspace (the "Workspace" look). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src chrome: resource:; img-src chrome: resource: moz-icon: page-icon: file: blob: data: https:; media-src file: blob: data:; style-src chrome: resource: 'unsafe-inline'; object-src 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>Settings</title>
+    <link rel="icon" href="chrome://browser/skin/zen-icons/core-toolbar/settings.svg" />
+    <link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-settings-workspace.css" />
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-pinned-seat.css" />
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-settings-parts.css" />
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-paint.css" />
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-tab-studio.css" />
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-screen.css" />
+    <link rel="localization" href="branding/brand.ftl" />
+    <script src="chrome://browser/content/zen-components/core-tab-studio.js"></script>
+    <script src="chrome://browser/content/zen-components/core-screen.js"></script>
+    <script src="chrome://browser/content/zen-components/windows/core-settings-workspace.js"></script>
+    <script src="chrome://browser/content/zen-components/windows/core-settings-base.js"></script>
+    <script src="chrome://browser/content/zen-components/windows/core-settings-rows.js"></script>
+    <script src="chrome://browser/content/zen-components/windows/core-settings-controls.js"></script>
+    <script src="chrome://browser/content/zen-components/windows/core-settings-data.js"></script>
+    <script src="chrome://browser/content/zen-components/windows/core-settings-general.js"></script>
+    <script src="chrome://browser/content/zen-components/windows/core-settings-looks.js"></script>
+    <script src="chrome://browser/content/zen-components/windows/core-settings-pages.js"></script>
+    <script src="chrome://browser/content/zen-components/windows/core-settings.js"></script>
+  </head>
+  <body>
+    <div id="ba-settings">
+      <aside id="ba-sidebar"></aside>
+      <main id="ba-main"><div id="ba-content"></div></main>
+    </div>
+  </body>
+</html>

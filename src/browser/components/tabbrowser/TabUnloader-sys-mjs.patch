@@ -1,0 +1,22 @@
+diff --git a/browser/components/tabbrowser/TabUnloader.sys.mjs b/browser/components/tabbrowser/TabUnloader.sys.mjs
+index ac31a260565465c062b31fdd204acc86324fefbe..41472fdf0b10a646b358f4d3d896c9a7b36a6450 100644
+--- a/browser/components/tabbrowser/TabUnloader.sys.mjs
++++ b/browser/components/tabbrowser/TabUnloader.sys.mjs
+@@ -51,7 +51,7 @@ let CRITERIA_WEIGHT = 1;
+  */
+ let DefaultTabUnloaderMethods = {
+   isNonDiscardable(tab, weight) {
+-    if (tab.undiscardable || tab.selected) {
++    if (tab.undiscardable || tab.selected || tab.zenModeActive) {
+       return weight;
+     }
+ 
+@@ -105,7 +105,7 @@ let DefaultTabUnloaderMethods = {
+ 
+   *iterateTabs() {
+     for (let win of Services.wm.getEnumerator("navigator:browser")) {
+-      for (let tab of win.gBrowser.tabs) {
++      for (let tab of win.gZenWorkspaces.allStoredTabs) {
+         yield { tab, gBrowser: win.gBrowser };
+       }
+     }

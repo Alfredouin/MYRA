@@ -1,0 +1,12 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# The browser sidebar screen: the video you left playing, mirrored in it.
+
+EXTRA_JS_MODULES.zen.screen += [
+    "CoreGmailChild.sys.mjs",
+    "CoreMail.sys.mjs",
+    "CoreVideoMirror.sys.mjs",
+    "CoreVideoMirrorChild.sys.mjs",
+]

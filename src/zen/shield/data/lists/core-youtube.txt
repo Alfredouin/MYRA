@@ -1,0 +1,19 @@
+! Title: Shield - YouTube (built in)
+! 3 Dec 2026: YouTube's ads and its ad-blocker detector, removed from
+! the player data before the page reads it, so YouTube plays with no ads and
+! no "Ad blockers violate YouTube's Terms of Service" wall. Always used with
+! ad blocking on, even when the downloaded lists are a day old; the uBlock
+! Origin lists keep adding YouTube's newest fixes on top.
+! First page load (the data written into the page).
+www.youtube.com,m.youtube.com,music.youtube.com,www.youtube-nocookie.com,www.youtubekids.com##+js(set, ytInitialPlayerResponse.playerAds, undefined)
+www.youtube.com,m.youtube.com,music.youtube.com,www.youtube-nocookie.com,www.youtubekids.com##+js(set, ytInitialPlayerResponse.adPlacements, undefined)
+www.youtube.com,m.youtube.com,music.youtube.com,www.youtube-nocookie.com,www.youtubekids.com##+js(set, ytInitialPlayerResponse.adSlots, undefined)
+www.youtube.com,m.youtube.com,music.youtube.com,www.youtube-nocookie.com,www.youtubekids.com##+js(set, ytInitialPlayerResponse.auxiliaryUi.messageRenderers.bkaEnforcementMessageViewModel, undefined)
+www.youtube.com,m.youtube.com,music.youtube.com,www.youtube-nocookie.com,www.youtubekids.com##+js(json-prune, playerResponse.adPlacements playerResponse.playerAds playerResponse.adSlots adPlacements playerAds adSlots auxiliaryUi.messageRenderers.bkaEnforcementMessageViewModel)
+! Every video opened inside YouTube (the player request).
+www.youtube.com,m.youtube.com,music.youtube.com,www.youtube-nocookie.com,www.youtubekids.com##+js(json-prune-fetch-response, playerAds adPlacements adSlots auxiliaryUi.messageRenderers.bkaEnforcementMessageViewModel playerResponse.playerAds playerResponse.adPlacements playerResponse.adSlots, , propsToMatch, /\/youtubei\/v1\/(player|next|get_watch)/)
+www.youtube.com,m.youtube.com,music.youtube.com,www.youtube-nocookie.com,www.youtubekids.com##+js(json-prune-xhr-response, playerAds adPlacements adSlots auxiliaryUi.messageRenderers.bkaEnforcementMessageViewModel playerResponse.playerAds playerResponse.adPlacements playerResponse.adSlots, , propsToMatch, /\/youtubei\/v1\/(player|next|get_watch)/)
+! The wall itself, if it ever shows.
+www.youtube.com,m.youtube.com,music.youtube.com##ytd-enforcement-message-view-model
+www.youtube.com,m.youtube.com,music.youtube.com##tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)
+www.youtube.com,m.youtube.com,music.youtube.com##tp-yt-iron-overlay-backdrop:has(+ tp-yt-paper-dialog ytd-enforcement-message-view-model)

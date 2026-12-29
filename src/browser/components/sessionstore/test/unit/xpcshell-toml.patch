@@ -1,0 +1,13 @@
+diff --git a/browser/components/sessionstore/test/unit/xpcshell.toml b/browser/components/sessionstore/test/unit/xpcshell.toml
+index 500bc98b04354b44552858cad80e3411fbcf29aa..c20ae127fbe00859352905adc86298a4667c3ee4 100644
+--- a/browser/components/sessionstore/test/unit/xpcshell.toml
++++ b/browser/components/sessionstore/test/unit/xpcshell.toml
+@@ -72,3 +72,8 @@ skip-if = [
+ ["test_tab_group_state.js"]
+ 
+ ["test_write_outcome.js"]
++
++["test_write_json_length_hint.js"]
++support-files = [
++  "data/sessionstore_complete.json",
++]

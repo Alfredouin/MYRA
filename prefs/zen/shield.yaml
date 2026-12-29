@@ -1,0 +1,42 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Shield (Settings > Native Plugins > Shield).
+- name: core.shield.enabled
+  value: true
+
+- name: core.shield.level
+  value: balanced
+
+- name: core.shield.ads
+  value: true
+
+- name: core.shield.trackers
+  value: true
+
+- name: core.shield.annoyances
+  value: false
+
+- name: core.shield.fingerprinting
+  value: true
+
+# Per-site randomized CPU cores, audio and plugins (set by Shield together
+# with "Randomize my fingerprint"; read by the engine's C++ code).
+- name: core.shield.farbling
+  value: true
+
+# Sites where Shield is off (comma-separated host names).
+- name: core.shield.allowlist
+  value: ""
+
+# Your own filter rules (adblock syntax), one per line.
+- name: core.shield.custom-rules
+  value: ""
+
+# When the filter lists were last downloaded (seconds since 1970).
+- name: core.shield.lists-updated
+  value: 0
+
+- name: core.shield.rules
+  value: 0

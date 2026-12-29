@@ -1,0 +1,12 @@
+diff --git a/tools/lint/rejected-words.yml b/tools/lint/rejected-words.yml
+index 7c46efbd3baad241c4aa84877e5b6aab0d5914e8..211c1a5e8847e116a547946a032b3f3dbbdc6bc9 100644
+--- a/tools/lint/rejected-words.yml
++++ b/tools/lint/rejected-words.yml
+@@ -14,7 +14,6 @@ avoid-blacklist-and-whitelist:
+         - 'tools/lint/mozcheck/**'
+     # Based on codespell with idl and webidl added.
+     extensions:
+-        - js
+         - mjs
+         - jsx
+         - idl

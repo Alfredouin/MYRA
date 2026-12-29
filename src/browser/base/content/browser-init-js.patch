@@ -1,0 +1,12 @@
+diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
+index dd8329d8400a98abfe84f4dddd4ad7820f9b1b1b..14658f034f5bddfcb4bc9140d90803c3c6f45dd4 100644
+--- a/browser/base/content/browser-init.js
++++ b/browser/base/content/browser-init.js
+@@ -325,6 +325,7 @@ var gBrowserInit = {
+   },
+ 
+   onLoad() {
++    Services.scriptloader.loadSubScript("chrome://browser/content/zenThemeModifier.js", window);
+     gBrowser.addEventListener("DOMUpdateBlockedPopups", e =>
+       PopupAndRedirectBlockerObserver.handleEvent(e)
+     );

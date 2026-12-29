@@ -1,0 +1,13 @@
+diff --git a/layout/generic/nsImageFrame.cpp b/layout/generic/nsImageFrame.cpp
+index 619a72d1478df98fe8877ece1cfd7e0d361fef09..2679ee441b053219e257affa9da499f9be0c7ab5 100644
+--- a/layout/generic/nsImageFrame.cpp
++++ b/layout/generic/nsImageFrame.cpp
+@@ -1762,7 +1762,7 @@ void nsImageFrame::DisplayAltText(nsPresContext* aPresContext,
+                                   const nsRect& aRect) {
+   // Set font and color
+   aRenderingContext.SetColor(
+-      sRGBColor::FromABGR(StyleText()->mColor.ToColor()));
++      sRGBColor::FromABGR(StyleText()->mColor.ToColor(this)));
+   RefPtr<nsFontMetrics> fm =
+       nsLayoutUtils::GetInflatedFontMetricsForFrame(this);
+ 

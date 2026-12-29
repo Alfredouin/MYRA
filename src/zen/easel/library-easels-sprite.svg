@@ -1,0 +1,47 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="24" viewBox="0 0 864 24">
+  <defs>
+    <g id="e" fill="context-fill" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/>
+      <path fill="none" d="M7.5 15.5c1.7-4.4 3.3-6.7 4.6-6.4 1.2.3-.9 5.2.6 5.5 1 .2 1.9-1.5 3.5-3.5"/>
+    </g>
+  </defs>
+  <use href="#e" x="0"/>
+  <use href="#e" x="24"/>
+  <use href="#e" x="48"/>
+  <use href="#e" x="72"/>
+  <use href="#e" x="96"/>
+  <use href="#e" x="120"/>
+  <use href="#e" x="144"/>
+  <use href="#e" x="168"/>
+  <use href="#e" x="192"/>
+  <use href="#e" x="216"/>
+  <use href="#e" x="240"/>
+  <use href="#e" x="264"/>
+  <use href="#e" x="288"/>
+  <use href="#e" x="312"/>
+  <use href="#e" x="336"/>
+  <use href="#e" x="360"/>
+  <use href="#e" x="384"/>
+  <use href="#e" x="408"/>
+  <use href="#e" x="432"/>
+  <use href="#e" x="456"/>
+  <use href="#e" x="480"/>
+  <use href="#e" x="504"/>
+  <use href="#e" x="528"/>
+  <use href="#e" x="552"/>
+  <use href="#e" x="576"/>
+  <use href="#e" x="600"/>
+  <use href="#e" x="624"/>
+  <use href="#e" x="648"/>
+  <use href="#e" x="672"/>
+  <use href="#e" x="696"/>
+  <use href="#e" x="720"/>
+  <use href="#e" x="744"/>
+  <use href="#e" x="768"/>
+  <use href="#e" x="792"/>
+  <use href="#e" x="816"/>
+  <use href="#e" x="840"/>
+</svg>

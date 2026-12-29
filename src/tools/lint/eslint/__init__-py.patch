@@ -1,0 +1,13 @@
+diff --git a/tools/lint/eslint/__init__.py b/tools/lint/eslint/__init__.py
+index 7dc6f8fe07e3459c486f62c01cf258cf4b640b25..7c30129347f861c13af2ea11554ab27eb987e74f 100644
+--- a/tools/lint/eslint/__init__.py
++++ b/tools/lint/eslint/__init__.py
+@@ -133,7 +133,7 @@ def lint(paths, config, binary=None, fix=None, rules=[], setup=None, **lintargs)
+         [
+             binary,
+             os.path.join(
+-                module_path, "node_modules", "prettier", "bin", "prettier.cjs"
++                module_path, "..", "node_modules", "@zen-browser", "prettier", "bin", "prettier.cjs"
+             ),
+             "--list-different",
+             "--no-error-on-unmatched-pattern",

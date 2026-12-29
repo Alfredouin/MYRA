@@ -1,0 +1,17 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Easels (like Arc's Easels).
+        content/browser/zen-components/core-easel.html                   (../../zen/easel/core-easel.html)
+        content/browser/zen-components/core-easel.js                     (../../zen/easel/core-easel.js)
+        content/browser/zen-components/core-easel-icon.svg               (../../zen/easel/core-easel-icon.svg)
+        content/browser/zen-styles/core-easel.css                        (../../zen/easel/core-easel.css)
+        content/browser/zen-components/library-easels-sprite.svg               (../../zen/easel/library-easels-sprite.svg)
+        content/browser/zen-components/easel-fonts/Inter.ttf                               (../../zen/easel/fonts/Inter.ttf)
+        content/browser/zen-components/easel-fonts/EBGaramond.ttf                          (../../zen/easel/fonts/EBGaramond.ttf)
+        content/browser/zen-components/easel-fonts/SpaceMono-Regular.ttf                   (../../zen/easel/fonts/SpaceMono-Regular.ttf)
+        content/browser/zen-components/easel-fonts/SpaceMono-Bold.ttf                      (../../zen/easel/fonts/SpaceMono-Bold.ttf)
+        content/browser/zen-components/easel-fonts/OFL-Inter.txt                           (../../zen/easel/fonts/OFL-Inter.txt)
+        content/browser/zen-components/easel-fonts/OFL-EBGaramond.txt                      (../../zen/easel/fonts/OFL-EBGaramond.txt)
+        content/browser/zen-components/easel-fonts/OFL-SpaceMono.txt                       (../../zen/easel/fonts/OFL-SpaceMono.txt)

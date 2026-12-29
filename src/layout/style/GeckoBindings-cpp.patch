@@ -1,0 +1,13 @@
+diff --git a/layout/style/GeckoBindings.cpp b/layout/style/GeckoBindings.cpp
+index 437afb399087fce2bfa2a32ed3de72ae2e32bdca..e59142592b2e39cc97697b31c8e0b64cc5192148 100644
+--- a/layout/style/GeckoBindings.cpp
++++ b/layout/style/GeckoBindings.cpp
+@@ -1029,7 +1029,7 @@ void Gecko_SetFontPaletteOverride(
+     return;
+   }
+   aValues->mOverrides.AppendElement(gfx::FontPaletteValueSet::OverrideColor{
+-      uint32_t(aIndex), aColor->ToColor()});
++      uint32_t(aIndex), aColor->ToColor(nullptr)});
+ }
+ 
+ void Gecko_EnsureImageLayersLength(nsStyleImageLayers* aLayers, size_t aLen,

@@ -1,0 +1,26 @@
+diff --git a/browser/components/customkeys/CustomKeys.sys.mjs b/browser/components/customkeys/CustomKeys.sys.mjs
+index cb55f6a7e714dcbaa82f3bfdf05d5c6d7ea7631b..0da5141d70e37b090463f8c08e3a605f7bc4ef41 100644
+--- a/browser/components/customkeys/CustomKeys.sys.mjs
++++ b/browser/components/customkeys/CustomKeys.sys.mjs
+@@ -4,6 +4,13 @@
+ 
+ import { JSONFile } from "resource://gre/modules/JSONFile.sys.mjs";
+ 
++const lazy = {};
++
++ChromeUtils.defineESModuleGetters(lazy, {
++  ZenKeyboardShortcuts:
++    "resource:///modules/zen/kbs/ZenKeyboardShortcuts.sys.mjs",
++});
++
+ // All the attributes for a <key> element that might specify the key to press.
+ // We include data-l10n-id because keys are often specified using Fluent. Note
+ // that we deliberately remove data-l10n-id when a key is customized because
+@@ -120,6 +127,7 @@ async function applyToNewWindow(window) {
+   for (const keyset of window.document.getElementsByTagName("keyset")) {
+     observer.observe(keyset, { childList: true });
+   }
++  await lazy.ZenKeyboardShortcuts.migrateLegacyShortcuts(window);
+ }
+ 
+ function observe(window) {

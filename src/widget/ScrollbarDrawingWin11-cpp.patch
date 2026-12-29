@@ -1,0 +1,22 @@
+diff --git a/widget/ScrollbarDrawingWin11.cpp b/widget/ScrollbarDrawingWin11.cpp
+index e04b2879cc64f3978d76234a183b57c39dbf371b..8154cbcf0b6118c8011f695daf903ce628ee72a1 100644
+--- a/widget/ScrollbarDrawingWin11.cpp
++++ b/widget/ScrollbarDrawingWin11.cpp
+@@ -78,7 +78,7 @@ sRGBColor ScrollbarDrawingWin11::ComputeScrollbarTrackColor(
+   const nsStyleUI* ui = aStyle.StyleUI();
+   if (ui->mScrollbarColor.IsColors()) {
+     return sRGBColor::FromABGR(
+-        ui->mScrollbarColor.AsColors().track.CalcColor(aStyle));
++        ui->mScrollbarColor.AsColors().track.CalcColor(aStyle, aFrame));
+   }
+   return aColors.IsDark() ? sRGBColor::FromU8(23, 23, 23, 255)
+                           : sRGBColor::FromU8(240, 240, 240, 255);
+@@ -94,7 +94,7 @@ sRGBColor ScrollbarDrawingWin11::ComputeScrollbarThumbColor(
+   const nscolor baseColor = [&] {
+     const nsStyleUI* ui = aStyle.StyleUI();
+     if (ui->mScrollbarColor.IsColors()) {
+-      return ui->mScrollbarColor.AsColors().thumb.CalcColor(aStyle);
++      return ui->mScrollbarColor.AsColors().thumb.CalcColor(aStyle, aFrame);
+     }
+     return aColors.IsDark() ? NS_RGBA(149, 149, 149, 255)
+                             : NS_RGBA(133, 133, 133, 255);

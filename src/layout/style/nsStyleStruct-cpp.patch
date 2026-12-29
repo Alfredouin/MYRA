@@ -1,0 +1,13 @@
+diff --git a/layout/style/nsStyleStruct.cpp b/layout/style/nsStyleStruct.cpp
+index d9203c6f5ead3ada061331a82cc329d3ef30d039..7bc76b578604217942f584e7bacb4ee4b99cd5f4 100644
+--- a/layout/style/nsStyleStruct.cpp
++++ b/layout/style/nsStyleStruct.cpp
+@@ -2220,7 +2220,7 @@ nscolor nsStyleBackground::BackgroundColor(const nsIFrame* aFrame) const {
+ }
+ 
+ nscolor nsStyleBackground::BackgroundColor(const ComputedStyle* aStyle) const {
+-  return mBackgroundColor.CalcColor(*aStyle);
++  return mBackgroundColor.CalcColor(*aStyle, nullptr);
+ }
+ 
+ bool nsStyleBackground::IsTransparent(const nsIFrame* aFrame) const {

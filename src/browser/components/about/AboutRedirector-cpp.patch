@@ -1,0 +1,30 @@
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+index 6802003e8c2a130160bff2539f355ca6a3cffe9f..6213a8a5a670932c47b733cf0d93a49062846493 100644
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -64,6 +64,12 @@ static const RedirEntry kRedirMap[] = {
+      nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+          nsIAboutModule::URI_IS_ERROR_PAGE | nsIAboutModule::ALLOW_SCRIPT |
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
++    // Cinema (native plugin): an about: page so that YouTube's player
++    // can run in a web process inside it (a chrome: page in a tab can't host
++    // one; its process crashes).
++    {"cinema", "chrome://browser/content/zen-components/core-cinema.html",
++     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
++         nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+     {"downloads",
+      "chrome://browser/content/downloads/contentAreaDownloadsView.xhtml",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+@@ -165,6 +171,12 @@ static const RedirEntry kRedirMap[] = {
+     {"welcomeback", "chrome://browser/content/aboutWelcomeBack.xhtml",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::HIDE_FROM_ABOUTABOUT |
+          nsIAboutModule::IS_SECURE_CHROME_UI},
++    // Settings in a tab (Settings > Advanced > How Settings looks).
++    {"workspace",
++     "chrome://browser/content/zen-components/windows/"
++     "core-settings-workspace.html",
++     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
++         nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+ #ifdef MOZ_NORMANDY
+     {"studies", "chrome://nimbus/content/about-studies/about-studies.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |

@@ -1,0 +1,82 @@
+diff --git a/toolkit/modules/PopupNotifications.sys.mjs b/toolkit/modules/PopupNotifications.sys.mjs
+index 38490ae2aba2d6841bf11057f8ca2db8094050d4..6526387331b7f390dbe14db06f9972680abebf3f 100644
+--- a/toolkit/modules/PopupNotifications.sys.mjs
++++ b/toolkit/modules/PopupNotifications.sys.mjs
+@@ -83,6 +83,16 @@ function isSidebarBrowser(aBrowser) {
+   return Array.from(nestedSidebarBrowsers).some(b => b === aBrowser);
+ }
+ 
++/**
++ * a page in the Side Panel (a small browser beside the tabs). It
++ * is not the selected tab, so without this its prompts (microphone, camera,
++ * location...) were never shown and the page waited forever. While the Side
++ * Panel shows it, its prompts appear next to the Side Panel's address bar.
++ */
++function isCoreSidePanelBrowser(aBrowser) {
++  return !!aBrowser?.classList?.contains("basp-browser");
++}
++
+ /**
+  * Notification object describes a single popup notification.
+  *
+@@ -166,6 +176,15 @@ Notification.prototype = {
+       return anchorElement;
+     }
+ 
++    if (!anchorElement && isCoreSidePanelBrowser(this.browser)) {
++      const lock = this.browser.ownerDocument.querySelector(
++        ".basp-urlform .basp-lock"
++      );
++      if (lock?.checkVisibility()) {
++        return lock;
++      }
++    }
++
+     if (!anchorElement && this.anchorID) {
+       anchorElement = iconBox.querySelector("#" + this.anchorID);
+     }
+@@ -550,7 +569,7 @@ PopupNotifications.prototype = {
+    *                     "swapping": the docshell of the browser that created
+    *                                 the notification is about to be swapped to
+    *                                 another browser. A second parameter contains
+-   *                                 the browser that is receiving the docshell,
++   *                                 The browser that is receiving the docshell,
+    *                                 so that the event callback can transfer stuff
+    *                                 specific to this notification.
+    *                                 If the callback returns true, the notification
+@@ -1599,6 +1618,15 @@ PopupNotifications.prototype = {
+   ) {
+     for (let anchorElement of anchorElements) {
+       anchorElement.setAttribute(ICON_ATTRIBUTE_SHOWING, "true");
++      let toolbox = anchorElement.closest("#navigator-toolbox");
++      if (toolbox) {
++        // Disable transitions for now, see gh-11667
++        toolbox.style.transition = "none";
++        toolbox.setAttribute("zen-compact-mode-active", "true");
++        anchorElement.documentGlobal.setTimeout(() => {
++          toolbox.style.transition = "";
++        }, 0);
++      }
+     }
+   },
+ 
+@@ -1668,6 +1696,10 @@ PopupNotifications.prototype = {
+       // Sidebar browser is always active for its notifications
+       return true;
+     }
++    if (isCoreSidePanelBrowser(browser)) {
++      // Active while the Side Panel shows it.
++      return browser.checkVisibility();
++    }
+     // We compare on frameLoader instead of just comparing the
+     // selectedBrowser and browser directly because browser tabs in
+     // Responsive Design Mode put the actual web content into a
+@@ -1679,7 +1711,7 @@ PopupNotifications.prototype = {
+     //
+     // This means that PopupNotifications can come up from a browser
+     // in Responsive Design Mode, but the selectedBrowser will not match
+-    // the browser being passed into this function, despite the browser
++    // The browser being passed into this function, despite the browser
+     // actually being within the selected tab. We workaround this by
+     // comparing frameLoader instead, which is proxied from the outer
+     // <xul:browser> to the inner mozbrowser <iframe>.

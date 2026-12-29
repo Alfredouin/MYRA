@@ -1,0 +1,51 @@
+diff --git a/dom/media/webaudio/AudioBuffer.cpp b/dom/media/webaudio/AudioBuffer.cpp
+index 74fe4e647043868958b1bc0578e8254c06b7bf12..76d61f2a6681bc82232498f19aa6abadbbad13a2 100644
+--- a/dom/media/webaudio/AudioBuffer.cpp
++++ b/dom/media/webaudio/AudioBuffer.cpp
+@@ -3,6 +3,7 @@
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+ #include "AudioBuffer.h"
++#include "nsRFPService.h"
+ 
+ #include <numeric>
+ 
+@@ -270,6 +271,21 @@ static void CopyChannelDataToFloat(const AudioChunk& aChunk, uint32_t aChannel,
+   }
+ }
+ 
++// Shield: rendered audio read back by a page is scaled by a tiny,
++// inaudible factor that is different for each site (like Brave), so audio
++// processing cannot be used to follow you across sites.
++static void CoreFarbleSamples(nsPIDOMWindowInner* aWindow, float* aData,
++                                   uint32_t aLength) {
++  Maybe<uint64_t> seed = nsRFPService::CoreFarbleSeed(aWindow, 0x41554449);
++  if (!seed) {
++    return;
++  }
++  const float factor = 1.0f - float((*seed % 1000) + 1) * 1e-7f;
++  for (uint32_t i = 0; i < aLength; ++i) {
++    aData[i] *= factor;
++  }
++}
++
+ bool AudioBuffer::RestoreJSChannelData(JSContext* aJSContext) {
+   nsPIDOMWindowInner* global = GetParentObject();
+   if (!global || !global->AsGlobal()->HasJSGlobal()) {
+@@ -300,6 +316,7 @@ bool AudioBuffer::RestoreJSChannelData(JSContext* aJSContext) {
+       float* jsData = JS_GetFloat32ArrayData(array, &isShared, nogc);
+       MOZ_ASSERT(!isShared);  // Was created as unshared above
+       CopyChannelDataToFloat(mSharedChannels, i, 0, jsData, Length());
++      CoreFarbleSamples(global, jsData, Length());
+     }
+     mJSChannels[i] = array;
+   }
+@@ -352,6 +369,8 @@ void AudioBuffer::CopyFromChannel(const Float32Array& aDestination,
+                                  JS::AutoCheckCannotGC&&) {
+       CopyChannelDataToFloat(mSharedChannels, aChannelNumber, aBufferOffset,
+                              aData.Elements(), calculateCount(aData.Length()));
++      CoreFarbleSamples(GetParentObject(), aData.Elements(),
++                             calculateCount(aData.Length()));
+     });
+     return;
+   }

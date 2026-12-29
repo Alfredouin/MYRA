@@ -1,0 +1,32 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The About window in the brand colours: Paper when the browser is light,
+ * Deep when it is dark (it follows Settings > Appearance > Theme). */
+@import url("chrome://browser/content/zen-styles/core-brand.css");
+
+#aboutDialogContainer {
+  color-scheme: light dark;
+  background-color: light-dark(var(--brand-paper), var(--brand-deep));
+  color: light-dark(var(--brand-deep), var(--brand-paper));
+}
+
+/* Theme = Dark or Light (zen.view.window.scheme 0 / 1); Automatic follows macOS. */
+@media -moz-pref("zen.view.window.scheme", 0) {
+  #aboutDialogContainer { color-scheme: dark; }
+}
+@media -moz-pref("zen.view.window.scheme", 1) {
+  #aboutDialogContainer { color-scheme: light; }
+}
+
+#bottomBox {
+  background-color: light-dark(var(--brand-white), var(--brand-night));
+  padding: 15px 10px;
+}
+
+#rightBox {
+  background-size: auto 44px;
+  margin-inline: 30px;
+  padding-top: 64px;
+}

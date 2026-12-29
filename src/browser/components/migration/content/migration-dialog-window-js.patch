@@ -1,0 +1,16 @@
+diff --git a/browser/components/migration/content/migration-dialog-window.js b/browser/components/migration/content/migration-dialog-window.js
+index f0751147abd452cb9feeef3f79aaa13de233056d..529d7c1f11bc11ab826922e80827fdf52018986f 100644
+--- a/browser/components/migration/content/migration-dialog-window.js
++++ b/browser/components/migration/content/migration-dialog-window.js
+@@ -73,7 +73,10 @@ const MigrationDialog = {
+           args.options.profileId
+         );
+       } else {
+-        this._wiz.requestState();
++        this._wiz.requestState({
++          migratorKey: args.options?.migratorKey,
++          profileId: args.options?.profileId,
++        });
+       }
+     });
+   },

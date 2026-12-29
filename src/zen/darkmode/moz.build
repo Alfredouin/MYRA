@@ -1,0 +1,13 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Dark Mode (native plugin): turns light websites dark with the Dark Reader
+# engine (darkreader/, packaged by zen/skins/jar.inc.mn).
+
+EXTRA_JS_MODULES.zen.darkmode += [
+    "CoreDarkMode.sys.mjs",
+    "CoreDarkModeChild.sys.mjs",
+    "CoreDarkModeFixes.sys.mjs",
+    "CoreDarkModeParent.sys.mjs",
+]

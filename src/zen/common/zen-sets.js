@@ -1,0 +1,208 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+{
+  const lazy = {};
+
+  ChromeUtils.defineESModuleGetters(
+    lazy,
+    {
+      ZenLibrary: "moz-src:///zen/library/ZenLibrary.mjs",
+    },
+    { global: "current" }
+  );
+
+  ChromeUtils.defineESModuleGetters(lazy, {
+    gZenBoostsManager:
+      "resource:///modules/zen/boosts/ZenBoostsManager.sys.mjs",
+    ZenLiveFoldersManager:
+      "resource:///modules/zen/ZenLiveFoldersManager.sys.mjs",
+  });
+
+  const ZEN_LIBRARY_TARGETS = {
+    "Browser:ShowAllHistory": "history",
+    key_gotoHistory: "history",
+    "Tools:Downloads": "downloads",
+  };
+
+  const WORKSPACE_SWITCH_COMMAND_PREFIX = "cmd_zenWorkspaceSwitch";
+
+  const CORE_EASEL_URL =
+    "chrome://browser/content/zen-components/core-easel.html";
+
+  const coreTopTabs = () => document.documentElement.hasAttribute("core-top-tabs");
+
+  /**
+   * Handlers for the <command> elements of <commandset id="zenCommandSet">
+   */
+  const ZEN_COMMANDS = {
+    // Compact mode
+    // hiding belongs to the sidebar. With tabs on top (horizontal
+    // mode) the top bar always stays, so these do nothing there.
+    cmd_zenCompactModeToggle: () => coreTopTabs() || gZenCompactModeManager.toggle(),
+    cmd_toggleCompactModeIgnoreHover: () => coreTopTabs() || gZenCompactModeManager.toggle(true),
+    cmd_zenCompactModeShowSidebar: () => coreTopTabs() || gZenCompactModeManager.toggleSidebar(),
+
+    // Spaces
+    cmd_zenWorkspaceForward: () => gZenWorkspaces.changeWorkspaceShortcut(),
+    cmd_zenWorkspaceBackward: () => gZenWorkspaces.changeWorkspaceShortcut(-1),
+    cmd_zenChangeWorkspaceTab: event =>
+      gZenWorkspaces.changeTabWorkspace(
+        event.sourceEvent.target.getAttribute("zen-workspace-id")
+      ),
+    cmd_zenCtxDeleteWorkspace: event =>
+      gZenWorkspaces.contextDeleteWorkspace(event),
+    cmd_zenCtxShareWorkspace: () => gZenWorkspaces.contextShareWorkspace(),
+    cmd_zenChangeWorkspaceName: () =>
+      gZenTabRenamer.start({
+        target: gZenWorkspaces.activeWorkspaceIndicator.querySelector(
+          ".zen-current-workspace-indicator-name"
+        ),
+      }),
+    cmd_zenChangeWorkspaceIcon: () => gZenWorkspaces.changeWorkspaceIcon(),
+    cmd_zenManageWorkspaces: () => lazy.ZenLibrary.toggle("spaces"),
+    cmd_zenOpenWorkspaceCreation: () => gZenWorkspaces.openWorkspaceCreation(),
+    cmd_zenCloseUnpinnedTabs: () => gZenWorkspaces.closeAllUnpinnedTabs(),
+    cmd_zenUnloadWorkspace: () => gZenWorkspaces.unloadWorkspace(),
+    cmd_zenUnloadAllOtherWorkspace: () =>
+      gZenWorkspaces.unloadAllOtherWorkspaces(),
+    cmd_zenOpenSpaceRoutingSettings: () =>
+      gZenSpaceRoutingManager.openSpaceRoutingSettings(window),
+
+    // Split view
+    cmd_zenSplitViewGrid: () => gZenViewSplitter.toggleShortcut("grid"),
+    cmd_zenSplitViewVertical: () => gZenViewSplitter.toggleShortcut("vsep"),
+    cmd_zenSplitViewHorizontal: () => gZenViewSplitter.toggleShortcut("hsep"),
+    cmd_zenSplitViewUnsplit: () => gZenViewSplitter.toggleShortcut("unsplit"),
+    cmd_zenSplitViewContextMenu: () => gZenViewSplitter.contextSplitTabs(),
+    cmd_zenCtxShareSplitView: () => gZenViewSplitter.contextShareSplitView(),
+    cmd_zenSplitViewLinkInNewTab: () => gZenViewSplitter.splitLinkInNewTab(),
+    cmd_zenNewEmptySplit: () => {
+      setTimeout(() => {
+        gZenViewSplitter.createEmptySplit();
+      }, 0);
+    },
+
+    // Pinned tabs and essentials
+    cmd_zenPinnedTabReset: () =>
+      gZenPinnedTabManager.resetPinnedTab(gBrowser.selectedTab),
+    cmd_zenPinnedTabResetNoTab: () => gZenPinnedTabManager.resetPinnedTab(),
+    cmd_zenReplacePinnedUrlWithCurrent: () =>
+      gZenPinnedTabManager.replacePinnedUrlWithCurrent(),
+    cmd_zenEditPinnedUrl: () => gZenPinnedTabManager.editPinnedUrl(),
+    cmd_contextZenAddToEssentials: () => gZenPinnedTabManager.addToEssentials(),
+    cmd_contextZenRemoveFromEssentials: () =>
+      gZenPinnedTabManager.removeEssentials(),
+    cmd_zenTogglePinTab: () => {
+      const currentTab = gZenGlanceManager.getTabOrGlanceParent(
+        gBrowser.selectedTab
+      );
+      if (!currentTab || currentTab.hasAttribute("zen-empty-tab")) {
+        return;
+      }
+      if (currentTab.pinned) {
+        gBrowser.unpinTab(currentTab);
+      } else {
+        gBrowser.pinTab(currentTab);
+      }
+    },
+
+    // Tabs
+    cmd_zenCopyCurrentURL: () => gZenCommonActions.copyCurrentURLToClipboard(),
+    cmd_zenCopyCurrentURLMarkdown: () =>
+      gZenCommonActions.copyCurrentURLAsMarkdownToClipboard(),
+
+    // Folders
+    cmd_zenOpenFolderCreation: () =>
+      gZenFolders.createFolder([], { renameFolder: true }),
+    cmd_zenNewLiveFolder: event =>
+      lazy.ZenLiveFoldersManager.handleEvent(event),
+
+    // Sidebar, theme and windows
+    cmd_zenToggleSidebar: () => gZenVerticalTabsManager.toggleExpand(),
+    cmd_zenToggleTabsOnRight: () => gZenVerticalTabsManager.toggleTabsOnRight(),
+    cmd_zenOpenZenThemePicker: event => gZenThemePicker.openThemePicker(event),
+    cmd_zenNewNavigatorUnsynced: () =>
+      OpenBrowserWindow({ zenSyncedWindow: false }),
+    cmd_zenToggleLibrary: () => lazy.ZenLibrary.toggle(),
+
+    // Easels (like Arc)
+    cmd_coreNewEasel: () => {
+      const id = Services.uuid.generateUUID().toString().slice(1, -1);
+      gBrowser.selectedTab = gBrowser.addTrustedTab(
+        `${CORE_EASEL_URL}?id=${id}`
+      );
+    },
+    cmd_coreNewBoost: () => {
+      const uri = gBrowser.currentURI;
+      if (!lazy.gZenBoostsManager.canBoostSite(uri)) {
+        return;
+      }
+      const boost = lazy.gZenBoostsManager.createNewBoost(uri.host);
+      if (boost) {
+        lazy.gZenBoostsManager.openBoostWindow(window, boost, uri);
+      }
+    },
+    cmd_coreOpenEasels: () => lazy.ZenLibrary.toggle("easels"),
+
+    // The browser native plugins
+    cmd_coreToggleSidePanels: () => window.gCoreSidePanels?.toggle(),
+    cmd_coreToggleSiteDarkMode: () => gZenUIManager.toggleSiteDarkMode?.(),
+    cmd_coreOpenDownloader: () => gZenUIManager.openCoreDownloader(),
+    cmd_coreOpenPlugins: () => gZenUIManager.togglePluginsMenu?.(),
+
+    // The browser locked spaces (shortcuts only)
+    cmd_coreSpaceUnlock: () => gZenUIManager.coreSpaceLock?.unlockPrompt(),
+    cmd_coreToolbarToggle: () => gZenUIManager.coreToolbar?.toggle(),
+    cmd_coreToolbarDock: () => gZenUIManager.coreToolbar?.dock(),
+    cmd_coreSpaceLock: () => gZenUIManager.coreSpaceLock?.lockCurrent(),
+  };
+
+  function handleZenCommand(event) {
+    if (event.target.getAttribute("disabled") === "true") {
+      return;
+    }
+    const id = event.target.id;
+    const handler = ZEN_COMMANDS[id];
+    if (handler) {
+      handler(event);
+      return;
+    }
+    if (id.startsWith(WORKSPACE_SWITCH_COMMAND_PREFIX)) {
+      const index =
+        parseInt(id.replace(WORKSPACE_SWITCH_COMMAND_PREFIX, ""), 10) - 1;
+      gZenWorkspaces.shortcutSwitchTo(index);
+      return;
+    }
+    gZenGlanceManager.handleMainCommandSet(event);
+  }
+
+  document.addEventListener(
+    "command",
+    event => {
+      const tab = ZEN_LIBRARY_TARGETS[event.target.id];
+      if (!tab || !Services.prefs.getBoolPref("zen.library.enabled")) {
+        return;
+      }
+      event.stopPropagation();
+      // A held key repeats: only its first press counts.
+      if (event.sourceEvent?.repeat) {
+        return;
+      }
+      lazy.ZenLibrary.toggle(tab);
+    },
+    true
+  );
+
+  document.addEventListener(
+    "MozBeforeInitialXULLayout",
+    () => {
+      // <commandset id="mainCommandSet"> defined in browser-sets.inc
+      document
+        .getElementById("zenCommandSet")
+        .addEventListener("command", handleZenCommand);
+    },
+    { once: true }
+  );
+}

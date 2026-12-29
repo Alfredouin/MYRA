@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- The Downloads window (21 Dec 2026, the Classic design): like Internet
+     Download Manager's, what a page offers and where it goes, then your
+     downloads. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: data: moz-icon: https: http:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Downloads</title>
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-downloads.css" />
+    <script type="module" src="chrome://browser/content/zen-components/core-download-info.js"></script>
+  </head>
+  <body class="info">
+    <nav id="sections" class="sections" aria-label="Show"></nav>
+    <nav id="tabs" class="tabs" role="tablist"></nav>
+    <main class="sheet">
+      <header class="head">
+        <div id="thumb" class="thumb"><img alt="" /><span class="dur"></span></div>
+        <div class="head-text">
+          <b id="title" dir="auto"></b>
+          <div id="sub" class="dim" dir="auto"></div>
+          <div id="link" class="link"></div>
+        </div>
+      </header>
+      <hr />
+      <div id="body"></div>
+    </main>
+    <footer class="btns">
+      <span id="free" class="dim"></span>
+      <span class="sp"></span>
+      <button id="clear">Clear history</button>
+      <button id="all">All downloads…</button>
+      <button id="later">Save for later</button>
+      <button id="cancel">Cancel</button>
+      <button id="start" class="primary">Start download</button>
+    </footer>
+  </body>
+</html>

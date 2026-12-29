@@ -1,0 +1,71 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Machine learning and chat feature preferences
+- name: browser.ml.chat.enabled
+  value: false
+
+- name: browser.ml.chat.shortcuts
+  value: false
+
+- name: browser.ml.chat.shortcuts.custom
+  value: false
+
+- name: browser.ml.chat.sidebar
+  value: false
+
+- name: browser.ml.enable
+  value: false
+
+- name: browser.ml.chat.menu
+  value: false
+
+- name: browser.ml.linkPreview.enabled
+  value: false
+
+- name: browser.preferences.aiControls
+  value: false
+
+# The browser has no AI features at all (page translation stays: it is a
+# separate, on-device feature the owner wants to keep).
+- name: browser.ml.linkPreview.optin
+  value: false
+  locked: true
+
+- name: browser.ml.chat.page
+  value: false
+
+- name: browser.ml.pageAssist.enabled
+  value: false
+
+- name: browser.tabs.groups.smart.enabled
+  value: false
+
+- name: browser.tabs.groups.smart.userEnabled
+  value: false
+
+- name: extensions.ml.enabled
+  value: false
+
+- name: pdfjs.enableAltText
+  value: false
+
+- name: pdfjs.enableGuessAltText
+  value: false
+
+- name: pdfjs.enableAltTextModelDownload
+  value: false
+
+- name: browser.smartwindow.enabled
+  value: false
+  locked: true
+
+- name: browser.smartwindow.agent.enabled
+  value: false
+
+- name: browser.smartwindow.autoTabGrouping.enabled
+  value: false
+
+- name: browser.smartwindow.smartformfill.enabled
+  value: false

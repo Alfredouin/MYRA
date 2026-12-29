@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- The first-run tour (29 Dec 2026, 9.37 recording). Opens once, in its own
+   - full-screen see-through window, the first time the browser starts: the app
+   - icon opens into a window, a few real pictures of the browser follow, and
+   - "Open" (or "Skip") hands over to the browser behind it. -->
+<html lang="en" windowtype="core:intro">
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+  :root {
+    --lime: #d7f594;
+    --lime-deep: #c5e979;
+    --leaf: #1b2620;
+    --leaf-light: #26342c;
+    --ease: cubic-bezier(.65, 0, .15, 1);
+    --soft: cubic-bezier(.16, 1, .3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: transparent; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: -apple-system, "Helvetica Neue", sans-serif; user-select: none; cursor: default; transition: opacity .4s ease; }
+  body.leaving { opacity: 0; }
+
+  /* The desktop, dimmed. */
+  #dim { position: fixed; inset: 0; background: rgba(10, 16, 12, .5); animation: fade .7s ease both; transition: opacity .7s ease; }
+  .leaving #dim { opacity: 0; }
+  @keyframes fade { from { opacity: 0; } }
+
+  /* ---- The window: first the app icon, then it opens ---- */
+  #win, #shadow {
+    position: fixed; left: 50%; top: 50%; translate: -50% -50%;
+    width: min(1120px, 90vw); height: min(700px, 82vh);
+  }
+  #shadow { border-radius: 16px; box-shadow: 0 50px 120px rgba(0, 0, 0, .5); opacity: 0; transition: opacity .6s .5s ease; }
+  .open ~ #shadow { opacity: 1; }
+  #win {
+    --ink: var(--leaf); --quiet: rgba(27, 38, 32, .72); --shape: var(--lime-deep);
+    z-index: 1; overflow: clip; container-type: size;
+    background: var(--leaf); color: var(--ink);
+    clip-path: inset(calc(50% - 72px) calc(50% - 72px) round 34px);
+    animation: arrive .7s var(--soft) both;
+    transition: clip-path .95s var(--ease), background-color .7s ease;
+  }
+  #win.open { clip-path: inset(0 round 16px); background: var(--lime); }
+  #win.open.dark { --ink: #f1f5ea; --quiet: rgba(241, 245, 234, .72); --shape: var(--leaf-light); background: var(--leaf); }
+  @keyframes arrive { from { opacity: 0; scale: .8; } }
+
+  /* The mark. It is drawn at its full size and shrunk into the icon, so it is
+     sharp all the way. It turns an eighth with every step, onto itself. */
+  #mark {
+    position: absolute; left: 50%; top: 50%; width: 120cqh; height: 120cqh; margin: -60cqh 0 0 -60cqh;
+    background: var(--lime);
+    mask: url("chrome://browser/content/zen-components/core-mark.svg") center / contain no-repeat;
+    transform: scale(var(--icon)) rotate(calc(var(--turn, 0) * 45deg - 90deg));
+  }
+  #win.ready #mark { transform: scale(var(--icon)); transition: transform .95s var(--ease), background-color .7s ease; }
+  #win.open #mark { background: var(--shape); transform: translate(27cqw, 8cqh) rotate(calc(var(--turn) * 45deg)); }
+  #win.open.tour #mark { transform: translate(-34cqw, 52cqh) scale(.8) rotate(calc(var(--turn) * 45deg)); }
+  #win.open.last #mark { background: var(--lime); transform: translate(32cqw, 8cqh) scale(.86) rotate(calc(var(--turn) * 45deg)); }
+
+  /* ---- The words, on the left ---- */
+  #head, #words, #foot { position: absolute; left: 5cqw; width: 33cqw; opacity: 0; transition: opacity .5s ease; }
+  .open :is(#head, #words, #foot) { opacity: 1; transition-delay: .55s; }
+  #head { top: 7cqh; display: flex; align-items: center; justify-content: space-between; }
+  #name { width: 86px; height: 20px; background: var(--ink); mask: url("chrome://browser/content/zen-components/core-wordmark.svg") left center / contain no-repeat; transition: background-color .7s ease; }
+  #words { top: 0; height: 76cqh; display: flex; flex-direction: column; justify-content: flex-end; gap: 2.4cqh; }
+  h1 { font-size: clamp(34px, 5cqw, 58px); line-height: 1.02; font-weight: 700; letter-spacing: -.045em; text-wrap: balance; }
+  p { font-size: 16px; line-height: 1.45; color: var(--quiet); max-width: 330px; text-wrap: pretty; transition: color .7s ease; }
+  #win.wide #words { width: 46cqw; }
+  #win.wide h1 { font-size: clamp(42px, 6.6cqw, 76px); }
+  kbd { display: inline-block; font: 600 13px/22px -apple-system, sans-serif; padding: 0 8px; border-radius: 7px; color: var(--ink); background: color-mix(in srgb, var(--ink) 12%, transparent); }
+  .in > * { animation: rise .6s var(--soft) both; }
+  .in > p { animation-delay: .07s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+
+  #foot { bottom: 7cqh; height: 40px; display: flex; align-items: center; gap: 8px; }
+  button { appearance: none; border: 0; background: none; font: 600 14px -apple-system, sans-serif; color: var(--ink); height: 40px; padding: 0 14px; border-radius: 20px; white-space: nowrap; transition: background-color .2s ease, color .3s ease, scale .15s ease; }
+  button:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  button:active { scale: .96; }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button[hidden] { display: none; }
+  #next { background: var(--leaf); color: #fff; padding: 0 22px; }
+  #next:hover { background: #2c3b32; }
+  .dark #next { background: var(--lime); color: var(--leaf); }
+  .dark #next:hover { background: #e4fbb0; }
+  #skip { height: 30px; padding: 0 12px; margin-inline-end: -12px; font-size: 13px; color: var(--quiet); }
+  #dots { display: flex; gap: 5px; margin-inline-start: auto; }
+  #dots i { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 24%, transparent); transition: width .4s var(--soft), background-color .4s ease; }
+  #dots i.on { width: 20px; background: var(--ink); }
+  #win:not(.tour) #dots { display: none; }
+
+  /* ---- The pictures: the real browser, coming in from the right ---- */
+  .shot {
+    position: absolute; left: 43cqw; top: 12cqh; height: 100cqh; aspect-ratio: 1440 / 900;
+    border-radius: 12px; background: center / cover no-repeat;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 30px 70px rgba(10, 20, 14, .38);
+    transform: translateX(62cqw); visibility: hidden;
+    transition: transform .8s var(--soft), opacity .45s ease, visibility 0s .8s;
+  }
+  /* macOS draws the window's three buttons itself: they are not in a picture. */
+  .shot::before { content: ""; position: absolute; left: 1.25%; top: 1.7%; height: 1.34%; aspect-ratio: 1; border-radius: 50%; background: #ff5f57; box-shadow: 2.2cqh 0 #febc2e, 4.4cqh 0 #28c840; }
+  .shot.on { transform: none; visibility: visible; transition-delay: 0s; }
+  .shot.past { transform: translateX(-6cqw) scale(.94); opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+  <div id="dim"></div>
+  <main id="win">
+    <div id="mark"></div>
+    <div id="shots"></div>
+    <div id="head"><span id="name" role="img"></span><button id="skip" type="button">Skip</button></div>
+    <div id="words" aria-live="polite"><h1 id="title"></h1><p id="text"></p></div>
+    <div id="foot">
+      <button id="next" type="button"></button>
+      <button id="back" type="button">Back</button>
+      <div id="dots" aria-hidden="true"></div>
+    </div>
+  </main>
+  <div id="shadow"></div>
+  <script src="chrome://browser/content/zen-components/core-intro.js"></script>
+</body>
+</html>

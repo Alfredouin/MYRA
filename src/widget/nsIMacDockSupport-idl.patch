@@ -1,0 +1,40 @@
+diff --git a/widget/nsIMacDockSupport.idl b/widget/nsIMacDockSupport.idl
+index c7edfb58819aa9ae2b5941028fea6befc620a91d..dfb0a036fe03fe6529c7b85a986d406da5d60c19 100644
+--- a/widget/nsIMacDockSupport.idl
++++ b/widget/nsIMacDockSupport.idl
+@@ -18,6 +18,15 @@ interface nsIAppBundleLaunchOptions : nsISupports {
+   readonly attribute boolean addsToRecentItems;
+ };
+ 
++/**
++ * gets the colour picked with the screen eyedropper, as
++ * "#rrggbb" (sRGB), or "" if it was cancelled.
++ */
++[scriptable, function, uuid(9ce13009-5a0e-445f-98bc-39b9dce51e7b)]
++interface nsIMacColorSampleCallback : nsISupports {
++  void onSampled(in AString aHex);
++};
++
+ /**
+  * Allow applications to interface with the Mac OS X Dock.
+  *
+@@ -56,6 +65,19 @@ interface nsIMacDockSupport : nsISupports
+    */
+   void setBadgeImage(in imgIContainer aBadgeImage, [optional] in nsISVGPaintContext aPaintContext);
+ 
++  /**
++   * changes the app's icon right away, in the Dock while it runs
++   * and on the app in Finder (and the Dock when closed). An empty path
++   * restores the icon the app was built with.
++   */
++  void setAppIcon(in AString aIcnsPath);
++
++  /**
++   * shows the macOS eyedropper (with its loupe), which picks a
++   * colour from anywhere on screen: the wallpaper, the Dock, other apps.
++   */
++  void sampleScreenColor(in nsIMacColorSampleCallback aCallback);
++
+   /**
+    * True if this app is in the list of apps that are persisted to the macOS
+    * Dock (as if the user selected "Keep in Dock").

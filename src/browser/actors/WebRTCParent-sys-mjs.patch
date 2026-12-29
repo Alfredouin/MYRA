@@ -1,0 +1,12 @@
+diff --git a/browser/actors/WebRTCParent.sys.mjs b/browser/actors/WebRTCParent.sys.mjs
+index 7ad0e333b08b7367e4181b65a4ffd030b1841f9c..69917e8f865325a305c657b89890b1e2eca25e2a 100644
+--- a/browser/actors/WebRTCParent.sys.mjs
++++ b/browser/actors/WebRTCParent.sys.mjs
+@@ -144,6 +144,7 @@ export class WebRTCParent extends JSWindowActorParent {
+ 
+     let tabbrowser = browser.documentGlobal.gBrowser;
+     if (tabbrowser) {
++      browser.documentGlobal.gZenMediaController.updateMediaSharing(state);
+       tabbrowser.updateBrowserSharing(browser, {
+         webRTC: state,
+       });

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- A download's details (21 Dec 2026, the Classic design), like Internet
+     Download Manager's; shown inside the Downloads window. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: data: moz-icon: https: http:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Download</title>
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-downloads.css" />
+    <script type="module" src="chrome://browser/content/zen-components/core-download-progress.js"></script>
+  </head>
+  <body class="progress">
+    <nav id="tabs" class="tabs" role="tablist">
+      <button role="tab" data-sheet="status" aria-selected="true">Download status</button>
+      <button role="tab" data-sheet="limit" aria-selected="false">Speed limiter</button>
+      <button role="tab" data-sheet="finish" aria-selected="false">Options on completion</button>
+    </nav>
+    <main class="sheet">
+      <section id="status">
+        <header class="head">
+          <div class="thumb"><img alt="" /></div>
+          <div class="head-text">
+            <b class="name" dir="auto"></b>
+            <div class="link"></div>
+          </div>
+        </header>
+        <dl id="facts" class="facts"></dl>
+        <div id="bar" class="bar-box"></div>
+        <div id="graph" class="graph">
+          <span>Speed, last 30 sec</span>
+          <svg viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><polygon /><polyline /></svg>
+        </div>
+        <div class="table-box conns"><table id="conns" class="tbl"></table></div>
+      </section>
+      <section id="limit" hidden>
+        <label class="chk"><input id="use-limit" type="checkbox" /><span>Use speed limiter</span></label>
+        <div class="grid">
+          <span class="dim">Maximum speed</span>
+          <span class="ctl"><input id="limit-kb" class="time" type="number" min="16" step="16" /><span>KB/sec</span></span>
+          <span></span>
+          <span class="ctl"><label class="chk"><input id="limit-site" type="checkbox" /><span></span></label></span>
+        </div>
+        <p id="limit-all" class="dim"></p>
+      </section>
+      <section id="finish" hidden>
+        <div class="grid">
+          <span class="dim">When done</span>
+          <span class="ctl">
+            <select id="when-done">
+              <option value="">Nothing</option>
+              <option value="reveal">Show in Finder</option>
+              <option value="open">Open the file</option>
+            </select>
+          </span>
+        </div>
+        <hr />
+        <label class="chk"><input id="sleep" type="checkbox" /><span>Put the Mac to sleep when all downloads are done</span></label>
+      </section>
+    </main>
+    <footer class="btns">
+      <span class="sp"></span>
+      <button id="folder">Open folder</button>
+      <button id="pause">Pause</button>
+      <button id="cancel">Cancel</button>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+diff --git a/layout/style/StyleColorInlines.h b/layout/style/StyleColorInlines.h
+index e74ef79a808ebbd3c2a26d86f41307ac55a29a8d..83c2145490e93984141a8b11afab8edc182ca9ae 100644
+--- a/layout/style/StyleColorInlines.h
++++ b/layout/style/StyleColorInlines.h
+@@ -65,7 +65,7 @@ template <>
+ nscolor StyleColor::CalcColor(nscolor) const;
+ 
+ template <>
+-nscolor StyleColor::CalcColor(const ComputedStyle&) const;
++nscolor StyleColor::CalcColor(const ComputedStyle&, const nsIFrame*) const;
+ 
+ template <>
+ nscolor StyleColor::CalcColor(const nsIFrame*) const;

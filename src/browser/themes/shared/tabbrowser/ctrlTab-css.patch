@@ -1,0 +1,12 @@
+diff --git a/browser/themes/shared/tabbrowser/ctrlTab.css b/browser/themes/shared/tabbrowser/ctrlTab.css
+index 382383ec2c9bcaa7dcad1f55dabdcf27a2f2f333..a5d90762ba2dd61d43cc7c248bcebc2d150eeaa6 100644
+--- a/browser/themes/shared/tabbrowser/ctrlTab.css
++++ b/browser/themes/shared/tabbrowser/ctrlTab.css
+@@ -11,6 +11,7 @@
+   --panel-border-color: transparent;
+   --panel-padding: 20px 10px 10px;
+   -moz-window-shadow: none;
++  --panel-shadow-margin: 0;
+   background-color: transparent;
+   @media not (-moz-platform: macos) {
+     font-weight: var(--font-weight-bold);

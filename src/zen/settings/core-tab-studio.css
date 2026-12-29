@@ -1,0 +1,153 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Tab Studio, your own look for the selected tab (Settings >
+ * Tab Studio). The same rules style the real tab (tab look "Studio") and
+ * the live preview in Settings. The values come from
+ * core-tab-studio.js as --bast-* variables. */
+
+@property --bast-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root[core-tab-look="studio"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background,
+#ba-studio-preview .ba-studio-tab[selected] .tab-background {
+  background: var(--bast-fill) !important;
+  background-size: 100% 100% !important;
+  backdrop-filter: blur(var(--bast-blur));
+  /* 11.14 recording: Appearance > Tabs > Roundness is the one roundness;
+   * on Auto the design's own corners are used. */
+  border-radius: var(--ba-tab-radius, var(--bast-radius)) !important;
+  corner-shape: round;
+  margin-inline: var(--bast-inset) !important;
+  /* The line round the tab: solid, dashed or dotted (an outline, as a
+   * shadow cannot be dashed). */
+  outline: var(--bast-stroke-width) var(--bast-stroke-style) var(--bast-stroke);
+  outline-offset: calc(-1 * var(--bast-stroke-width));
+  box-shadow: 0 var(--bast-shadow-y) var(--bast-shadow-blur) var(--bast-shadow) !important;
+}
+
+:root[core-tab-look="studio"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-label,
+#ba-studio-preview .ba-studio-tab[selected] .tab-label {
+  color: var(--bast-text) !important;
+  font-size: var(--bast-font-size) !important;
+  font-weight: var(--bast-font-weight) !important;
+  font-family: var(--bast-font) !important;
+  letter-spacing: var(--bast-spacing) !important;
+}
+
+:root[core-tab-look="studio"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) :is(.tab-close-button, .tab-reset-button),
+#ba-studio-preview .ba-studio-tab[selected] :is(.tab-close-button, .tab-reset-button) {
+  color: var(--bast-text) !important;
+  fill: var(--bast-text) !important;
+}
+
+/* Icon effects. */
+:root[core-tab-look="studio"][core-studio-icon="glow"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-icon-image,
+#ba-studio-preview[core-studio-icon="glow"] .ba-studio-tab[selected] .tab-icon-image {
+  /* 8.19 recording: the glow takes the icon's own colours (a blurred,
+   * brighter copy of the icon behind it), not the shadow colour. */
+  filter: url("chrome://browser/content/zen-components/core-glow.svg#glow");
+}
+:root[core-tab-look="studio"][core-studio-icon="shadow"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-icon-image,
+#ba-studio-preview[core-studio-icon="shadow"] .ba-studio-tab[selected] .tab-icon-image {
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+:root[core-tab-look="studio"][core-studio-icon="tile"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-icon-image,
+#ba-studio-preview[core-studio-icon="tile"] .ba-studio-tab[selected] .tab-icon-image {
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.95), 0 1px 4px 2px rgba(0, 0, 0, 0.2);
+}
+:root[core-tab-look="studio"][core-studio-icon="float"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-icon-image,
+#ba-studio-preview[core-studio-icon="float"] .ba-studio-tab[selected] .tab-icon-image {
+  animation: bast-float var(--bast-speed) ease-in-out infinite;
+}
+
+/* Looping effects. */
+:root[core-tab-look="studio"][core-studio-fx="shimmer"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background,
+#ba-studio-preview[core-studio-fx="shimmer"] .ba-studio-tab[selected] .tab-background {
+  overflow: hidden;
+  position: relative;
+}
+:root[core-tab-look="studio"][core-studio-fx="shimmer"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background::after,
+#ba-studio-preview[core-studio-fx="shimmer"] .ba-studio-tab[selected] .tab-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.6) 50%, transparent 70%);
+  /* Once each time a tab is picked: for ever, it redrew the window all the
+   * time (22 Dec 2026, 8.08 PM recording). */
+  animation: bast-shimmer var(--bast-speed) ease-in-out forwards;
+  pointer-events: none;
+}
+:root[core-tab-look="studio"][core-studio-fx="pulse"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background,
+#ba-studio-preview[core-studio-fx="pulse"] .ba-studio-tab[selected] .tab-background {
+  animation: bast-pulse var(--bast-speed) ease-in-out infinite;
+}
+:root[core-tab-look="studio"][core-studio-fx="rainbow"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background,
+#ba-studio-preview[core-studio-fx="rainbow"] .ba-studio-tab[selected] .tab-background {
+  border: max(var(--bast-stroke-width), 1.5px) solid transparent !important;
+  background:
+    var(--bast-fill) padding-box,
+    conic-gradient(from var(--bast-angle), #ff5f6d, #ffc371, #47e891, #3ab0ff, #b36bff, #ff5f6d) border-box !important;
+  animation: bast-rainbow var(--bast-speed) linear infinite;
+}
+:root[core-tab-look="studio"][core-studio-fx="aurora"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background,
+#ba-studio-preview[core-studio-fx="aurora"] .ba-studio-tab[selected] .tab-background {
+  overflow: hidden;
+  position: relative;
+}
+:root[core-tab-look="studio"][core-studio-fx="aurora"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background::after,
+#ba-studio-preview[core-studio-fx="aurora"] .ba-studio-tab[selected] .tab-background::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 300%;
+  background: linear-gradient(110deg, var(--bast-fill-1), var(--bast-fill-2), var(--bast-fill-1), var(--bast-fill-2), var(--bast-fill-1));
+  animation: bast-aurora var(--bast-speed) ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes bast-float {
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes bast-shimmer {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(110%); }
+}
+@keyframes bast-pulse {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 7px var(--bast-shadow-solid)); }
+}
+@keyframes bast-rainbow {
+  to { --bast-angle: 360deg; }
+}
+@keyframes bast-aurora {
+  from { transform: translateX(0); }
+  to { transform: translateX(-66.66%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[core-tab-look="studio"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) *,
+  #ba-studio-preview .ba-studio-tab[selected] *,
+  :root[core-tab-look="studio"]:has(#tabbrowser-tabs[orient]) .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) *::after,
+  #ba-studio-preview .ba-studio-tab[selected] *::after {
+    animation: none !important;
+  }
+}
+
+/* The picture of a tab being dragged: no looping effects. Their moving
+ * layers (shimmer, aurora) and glows made the picture wider than the tab,
+ * so it floated off to the side of the pointer. */
+.tabbrowser-tab[drag-image] .tab-background::after {
+  content: none !important;
+}
+.tabbrowser-tab[drag-image],
+.tabbrowser-tab[drag-image] * {
+  animation: none !important;
+}

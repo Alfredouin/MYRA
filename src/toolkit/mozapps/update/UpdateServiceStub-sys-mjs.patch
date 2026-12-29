@@ -1,0 +1,14 @@
+diff --git a/toolkit/mozapps/update/UpdateServiceStub.sys.mjs b/toolkit/mozapps/update/UpdateServiceStub.sys.mjs
+index cd71c0ffc7f7f0ccfd9d96b15cffc7575bfabb43..7a9f350ffd5a230c545d1c84803e313ffe668068 100644
+--- a/toolkit/mozapps/update/UpdateServiceStub.sys.mjs
++++ b/toolkit/mozapps/update/UpdateServiceStub.sys.mjs
+@@ -209,6 +209,9 @@ export class UpdateServiceStub {
+    */
+   get updateDisabled() {
+     return (
++      // The browser updates by being rebuilt from its own code, never from
++      // Zen's or Mozilla's update servers (those would replace it).
++      Services.prefs.getBoolPref("core.update.disabled", true) ||
+       (Services.policies && !Services.policies.isAllowed("appUpdate")) ||
+       this.updateDisabledForTesting ||
+       Services.sysinfo.getProperty("isPackagedApp")

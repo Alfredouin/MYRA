@@ -1,0 +1,15 @@
+diff --git a/browser/components/urlbar/content/UrlbarResult.mjs b/browser/components/urlbar/content/UrlbarResult.mjs
+index 1f099d874fcf401724bfb15abad9c4169d4eac29..7a5869cef188dd10491a072ffe0e9e65899ac8a0 100644
+--- a/browser/components/urlbar/content/UrlbarResult.mjs
++++ b/browser/components/urlbar/content/UrlbarResult.mjs
+@@ -266,6 +266,10 @@ export class UrlbarResult {
+     return this.#heuristic;
+   }
+ 
++  set heuristic(value) {
++    this.#heuristic = value;
++  }
++
+   /**
+    * Whether the view hides the group label above the result's row.
+    *

@@ -1,0 +1,2835 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* MYRA's colours and font (--brand-*), for the Library window below. */
+@import url("chrome://browser/content/zen-styles/core-brand.css");
+
+:root:not([zen-sidebar-expanded="true"]) .zen-library-window-buttons-clone {
+  display: none;
+}
+
+zen-library {
+  --zen-library-pill-bg: color-mix(in srgb, currentColor 7%, transparent);
+  --zen-library-pill-hover-bg: color-mix(in srgb, currentColor 12%, transparent);
+  --zen-library-radius: 12px;
+
+  contain: strict;
+
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(418px, var(--zen-library-content-width, 0px), 95vw);
+  z-index: 9;
+
+  color: var(--toolbar-color);
+  color-scheme: var(--toolbar-color-scheme);
+
+  visibility: hidden;
+  pointer-events: none;
+
+  & #zen-library-panel {
+    flex-direction: row;
+  }
+
+  & #zen-library-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 110px;
+    height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.08));
+    box-shadow: 9px 0 17px rgba(0, 0, 0, 0.04);
+  }
+}
+
+:root[zen-right-side="true"] zen-library {
+  transform: translateX(calc(100% * (1 - var(--library-progress, 0))));
+  left: auto;
+  right: 0;
+
+  & #zen-library-panel {
+    flex-direction: row-reverse;
+  }
+
+  & #zen-library-side {
+    background: linear-gradient(to left, transparent, rgba(255, 255, 255, 0.08));
+    box-shadow: -9px 0 17px rgba(0, 0, 0, 0.04);
+  }
+
+  & #zen-library-footer {
+    flex-direction: row-reverse;
+
+    & toolbarbutton:first-child {
+      rotate:180deg;
+    }
+  }
+}
+
+zen-library[open] {
+  --zen-main-app-child-z-index: 2;
+  visibility: visible;
+  pointer-events: auto;
+  -moz-window-dragging: drag;
+
+  &:not([transitioning]) {
+    transition: width 0.3s cubic-bezier(.36,.06,0,.94);
+  }
+}
+
+:is(.zen-library-search-results, .zen-library-spaces, .zen-library-space-body) {
+  scrollbar-width: thin;
+}
+
+zen-library[transitioning] #zen-library-content {
+  pointer-events: none;
+}
+
+zen-library:is([transitioning], [sizing])
+  :is(.zen-library-search-results, .zen-library-spaces, .zen-library-space-body) {
+  scrollbar-width: none;
+  overflow-x: hidden;
+}
+
+#zen-library-panel {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  display: flex;
+}
+
+#zen-library-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  contain: paint size layout;
+  -moz-window-dragging: no-drag;
+}
+
+#zen-library-footer {
+  display: flex;
+  padding: 8px;
+}
+
+/* Caption buttons are taken in so the library can cover their place, but
+   only the traffic lights show in it. */
+@media not (-moz-platform: macos) {
+  #zen-library-header .titlebar-buttonbox-container {
+    display: none;
+  }
+}
+
+@media (-moz-platform: macos) {
+  #zen-library-header {
+    padding: 12px 0 0 9px;
+    & .titlebar-buttonbox-container {
+      margin-left: 0 !important;
+    }
+  }
+}
+
+#zen-library-footer {
+  justify-content: space-between;
+
+  & .toolbarbutton-1 {
+    appearance: none;
+
+    & .toolbarbutton-text {
+      display: none;
+    }
+  }
+}
+
+#zen-library-sidebar-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: space-between;
+  height: min-content;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.zen-library-tab {
+  --zen-library-sprite-size: 28px;
+
+  -moz-window-dragging: no-drag;
+  margin: 8px;
+  display: flex;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 0;
+  font-weight: 600;
+  flex-direction: column;
+  gap: 4px;
+
+  & label {
+    text-align: center;
+    cursor: inherit;
+  }
+
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: 10px;
+    transition: transform 0.1s ease-in-out;
+  }
+
+  &:hover::before {
+    background: color-mix(in srgb, currentColor 5%, transparent);
+  }
+
+  &[active]::before {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  &:hover:active::before {
+    transform: scale(0.96);
+  }
+
+  & .zen-library-tab-icon {
+    width: var(--zen-library-sprite-size);
+    height: var(--zen-library-sprite-size);
+    overflow: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[animate] .zen-library-tab-icon-image {
+      animation: zen-library-sprite-play 0.583s steps(36, jump-none);
+    }
+  }
+}
+
+zen-library[customizing] .zen-library-tab {
+  outline: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+  outline-offset: -1px;
+  border-radius: 10px;
+
+  &:hover:active::before {
+    transform: none;
+  }
+
+  &[hidden-tab] {
+    opacity: 0.45;
+  }
+}
+
+.zen-library-tab-toggle {
+  appearance: none;
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  inset-inline-start: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 100%;
+  background: light-dark(white, rgb(58, 58, 58));
+  color: inherit;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+
+  &:hover {
+    background: light-dark(rgb(240, 240, 240), rgb(74, 74, 74));
+  }
+
+  & img {
+    width: 9px;
+    height: 9px;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+}
+
+@media (max-height: 700px) {
+  .zen-library-tab {
+    margin-block: 0;
+  }
+}
+
+@media (max-height: 575px) {
+  .zen-library-tab {
+    & label {
+      display: none;
+    }
+  }
+}
+
+.zen-library-tab-icon-image,
+.empty-state-icon-image {
+  width: calc(36 * var(--zen-library-sprite-size));
+  height: var(--zen-library-sprite-size);
+  background-size: 100% 100%;
+  --stroke: var(--zen-accent-button-color);
+  --fill: color-mix(in srgb, var(--stroke), light-dark(white, black) 60%);
+  fill: var(--fill);
+  stroke: var(--stroke);
+  -moz-context-properties: fill, stroke;
+  transform: translateX(0);
+}
+
+.zen-library-tab:not([active]) .zen-library-tab-icon-image {
+  fill: transparent;
+}
+
+[data-section="history"] :is(.zen-library-tab-icon-image, .empty-state-icon-image) {
+  background-image: url("chrome://browser/skin/zen-icons/library/library-history-sprite.svg");
+}
+
+[data-section="downloads"] :is(.zen-library-tab-icon-image, .empty-state-icon-image) {
+  background-image: url("chrome://browser/skin/zen-icons/library/library-downloads-sprite.svg");
+}
+
+/* Filled like the selected tab for as long as anything is downloading. */
+zen-library[zen-library-downloading] .zen-library-tab[data-section="downloads"] .zen-library-tab-icon-image {
+  fill: var(--fill);
+}
+
+zen-library[zen-library-downloading] .zen-library-tab[data-section="downloads"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 16px;
+  left: 50%;
+  translate: -50% 0;
+  width: var(--zen-library-sprite-size);
+  height: var(--zen-library-sprite-size);
+  box-sizing: border-box;
+  border: 3px solid transparent;
+  border-radius: 100%;
+  background:
+    conic-gradient(
+        var(--zen-accent-button-background) var(--zen-library-download-progress, 0%),
+        currentColor 0
+      )
+      border-box,
+    color-mix(in srgb, var(--zen-primary-color), light-dark(white, rgba(0,0,0,.5)) 80%)
+      padding-box;
+  box-shadow: 0 0 6px 2px rgba(0,0,0,.1);
+  pointer-events: none;
+}
+
+[data-section="boosts"] :is(.zen-library-tab-icon-image, .empty-state-icon-image) {
+  background-image: url("chrome://browser/skin/zen-icons/library/library-boosts-sprite.svg");
+}
+
+[data-section="easels"] :is(.zen-library-tab-icon-image, .empty-state-icon-image) {
+  background-image: url("chrome://browser/content/zen-components/library-easels-sprite.svg");
+}
+
+[data-section="spaces"] :is(.zen-library-tab-icon-image, .empty-state-icon-image) {
+  background-image: url("chrome://browser/skin/zen-icons/library/library-spaces-sprite.svg");
+}
+
+[data-section="media"] :is(.zen-library-tab-icon-image, .empty-state-icon-image) {
+  background-image: url("chrome://browser/skin/zen-icons/library/library-media-sprite.svg");
+}
+
+[data-section="space-routing"] :is(.zen-library-tab-icon-image, .empty-state-icon-image) {
+  background-image: url("chrome://browser/skin/zen-icons/library/library-space-routing-sprite.svg");
+}
+
+.zen-library-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
+  padding: 6px;
+  align-content: start;
+  -moz-window-dragging: no-drag;
+}
+
+.zen-library-media-item {
+  border-radius: 16px;
+  background: var(--zen-library-pill-bg);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  transition:
+    background 0.12s ease,
+    scale 0.14s ease;
+
+  &:hover {
+    background: var(--zen-library-pill-hover-bg);
+    scale: 1.04;
+  }
+
+  &:hover:active {
+    scale: 1;
+  }
+}
+
+.zen-library-media-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.zen-library-media-thumb {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.zen-library-media-file {
+  box-shadow: none;
+}
+
+.zen-library-media-skeleton {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--zen-library-pill-bg);
+    mask-image: url("chrome://browser/skin/zen-icons/library/library-tile.svg");
+    mask-size: 150px auto;
+    mask-repeat: round repeat;
+    animation: zen-library-media-wait 1.8s ease-in-out infinite;
+  }
+
+  &[behind] {
+    opacity: 0.7;
+  }
+}
+
+@keyframes zen-library-media-wait {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+zen-library-media-section[needs-opt-in] {
+  & .zen-library-search-top {
+    display: none;
+  }
+
+  & .zen-library-search-results {
+    overflow: hidden;
+  }
+}
+
+.zen-library-media-opt-in {
+  position: absolute;
+  inset-inline: 6px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 22px 22px 18px;
+  border-radius: 22px;
+  background: light-dark(rgb(250, 250, 252), rgb(28, 29, 33));
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.45),
+    0 0 0 1px light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.06));
+  text-align: center;
+
+  & h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  & p {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.45;
+    opacity: 0.85;
+  }
+}
+
+.zen-library-media-opt-in-icon {
+  --zen-library-sprite-size: 40px;
+
+  width: var(--zen-library-sprite-size);
+  height: var(--zen-library-sprite-size);
+  margin: 2px auto 12px;
+  overflow: clip;
+}
+
+.zen-library-media-opt-in-button {
+  width: 100%;
+}
+
+.zen-library-media-opt-in-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: 0.6;
+  text-align: start;
+
+  & img {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+}
+
+.zen-library-media-play {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  padding: 9px;
+  box-sizing: border-box;
+  border-radius: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  -moz-context-properties: fill;
+  fill: white;
+  pointer-events: none;
+}
+
+@keyframes zen-library-sprite-play {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(35 * -1 * var(--zen-library-sprite-size)));
+  }
+}
+
+.zen-library-section[fade-in] .zen-library-search-results {
+  animation: zen-library-section-fade 0.1s ease-in-out backwards;
+}
+
+@keyframes zen-library-section-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.zen-library-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  font-size: 14px;
+
+  &:not([data-section="spaces"]) {
+    max-width: calc(418px - 110px);
+  }
+}
+
+zen-library:not([open]) :is(.zen-library-search-header, .zen-library-filter-header, .zen-library-filter-panel-inner, .zen-library-search-results) {
+  transition: none;
+}
+
+.zen-library-search-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: 12px 14px 8px;
+  -moz-window-dragging: no-drag;
+}
+
+.zen-library-search-header,
+.zen-library-filter-header {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 1px;
+  transition: opacity 0.28s ease;
+}
+
+.zen-library-search-top[open] .zen-library-search-header,
+.zen-library-search-top:not([open]) .zen-library-filter-header {
+  opacity: 0;
+}
+
+.zen-library-search-box,
+.zen-library-filter-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 36px;
+  padding-inline: 12px;
+  border-radius: var(--zen-library-radius);
+  background: var(--zen-library-pill-bg);
+}
+
+.zen-library-filter-button,
+.zen-library-filter-done,
+.zen-library-filter-chip,
+.zen-library-routing-form-buttons button {
+  border: none;
+  color: inherit;
+  font: inherit;
+  flex: none;
+
+  &:hover {
+    background: var(--zen-library-pill-hover-bg);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+.zen-library-search-box img,
+.zen-library-filter-button img,
+.zen-library-filter-chip img {
+  width: 16px;
+  height: 16px;
+  -moz-context-properties: fill;
+  fill: currentColor;
+  opacity: 0.8;
+}
+
+.zen-library-search-box {
+  flex: 1;
+  min-width: 0;
+
+  & img {
+    opacity: 0.5;
+  }
+
+  & input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    outline: none;
+    color: inherit;
+    font: inherit;
+
+    &::placeholder {
+      color: inherit;
+      opacity: 0.5;
+    }
+  }
+}
+
+.zen-library-filter-button {
+  font-weight: 500;
+}
+
+.zen-library-filter-header {
+  justify-content: space-between;
+
+  & h2 {
+    margin: 0;
+    font-size: 1em;
+    font-weight: 700;
+  }
+}
+
+.zen-library-filter-done {
+  padding: 8px 14px;
+  border-radius: var(--zen-library-radius);
+  background: var(--zen-library-pill-bg);
+  font-weight: 600;
+}
+
+.zen-library-filter-panel {
+  grid-area: 2 / 1;
+  height: 0;
+  overflow: visible;
+}
+
+.zen-library-filter-panel-inner {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+
+  .zen-library-search-top[open] & {
+    opacity: 1;
+  }
+}
+
+.zen-library-filter-group h3 {
+  margin: 16px 0 10px;
+  font-size: 0.93em;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.zen-library-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.zen-library-filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--zen-library-radius);
+  background: var(--zen-library-pill-bg);
+
+  &[active] {
+    background: color-mix(in srgb, currentColor 20%, transparent);
+  }
+}
+
+/* Space routing */
+
+.zen-library-routing-match-types {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+
+  & .zen-library-filter-chip {
+    justify-content: center;
+    padding-inline: 8px;
+  }
+}
+
+.zen-library-routing-reference,
+.zen-library-routing-select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding-inline: 12px;
+  border: none;
+  border-radius: var(--zen-library-radius);
+  background: var(--zen-library-pill-bg);
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.zen-library-routing-reference {
+  margin-top: 6px;
+
+  &::placeholder {
+    color: inherit;
+    opacity: 0.5;
+  }
+
+  &[invalid] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #f04b4b 65%, transparent);
+  }
+}
+
+.zen-library-routing-select {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+
+  &:is(:hover, [menu-open]) {
+    background: var(--zen-library-pill-hover-bg);
+  }
+
+  & .zen-library-routing-select-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  & .zen-library-routing-space-icon {
+    flex: none;
+    width: 16px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  & img {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    -moz-context-properties: fill;
+    fill: currentColor;
+    fill-opacity: 0.65;
+  }
+
+  & .zen-library-routing-chevron {
+    width: 12px;
+    height: 12px;
+    opacity: 0.6;
+  }
+}
+
+.zen-library-routing-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 14px;
+
+  & button {
+    padding: 8px 14px;
+    border-radius: var(--zen-library-radius);
+    background: var(--zen-library-pill-bg);
+    font-weight: 600;
+  }
+
+  & .zen-library-routing-save {
+    background: color-mix(in srgb, currentColor 20%, transparent);
+  }
+}
+
+.zen-library-routing-row {
+  align-items: center;
+  contain-intrinsic-size: auto 52px;
+}
+
+.zen-library-routing-lines {
+  --zen-library-routing-icon: 16px;
+  --zen-library-routing-gap: 8px;
+
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.zen-library-routing-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+
+  & > img:first-child {
+    margin-inline-end: calc(var(--zen-library-routing-gap) - 4px);
+  }
+
+  & img {
+    flex: none;
+    width: var(--zen-library-routing-icon);
+    height: var(--zen-library-routing-icon);
+    -moz-context-properties: fill, fill-opacity;
+    fill: currentColor;
+    fill-opacity: 0.65;
+  }
+
+  & .zen-library-routing-match {
+    flex: none;
+    font-weight: 700;
+  }
+
+  & .zen-library-routing-space-icon {
+    flex: none;
+    width: var(--zen-library-routing-icon);
+    line-height: var(--zen-library-routing-icon);
+    text-align: center;
+    font-size: 12px;
+  }
+
+  & .zen-library-routing-value {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.zen-library-routing-destination {
+  padding-inline-start: calc(var(--zen-library-routing-icon) + var(--zen-library-routing-gap));
+  opacity: 0.6;
+}
+
+.zen-library-routing-footer {
+  flex: none;
+  margin-inline: 14px;
+  padding-block: 10px 14px;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  -moz-window-dragging: no-drag;
+
+  & h3 {
+    margin: 0 0 6px;
+    font-size: 0.93em;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+}
+
+[data-section="space-routing"] .zen-library-routing-footer {
+  transition: opacity 0.25s ease;
+}
+
+#zen-library-panel:not([look]) [data-section="space-routing"] .zen-library-search-top[open] ~ :is(.zen-library-search-results, .zen-library-routing-footer) {
+  opacity: 0;
+  pointer-events: none;
+  transform: none;
+}
+
+.zen-library-search-results {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+  overflow-y: auto;
+  padding: 0 10px 10px;
+  border-top: 1px solid transparent;
+  transition:
+    transform 0.3s ease,
+    border-color 0.2s ease,
+    opacity 0.25s ease;
+  -moz-window-dragging: no-drag;
+
+  &[scrolled] {
+    border-top-color: color-mix(in srgb, currentColor 15%, transparent);
+  }
+
+  .zen-library-search-top[open] + & {
+    transform: translateY(var(--zen-library-filter-height, 0));
+  }
+}
+
+.zen-library-search-sentinel {
+  height: 1px;
+}
+
+.zen-library-empty {
+  padding: 24px 0;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.zen-library-group h3 {
+  margin: 10px 8px 5px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+
+.zen-library-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  /* skip painting rows scrolled out of view */
+  contain: strict;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 34px;
+  /* The open library window is draggable; let rows be dragged as items. */
+  -moz-window-dragging: no-drag;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+
+.zen-library-row-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+
+  &[preview] {
+    object-fit: cover;
+  }
+
+  zen-library-downloads-section &[preview] {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    margin-inline: -4px;
+  }
+  margin-inline: 2px 1px;
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  zen-library-downloads-section & {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+  }
+}
+
+/* What is downloading now: its bar between its name and how far it is. */
+.zen-library-job {
+  contain-intrinsic-size: auto 58px;
+}
+
+.zen-library-group:has(> .zen-library-job) {
+  margin-bottom: 18px;
+}
+
+.zen-library-job-bar {
+  height: 6px;
+  margin-block: 5px 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  overflow: hidden;
+
+  & > div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent-primary);
+  }
+
+  .zen-library-row[paused] & > div {
+    opacity: 0.5;
+  }
+}
+
+.zen-library-row[missing] {
+  opacity: 0.6;
+
+  & .zen-library-row-icon {
+    content: url("chrome://browser/skin/zen-icons/blank.svg");
+    background: var(--zen-toolbar-element-bg);
+  }
+}
+
+.zen-library-row[pending] .zen-library-row-icon {
+  fill: var(--color-accent-primary);
+  rotate: 90deg;
+  scale: 0.8;
+}
+
+.zen-library-row-icon-box {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.zen-library-row-progress {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+
+  & circle {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  & .zen-library-row-progress-track {
+    stroke: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  & .zen-library-row-progress-arc {
+    stroke: var(--color-accent-primary);
+    /* Starts at the top, where a ring is read from. */
+    rotate: -90deg;
+    transform-origin: center;
+    transition: stroke-dasharray 0.2s ease;
+  }
+}
+
+.zen-library-row[paused] .zen-library-row-progress-arc {
+  stroke: color-mix(in srgb, var(--color-accent-primary) 50%, transparent);
+}
+
+.zen-library-row[indeterminate] .zen-library-row-progress-arc {
+  transition: none;
+  animation: zen-library-ring-spin 1s linear infinite;
+}
+
+@keyframes zen-library-ring-spin {
+  from {
+    rotate: -90deg;
+  }
+
+  to {
+    rotate: 270deg;
+  }
+}
+
+.zen-library-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  & span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.zen-library-row-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.zen-library-row-subtitle {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+zen-library-history-section {
+  & .zen-library-visit-date {
+    display: none;
+  }
+
+  & .zen-library-row:hover {
+    & .zen-library-visit-url {
+      display: none;
+    }
+
+    & .zen-library-visit-date {
+      display: inline;
+    }
+  }
+}
+
+.zen-library-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  /* Shown while the row is hovered; outranks the library's button rule. */
+  #zen-library-panel & toolbarbutton {
+    display: none;
+
+    .zen-library-row:is(:hover, [menu-open], .zen-library-job) & {
+      display: inline-flex;
+    }
+  }
+}
+
+#zen-library-panel .toolbarbutton-1 {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 var(--toolbarbutton-padding-outer);
+  border: none;
+  background: none;
+
+  & > .toolbarbutton-icon {
+    display: block;
+    box-sizing: content-box;
+    width: 16px;
+    height: 16px;
+    padding: var(--toolbarbutton-padding-inner);
+    border-radius: var(--toolbarbutton-border-radius);
+    -moz-context-properties: fill;
+    fill: var(--toolbarbutton-icon-fill);
+  }
+
+  &:not([disabled]):hover > .toolbarbutton-icon {
+    background-color: var(--toolbarbutton-background-color-hover);
+  }
+
+  &:not([disabled]):is(:hover:active, [open]) > .toolbarbutton-icon {
+    background-color: var(--toolbarbutton-background-color-active);
+  }
+
+  .zen-library-row-actions & > .toolbarbutton-icon {
+    width: 18px;
+    height: 18px;
+    padding: 8px;
+    border-radius: var(--zen-library-radius);
+  }
+}
+
+/* Boosts */
+
+.zen-library-row-actions moz-toggle {
+  --toggle-width: 44px;
+  --toggle-height: 24px;
+  --toggle-dot-margin: 2px;
+  --toggle-border-width: 0px;
+  --toggle-background-color: color-mix(in srgb, var(--zen-primary-color) 15%, transparent);
+  --toggle-background-color-hover: color-mix(in srgb, var(--zen-primary-color) 25%, transparent);
+  --toggle-background-color-active: var(--toggle-background-color-hover);
+  --toggle-dot-background-color: light-dark(white, rgb(235, 235, 235));
+
+  display: none;
+
+  .zen-library-row:is(:hover, [menu-open]) & {
+    display: block;
+  }
+}
+
+.zen-library-boost-row {
+  padding: 12px 12px 12px 4px;
+  border-radius: 18px;
+}
+
+.zen-library-boost-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 46px;
+  height: 46px;
+  margin-inline: 2px 1px;
+  color-scheme: light;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border-radius: 12px;
+    border: 3px solid rgba(255, 255, 255, .6);
+    background: rgba(237, 237, 237, 0.6);
+    box-shadow: 0 0 6px 1px rgba(0, 0, 0, 0.1);
+  }
+
+  & img {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+}
+
+.zen-library-boost-row[disabled] {
+  & .zen-library-row-text,
+  & .zen-library-boost-icon img {
+    opacity: 0.5;
+  }
+
+  & .zen-library-boost-icon {
+    &::before,
+    & img {
+      mask-image: linear-gradient(45deg, black calc(50% - 5px), transparent calc(50% - 5px), transparent calc(50% + 5px), black calc(50% + 5px));
+      mask-size: 200% 200%;
+      mask-position: center;
+      mask-repeat: no-repeat;
+      mask-clip: no-clip;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 135%;
+      height: 4px;
+      border-radius: 12px;
+      background: light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5));
+      transform: translate(-50%, -50%) rotate(45deg);
+      pointer-events: none;
+    }
+  }
+}
+
+.zen-library-download-url {
+  display: none;
+}
+
+.zen-library-row:hover:not([pending]) {
+  & .zen-library-download-status {
+    display: none;
+  }
+
+  & .zen-library-download-url {
+    display: inline;
+  }
+}
+
+.zen-library-spaces {
+  --zen-library-space-width: 242px;
+  --zen-library-space-gap: 24px;
+
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: var(--zen-library-space-gap);
+  padding: 45px 25px;
+  overflow-x: auto;
+  -moz-window-dragging: no-drag;
+  user-select: none;
+}
+
+.zen-library-space {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--zen-library-space-width);
+  /* The shift transforms assume the card is exactly this wide. */
+  box-sizing: border-box;
+  min-width: 1px;
+  min-height: 0;
+  z-index: 0;
+  color: var(--toolbox-textcolor);
+  transition:
+    translate 0.2s ease,
+    opacity 0.2s ease,
+    scale 0.2s ease,
+    z-index 0.2s step-end;
+  border-radius: 14px;
+  --toolbar-color: var(--toolbox-textcolor);
+
+  & > .zen-library-space-background {
+    display: block;
+    z-index: -1;
+    border-radius: 14px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s ease;
+  }
+
+  &[dragging] {
+    z-index: 1;
+    scale: 1.03;
+    transition: scale 0.2s ease;
+
+    & > .zen-library-space-background {
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  .zen-library-spaces[no-transition] & {
+    transition:
+      scale 0.2s ease,
+      z-index 0.2s step-end;
+  }
+
+  &[shift="left"] {
+    translate: calc(-1 * (var(--zen-library-space-width) + var(--zen-library-space-gap))) 0;
+  }
+
+  &[shift="right"] {
+    translate: calc(var(--zen-library-space-width) + var(--zen-library-space-gap)) 0;
+  }
+}
+
+.zen-library-space-header,
+.zen-library-space-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zen-library-space-header {
+  position: relative;
+  margin: 18px 14px 6px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.85;
+  height: 28px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -4px -6px;
+    z-index: -1;
+    border-radius: var(--border-radius-medium);
+    pointer-events: none;
+  }
+
+  &:hover::before {
+    background: var(--tab-background-color-hover);
+  }
+}
+
+.zen-library-space-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 1px;
+  min-height: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  scrollbar-width: none;
+  --zen-toolbox-min-width: fit-content;
+  --tab-min-width: var(--zen-library-space-width);
+  --zen-toolbox-padding: var(--zen-min-toolbox-padding);
+  --zen-library-scroll-border: color-mix(
+    in srgb,
+    var(--toolbox-textcolor) 15%,
+    transparent
+  );
+  border-block: 1px solid transparent;
+  transition:
+    border-top-color 0.15s ease,
+    border-bottom-color 0.15s ease;
+
+  &[scrolled-top] {
+    border-top-color: var(--zen-library-scroll-border);
+  }
+
+  &[scrolled-bottom] {
+    border-bottom-color: var(--zen-library-scroll-border);
+  }
+
+  #zen-library-panel &[zen-sidebar-expanded] {
+    min-width: 0;
+    padding: 0;
+  }
+}
+
+.zen-library-space-tabs {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto !important;
+
+  &::after {
+    display: none !important;
+  }
+
+  & * {
+    animation: none !important;
+  }
+
+  /* The strip's drop indicator is placed in here so it scrolls along. */
+  position: relative;
+
+  & > #zen-drag-indicator {
+    position: absolute;
+  }
+
+  & .tab-group-label-container[dragover] {
+    background: color-mix(in srgb, var(--zen-primary-color) 25%, transparent);
+  }
+
+  :root:not([zen-sidebar-expanded="true"]) & {
+    & tab,
+    & zen-folder,
+    & .tab-group-label-container {
+      width: 100% !important;
+    }
+  }
+
+  & .zen-current-workspace-indicator {
+    min-height: var(--tab-min-height);
+  }
+}
+
+.zen-library-space-footer {
+  justify-content: space-between;
+  padding: 8px 14px 14px;
+  opacity: 0.7;
+}
+
+.zen-library-space-icon,
+.zen-library-space-name,
+.zen-library-space-name-input {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  appearance: none;
+}
+
+.zen-library-space-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 15px;
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  & img {
+    width: 16px;
+    height: 16px;
+  }
+
+  &[no-icon] {
+    border: 1px dashed light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.5));
+    box-sizing: border-box;
+    position: absolute;
+    inset-inline-start: 0;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+
+    .zen-library-space-header:hover & {
+      opacity: 1;
+    }
+  }
+}
+
+.zen-library-space-name,
+.zen-library-space-name-input {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zen-library-space-icon[no-icon] ~ :is(.zen-library-space-name, .zen-library-space-name-input) {
+  transition:
+    translate 0.15s ease,
+    margin 0.15s ease;
+
+  .zen-library-space-header:hover & {
+    translate: 28px 0;
+    margin-inline-end: 28px;
+  }
+}
+
+.zen-library-space-name-input {
+  width: 100%;
+  height: auto;
+  line-height: inherit;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+  -moz-appearance: none;
+}
+
+.zen-library-space-handle {
+  cursor: grab;
+  touch-action: none;
+
+  .zen-library-space[dragging] & {
+    cursor: grabbing;
+  }
+}
+
+/* Easels, a grid of thumbnails like Arc's Library. The panel is
+ * as wide as you drag it; the grid fills it. */
+.zen-library-section[data-section="easels"] {
+  max-width: none !important;
+  position: relative;
+}
+.zen-library-easels-resize {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: 0;
+  right: -3px;
+  width: 8px;
+  cursor: ew-resize;
+  -moz-window-dragging: no-drag;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    width: 3px;
+    height: 36px;
+    translate: 0 -50%;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  &:hover::after {
+    opacity: 0.25;
+  }
+}
+:is(:root[zen-right-side="true"], :root[core-top-tabs]) .zen-library-easels-resize {
+  right: auto;
+  left: -3px;
+  &::after {
+    right: auto;
+    left: 3px;
+  }
+}
+.zen-library-easels-keep {
+  margin: 2px 2px 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.zen-library-easels-keep-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.zen-library-easels-keep-text {
+  margin: 3px 0 6px;
+  font-size: 11.5px;
+  opacity: 0.7;
+}
+.zen-library-easels-keep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.zen-library-easels-export {
+  appearance: none;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+  cursor: pointer;
+  &:hover {
+    opacity: 1;
+    text-decoration: underline;
+  }
+}
+.zen-library-easel[selected] {
+  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 22%, transparent) !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--zen-primary-color, AccentColor) 70%, transparent);
+}
+.zen-library-easels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  padding: 4px 2px 12px;
+}
+
+.zen-library-easel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 10px;
+  transition: background-color 0.12s ease, scale 0.12s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  &:active {
+    scale: 0.97;
+  }
+}
+
+.zen-library-easel-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  border-radius: 7px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
+
+  & img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  & span {
+    font-size: 26px;
+    font-weight: 300;
+    opacity: 0.6;
+  }
+}
+
+.zen-library-easel-title {
+  overflow: hidden;
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The Spaces page shows copies of every tab, each with close and reset
+ * buttons whose small lines each asked for a layer of their own (about 360
+ * layers with many tabs); pointing at tabs redrew them all and lagged. The
+ * copies need none of that. */
+zen-library :is(.tab-close-button, .tab-reset-button)::before,
+zen-library :is(.tab-close-button, .tab-reset-button)::after {
+  will-change: auto !important;
+}
+
+/* Pointing at a tab on the Spaces page showed its × as a flat dash that
+ * then twisted into a cross (the sidebar's opening effect), on every row
+ * the pointer crossed, which read as flicker. Here the × just appears. */
+zen-library .tabbrowser-tab .tab-content > :is(.tab-close-button, .tab-reset-button)::before,
+zen-library .tabbrowser-tab .tab-content > :is(.tab-close-button, .tab-reset-button)::after {
+  transition: none !important;
+}
+
+/* Spaces page rows: a little taller, and the row you point at is lit at
+ * once (it faded in and out from row to row, which read as flicker). */
+zen-library .zen-library-space-tabs .tabbrowser-tab {
+  min-height: 34px !important;
+}
+zen-library .zen-library-space-tabs .tabbrowser-tab .tab-background {
+  transition: none !important;
+}
+zen-library .zen-library-space-tabs .tabbrowser-tab:hover .tab-background {
+  background-color: color-mix(in srgb, currentColor 9%, transparent) !important;
+}
+
+/* ===================================================================
+ * MYRA Library (12 Dec 2026, 8.33 recording)
+ *
+ * With tabs on top, the Library is one solid window in the middle of the
+ * browser, in its own black, white and grey: the same in every theme and
+ * skin, never the Master colour (owner, 26 Dec 8.22 recording). On the left
+ * is your own wallpaper (or MYRA's drawing) with the section's big title. On
+ * the right are pin and close, the search, the sections as pills and the
+ * list. ZenLibrary.mjs (#renderMyraLibrary) builds it. This is its Classic
+ * look; Banner and Glass (core.library.look, Settings > Appearance > Skins)
+ * lay the same parts out differently, at the end of this file. Its size, corners and
+ * the dimming behind come from Settings > Personalization > Library
+ * (ZenUIManager #initCoreLibrarySize).
+ * =================================================================== */
+
+/* The dimmed layer over the browser. The window inside it fades and grows
+ * in; the big layer itself stays still, so it is never redrawn on hover. */
+:root[core-top-tabs] zen-library {
+  --ba-lib-p: var(--library-progress, 0);
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  z-index: 20;
+  background: rgba(0, 0, 0, calc(var(--dk-lib-dim, 0.24) * min(1, var(--ba-lib-p))));
+  transform: none;
+  transition: none;
+  -moz-window-dragging: no-drag;
+}
+
+:root[core-top-tabs] zen-library #zen-library-panel.my-library {
+  --my-bg: #fbfbfc;
+  --my-field: #f2f3f5;
+  --my-field-hover: #e8eaee;
+  --my-tile: #ffffff;
+  --my-ink: #17181c;
+  --my-muted: #5d6068;
+  --my-line: #e2e4e8;
+  --my-accent: #17181c;
+  --my-accent-ink: #ffffff;
+  --my-art: linear-gradient(165deg, #f4f5f7 0%, #dfe1e6 100%);
+  --zen-primary-color: var(--my-accent);
+  --color-accent-primary: var(--my-accent);
+  --toolbox-textcolor: var(--my-ink);
+
+  color-scheme: light;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(var(--dk-lib-w, 1040px), 94vw);
+  height: min(var(--dk-lib-h, 640px), 90vh);
+  display: flex;
+  border-radius: var(--dk-lib-r, 28px);
+  overflow: clip;
+  background: var(--my-bg);
+  color: var(--my-ink);
+  font-family: var(--brand-font-ui);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.16),
+    0 28px 80px rgba(0, 0, 0, 0.34),
+    0 4px 14px rgba(0, 0, 0, 0.14);
+  opacity: min(1, calc(var(--ba-lib-p) * 1.6));
+  transform: translate(-50%, -50%) scale(calc(0.965 + 0.035 * var(--ba-lib-p)));
+  will-change: transform, opacity;
+  contain: layout paint;
+  container: my-lib / inline-size;
+
+  @media (prefers-color-scheme: dark) {
+    --my-bg: #121317;
+    --my-field: #1b1c21;
+    --my-field-hover: #26282e;
+    --my-tile: #1b1c21;
+    --my-ink: #f3f4f7;
+    --my-muted: #a3a6ae;
+    --my-line: #2b2d33;
+    --my-accent: #f3f4f7;
+    --my-accent-ink: #17181c;
+    --my-art: linear-gradient(165deg, #24262c 0%, #101114 100%);
+    color-scheme: dark;
+  }
+}
+
+/* The window's own buttons start plain (kept weak, so each button's own
+ * rule below decides its look). */
+:root[core-top-tabs] zen-library :where(.my-library button:not(.zen-library-filter-chip, .zen-library-routing-form-buttons button)) {
+  appearance: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  background: none;
+  -moz-window-dragging: no-drag;
+}
+
+/* ---- Left: the picture, the title, the wallpaper button ---- */
+:root[core-top-tabs] zen-library .my-library:not([look]) #my-library-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 clamp(230px, 30%, 420px);
+  min-width: 0;
+  box-sizing: border-box;
+  /* The right part sits under the list's rounded edge. */
+  padding: 84px 60px 22px 38px;
+
+  .my-library[has-wallpaper] > & {
+    /* A soft wash at the top keeps the title readable on any picture. */
+    /* Only the picture (4.55 recording: no rings on it). */
+    background:
+      linear-gradient(to bottom,
+        color-mix(in srgb, var(--my-bg) 84%, transparent),
+        color-mix(in srgb, var(--my-bg) 62%, transparent) 26%,
+        transparent 52%),
+      var(--my-wallpaper) center / cover no-repeat,
+      var(--my-art);
+  }
+}
+
+:root[core-top-tabs] zen-library .my-library-title {
+  margin: 0;
+  /* As big as the design, and a long name (Downloads) a little smaller so
+   * it always fits the picture panel, which never changes width. */
+  font-size: var(--my-title-size, clamp(30px, min(4.9cqw, calc((30cqw - 98px) / (var(--my-title-len, 7) * 0.56))), 60px));
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--my-ink);
+}
+
+:root[core-top-tabs] zen-library .my-library-line {
+  margin: var(--my-line-gap, 16px) 0 0;
+  max-width: var(--my-line-width, 185px);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--my-muted);
+}
+
+:root[core-top-tabs] zen-library .my-library:not([look]) .my-library-wallpaper-bar {
+  display: flex;
+  margin-top: auto;
+  align-items: center;
+  gap: 6px;
+}
+
+:root[core-top-tabs] zen-library :is(.my-library-wallpaper-button, .my-library-wallpaper-remove) {
+  height: 32px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--my-bg) 88%, transparent);
+  color: var(--my-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--my-bg);
+  }
+}
+
+:root[core-top-tabs] zen-library .my-library-wallpaper-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 11px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+:root[core-top-tabs] zen-library .my-library-wallpaper-remove {
+  width: 32px;
+}
+
+/* ---- Right: the panel with the list ---- */
+:root[core-top-tabs] zen-library .my-library:not([look]) #my-library-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-inline-start: -40px;
+  padding: 58px 26px 0 36px;
+  border-radius: 40px 0 0 40px;
+  background: var(--my-bg);
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.08);
+}
+
+/* Close. */
+:root[core-top-tabs] zen-library .my-library:not([look]) .my-library-corner {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 18px;
+  display: flex;
+  gap: 4px;
+}
+
+:root[core-top-tabs] zen-library .my-library-corner-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--my-ink);
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--my-field);
+  }
+
+}
+
+/* The search. Sections draw their own; the window lays them out (each
+ * showing section is "contents", so its search, the pills and its list
+ * stack in this order). */
+:root[core-top-tabs] zen-library #my-library-main > #zen-library-content {
+  display: contents;
+}
+
+:root[core-top-tabs] zen-library #my-library-main .zen-library-section[showing]:has(> .zen-library-search-top) {
+  display: contents;
+}
+
+:root[core-top-tabs] zen-library .my-library:not([look]) .zen-library-search-top {
+  order: 1;
+  flex: none;
+  margin: 0 0 18px;
+  padding: 0;
+
+  /* Routing's new route opens under the pills: their gap and height. */
+  & .zen-library-filter-panel {
+    position: relative;
+    top: 54px;
+  }
+}
+
+/* A section without a search (Spaces) keeps the same room, so the pills
+ * never jump. */
+:root[core-top-tabs] zen-library .my-library-search-room {
+  order: 1;
+  flex: none;
+  display: none;
+  height: 44px;
+  margin-bottom: 18px;
+}
+
+:root[core-top-tabs] zen-library .my-library:not([look]) #my-library-main:not(:has(.zen-library-section[showing] > .zen-library-search-top)) .my-library-search-room {
+  display: block;
+}
+
+:root[core-top-tabs] zen-library #my-library-main .zen-library-search-header {
+  padding: 0;
+  margin: 0;
+}
+
+:root[core-top-tabs] zen-library #my-library-main .zen-library-search-box {
+  flex: 1;
+  height: var(--my-search-height, 44px);
+  gap: 12px;
+  margin: 0;
+  padding: 0 var(--my-search-pad, 18px);
+  border: none;
+  border-radius: var(--my-search-radius, 999px);
+  background: var(--my-field);
+  color: var(--my-ink);
+  box-shadow: none;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    background: var(--my-field-hover);
+  }
+
+  &:focus-within {
+    background: var(--my-field);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--my-accent) 45%, transparent);
+  }
+
+  & img {
+    width: 18px;
+    height: 18px;
+    -moz-context-properties: fill;
+    fill: var(--my-muted);
+  }
+
+  & input {
+    flex: 1;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: var(--my-ink);
+    font: inherit;
+    font-size: var(--my-search-font, 15px);
+    outline: none;
+
+    &::placeholder {
+      color: var(--my-muted);
+      opacity: 1;
+    }
+  }
+}
+
+/* The sections as pills. */
+:root[core-top-tabs] zen-library .my-library:not([look]) .my-library-pills {
+  order: 2;
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+  min-width: 0;
+  overflow: hidden;
+  /* Room for the small edit badges while choosing sections. */
+  padding-top: 6px;
+  margin-top: -6px;
+}
+
+:root[core-top-tabs] zen-library .my-library-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px 0 13px;
+  border-radius: var(--my-pill-radius, 999px);
+  background: var(--my-pill, var(--my-field));
+  color: var(--my-pill-ink, var(--my-ink));
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.3s ease;
+
+  &:hover {
+    background: var(--my-pill-hover, var(--my-field-hover));
+  }
+
+  /* The green shape behind it is the glider below, which slides. */
+  &[active] {
+    background: transparent;
+    color: var(--my-pill-on, var(--my-accent-ink));
+  }
+
+  &[hidden-tab] {
+    opacity: 0.45;
+    outline: 1.5px dashed var(--my-line);
+    outline-offset: -1.5px;
+    background: transparent;
+  }
+}
+
+:root[core-top-tabs] zen-library .my-library-pills[customizing] .my-library-pill {
+  outline: 1.5px dashed var(--my-muted);
+  outline-offset: -1.5px;
+}
+
+/* 9.04 recording: the active pill's green shape slides to the pill you pick. */
+:root[core-top-tabs] zen-library .my-library-pill-glider {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  height: 36px;
+  border-radius: var(--my-pill-radius, 999px);
+  background: var(--my-glider, var(--my-accent));
+  pointer-events: none;
+
+  &[sliding] {
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+:root[core-top-tabs] zen-library .my-library-pill {
+  z-index: 1;
+}
+
+/* The little − / + badge while choosing sections. */
+:root[core-top-tabs] zen-library .my-library-pill-toggle {
+  position: absolute;
+  top: -5px;
+  inset-inline-end: -3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--my-ink) linear-gradient(var(--my-bg), var(--my-bg)) center / 8px 1.5px no-repeat;
+
+  &[restore] {
+    background:
+      linear-gradient(var(--my-bg), var(--my-bg)) center / 8px 1.5px no-repeat,
+      linear-gradient(var(--my-bg), var(--my-bg)) center / 1.5px 8px no-repeat,
+      var(--my-accent);
+  }
+}
+
+/* Icons: one drawing each, in the text colour. */
+:root[core-top-tabs] zen-library :is(.my-library-pill-icon, .my-library-wallpaper-icon, .my-library-corner-button, .my-library-wallpaper-remove, .my-library-row-more)::before {
+  content: "";
+  display: block;
+  width: var(--my-icon-size, 18px);
+  height: var(--my-icon-size, 18px);
+  margin: auto;
+  background: currentColor;
+  mask: var(--my-icon) center / contain no-repeat;
+}
+
+:root[core-top-tabs] zen-library .my-library-pill-icon {
+  --my-icon-size: 17px;
+  display: flex;
+}
+
+:root[core-top-tabs] zen-library .my-library-wallpaper-icon {
+  --my-icon-size: 15px;
+  --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21'/%3E%3C/svg%3E");
+  display: flex;
+}
+
+:root[core-top-tabs] zen-library .my-library-wallpaper-remove {
+  --my-icon-size: 14px;
+  --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
+
+:root[core-top-tabs] zen-library .my-library-close {
+  --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
+
+:root[core-top-tabs] zen-library .my-library-pill {
+  &[data-section="history"] {
+    --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M12 7v5l4 2'/%3E%3C/svg%3E");
+  }
+  &[data-section="space-routing"] {
+    --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
+  }
+  &[data-section="media"] {
+    --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4.5a1.5 1.5 0 0 1 2.3-1.27l11 7.5a1.5 1.5 0 0 1 0 2.54l-11 7.5A1.5 1.5 0 0 1 6 19.5z'/%3E%3C/svg%3E");
+  }
+  &[data-section="easels"] {
+    --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/%3E%3C/svg%3E");
+  }
+  &[data-section="downloads"] {
+    --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  }
+  &[data-section="boosts"] {
+    --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5'/%3E%3Cpath d='M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09'/%3E%3Cpath d='M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z'/%3E%3Cpath d='M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05'/%3E%3C/svg%3E");
+  }
+  &[data-section="spaces"] {
+    --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='13.5' y='3' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='3' y='13.5' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='13.5' y='13.5' width='7.5' height='7.5' rx='1.5'/%3E%3C/svg%3E");
+  }
+}
+
+/* A smaller window: tighter pills, then only the icons (the section you
+ * are on keeps its name). */
+@container my-lib (max-width: 1120px) {
+  :root[core-top-tabs] zen-library .my-library:not([look]) .my-library-pills {
+    gap: 6px;
+  }
+  :root[core-top-tabs] zen-library .my-library-pill {
+    gap: 6px;
+    padding: 0 12px 0 10px;
+    font-size: 13px;
+  }
+}
+
+@container my-lib (max-width: 960px) {
+  :root[core-top-tabs] zen-library .my-library-pill:not([active]) {
+    padding: 0 10px;
+
+    & .my-library-pill-label {
+      display: none;
+    }
+  }
+}
+
+/* Very small: the picture steps aside. */
+@container my-lib (max-width: 700px) {
+  :root[core-top-tabs] zen-library .my-library:not([look]) #my-library-hero {
+    display: none;
+  }
+  :root[core-top-tabs] zen-library .my-library:not([look]) #my-library-main {
+    margin: 0;
+    padding-inline-start: 24px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* ---- The list ---- */
+:root[core-top-tabs] zen-library #my-library-main :is(.zen-library-search-results, .zen-library-section[showing]:not(:has(> .zen-library-search-top))) {
+  order: 3;
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  margin: var(--my-list-margin, 0 -10px);
+  padding: var(--my-list-pad, 0 10px 20px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+:root[core-top-tabs] zen-library #my-library-main .zen-library-section[showing] > :not(.zen-library-search-top, .zen-library-search-results) {
+  order: 4;
+}
+
+/* Group titles ("Today") with a hairline after them. */
+:root[core-top-tabs] zen-library #my-library-main .zen-library-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--my-ink);
+  opacity: 1;
+  text-transform: none;
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--my-line);
+  }
+}
+
+:root[core-top-tabs] zen-library #my-library-main .zen-library-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  margin: 0;
+  padding: 3px 8px 3px 6px;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--my-ink);
+  transition: background-color 0.12s ease;
+
+  &:hover,
+  &[menu-open] {
+    background: var(--my-field);
+  }
+}
+
+:root[core-top-tabs] zen-library #my-library-main .zen-library-row-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: var(--my-icon-radius, 50%);
+  background: var(--my-tile);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+}
+
+:root[core-top-tabs] zen-library #my-library-main .zen-library-row-text {
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+:root[core-top-tabs] zen-library #my-library-main .zen-library-row-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--my-ink);
+}
+
+:root[core-top-tabs] zen-library #my-library-main .zen-library-row-subtitle {
+  font-size: 12.5px;
+  color: var(--my-muted);
+  opacity: 1;
+}
+
+/* History: the address always, the time on the right, then ⋮. */
+:root[core-top-tabs] zen-library #my-library-main zen-library-history-section {
+  & .zen-library-row-text {
+    margin-inline-end: 84px;
+  }
+
+  & .zen-library-row .zen-library-visit-url,
+  & .zen-library-row:hover .zen-library-visit-url {
+    display: inline;
+  }
+
+  & .zen-library-row .zen-library-visit-date,
+  & .zen-library-row:hover .zen-library-visit-date {
+    display: block;
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 50px;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--my-muted);
+  }
+}
+
+:root[core-top-tabs] zen-library .my-library-row-more {
+  --my-icon-size: 18px;
+  --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='12' cy='5' r='1.9'/%3E%3Ccircle cx='12' cy='12' r='1.9'/%3E%3Ccircle cx='12' cy='19' r='1.9'/%3E%3C/svg%3E");
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--my-ink);
+  transition: background-color 0.12s ease;
+
+  &:hover {
+    background: var(--my-field-hover);
+  }
+}
+
+/* ---- Spaces (9.04 recording, design B): one row per space ---- */
+:root[core-top-tabs] zen-library .my-spaces-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:root[core-top-tabs] zen-library .my-space-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 20px;
+  background: var(--my-field);
+  transition: background-color 0.15s ease, box-shadow 0.2s ease;
+
+  &[current] {
+    background: color-mix(in srgb, var(--my-accent) 12%, var(--my-field));
+    box-shadow: inset 0 0 0 1.5px var(--my-accent);
+  }
+}
+
+/* The space's picture: a click picks a new one, a right click removes it. */
+:root[core-top-tabs] zen-library .my-space-photo {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--my-art) center / cover no-repeat;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+
+  &[has-photo] {
+    background-size: cover;
+    background-position: center;
+  }
+}
+
+:root[core-top-tabs] zen-library .my-space-letter {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--my-ink);
+}
+
+:root[core-top-tabs] zen-library .my-space-photo-edit {
+  --my-icon-size: 20px;
+  --my-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E");
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(26, 35, 28, 0.45);
+  color: var(--brand-white);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  &::before {
+    content: "";
+    width: var(--my-icon-size);
+    height: var(--my-icon-size);
+    background: currentColor;
+    mask: var(--my-icon) center / contain no-repeat;
+  }
+
+  .my-space-photo:hover > & {
+    opacity: 1;
+  }
+}
+
+:root[core-top-tabs] zen-library .my-space-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+:root[core-top-tabs] zen-library .my-space-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--my-ink);
+}
+
+/* The description: a click edits it. */
+:root[core-top-tabs] zen-library .my-space-note {
+  max-width: 100%;
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--my-muted);
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: text;
+
+  &:hover {
+    background: color-mix(in srgb, var(--my-ink) 6%, transparent);
+  }
+
+  &[empty] {
+    font-style: italic;
+    opacity: 0.75;
+  }
+}
+
+:root[core-top-tabs] zen-library .my-space-note-input {
+  width: 100%;
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 6px;
+  outline: 1.5px solid color-mix(in srgb, var(--my-accent) 55%, transparent);
+  background: var(--my-bg);
+  color: var(--my-ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+:root[core-top-tabs] zen-library .my-space-count {
+  flex: none;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--my-muted);
+}
+
+:root[core-top-tabs] zen-library .my-space-switch {
+  flex: none;
+  height: 32px;
+  min-width: 82px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--my-bg);
+  color: var(--my-ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
+
+  &:hover:not([disabled]) {
+    background: var(--my-field-hover);
+  }
+
+  &[disabled] {
+    background: var(--my-accent);
+    color: var(--my-accent-ink);
+  }
+}
+
+:root[core-top-tabs] zen-library .my-space-add {
+  height: 52px;
+  border-radius: 20px;
+  outline: 1.5px dashed var(--my-line);
+  outline-offset: -1.5px;
+  color: var(--my-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--my-field);
+  }
+}
+
+/* ===================================================================
+ * The Library's other looks (owner, 27 Dec): the same parts as Classic,
+ * laid out differently.
+ * =================================================================== */
+
+/* What Banner and Glass share. */
+:root[core-top-tabs] zen-library #zen-library-panel[look] {
+  --my-line-gap: 6px;
+  --my-line-width: none;
+  --my-search-height: 34px;
+  --my-search-pad: 12px;
+  --my-search-radius: 10px;
+  --my-search-font: 13.5px;
+  --my-pill: transparent;
+  --my-pill-ink: var(--my-muted);
+  --my-pill-hover: var(--my-field);
+  --my-icon-radius: 9px;
+
+  /* The × that takes the wallpaper away sits on its button, while you point at it. */
+  & .my-library-wallpaper-bar {
+    position: relative;
+    display: flex;
+
+    &:not(:hover, :focus-within) .my-library-wallpaper-remove {
+      opacity: 0;
+    }
+  }
+
+  & .my-library-wallpaper-remove {
+    --my-icon-size: 9px;
+    position: absolute;
+    top: -6px;
+    inset-inline-end: -6px;
+    width: 18px;
+    height: 18px;
+    background: var(--my-ink);
+    color: var(--my-bg);
+    transition: opacity 0.15s ease;
+  }
+
+  & .zen-library-search-top {
+    position: relative;
+    z-index: 2;
+    padding: 0;
+    align-self: center;
+  }
+
+  & .zen-library-filter-button {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 10px;
+    background: var(--my-field);
+    font-size: 13px;
+
+    &:hover {
+      background: var(--my-field-hover);
+    }
+  }
+
+  /* Filter is only its picture; Routing's button keeps its words. */
+  & .zen-library-section:not([data-section="space-routing"]) .zen-library-filter-button {
+    gap: 0;
+    font-size: 0;
+  }
+
+  /* Filter, and Routing's new route: a card under the search. */
+  & .zen-library-filter-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    inset-inline-end: 0;
+    width: 330px;
+    height: auto;
+    box-sizing: border-box;
+    padding: 0 14px 12px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--my-bg) 95%, var(--my-ink));
+    box-shadow: 0 0 0 0.5px var(--my-line), 0 18px 44px rgba(0, 0, 0, 0.32);
+    transition: opacity 0.2s ease, visibility 0.2s;
+  }
+
+  & .zen-library-filter-chip {
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: var(--my-field);
+
+    &:hover {
+      background: var(--my-field-hover);
+    }
+
+    &[active] {
+      background: var(--my-accent);
+      color: var(--my-accent-ink);
+    }
+  }
+
+  & .zen-library-search-top:not([open]) .zen-library-filter-panel {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  & .zen-library-search-top[open] + .zen-library-search-results {
+    transform: none;
+  }
+
+  & #my-library-main .zen-library-group h3 {
+    margin: 0 10px 6px;
+    font-size: 12.5px;
+    color: var(--my-muted);
+
+    &::after {
+      content: none;
+    }
+  }
+
+  & #my-library-main .zen-library-group + .zen-library-group h3 {
+    margin-top: 16px;
+  }
+
+  /* History: the time follows the address. */
+  & #my-library-main zen-library-history-section {
+    & .zen-library-row-text {
+      margin-inline-end: 0;
+    }
+
+    & .zen-library-row .zen-library-row-subtitle {
+      display: flex;
+    }
+
+    & .zen-library-row .zen-library-visit-url {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & .zen-library-row .zen-library-visit-date {
+      position: static;
+      flex: none;
+      transform: none;
+      font-size: inherit;
+
+      &::before {
+        content: "\00a0·\00a0";
+      }
+    }
+  }
+
+  & .zen-library-easels-grid {
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  }
+}
+
+/* ---- Banner: the wallpaper across the top, the pages as tabs under it ---- */
+:root[core-top-tabs] zen-library #zen-library-panel[look="banner"] {
+  --my-title-size: 36px;
+  --my-pill-radius: 9px;
+  --my-pill-on: var(--my-ink);
+  --my-glider: linear-gradient(var(--my-accent), var(--my-accent)) center bottom / calc(100% - 20px) 2px no-repeat;
+  --my-list-margin: 0;
+  --my-list-pad: 16px 22px 22px;
+  flex-direction: column;
+
+  & #my-library-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    flex: 0 0 clamp(120px, 26%, 200px);
+    box-sizing: border-box;
+    padding: 0 32px 24px;
+    background: var(--my-art);
+  }
+
+  &[has-wallpaper] #my-library-hero {
+    --my-bg: rgb(12, 12, 14);
+    --my-ink: rgb(255, 255, 255);
+    --my-muted: rgba(255, 255, 255, 0.8);
+    background:
+      linear-gradient(to right, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.1)),
+      var(--my-wallpaper) center 30% / cover no-repeat;
+  }
+
+  & .my-library-wallpaper-bar,
+  & .my-library-corner {
+    position: absolute;
+    z-index: 3;
+    top: 16px;
+    inset-inline-end: 16px;
+  }
+
+  & .my-library-wallpaper-bar {
+    inset-inline-end: 56px;
+  }
+
+  & .my-library-close {
+    background: color-mix(in srgb, var(--my-bg) 88%, transparent);
+
+    &:hover {
+      background: var(--my-bg);
+    }
+  }
+
+  & #my-library-main {
+    display: grid;
+    grid-template: 50px minmax(0, 1fr) auto / minmax(0, 1fr) clamp(200px, 27%, 330px);
+    flex: 1;
+    min-height: 0;
+    background: linear-gradient(var(--my-line), var(--my-line)) 0 49px / 100% 1px no-repeat;
+  }
+
+  & .my-library-pills {
+    grid-area: 1 / 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 0 20px;
+    overflow: hidden;
+  }
+
+  & .my-library-pill-glider {
+    top: 0;
+    height: 100%;
+  }
+
+  & .zen-library-search-top {
+    grid-area: 1 / 2;
+    margin: 0 22px 0 8px;
+  }
+
+  & #my-library-main :is(.zen-library-search-results, .zen-library-section[showing]:not(:has(> .zen-library-search-top))) {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  & .zen-library-routing-footer {
+    grid-area: 3 / 1 / 4 / -1;
+    margin-inline: 22px;
+  }
+
+  & .zen-library-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(320px, 40%), 1fr));
+    column-gap: 18px;
+
+    & > h3 {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+/* ---- Glass: the wallpaper behind frosted glass, the pages in a dock ---- */
+:root[core-top-tabs] zen-library #zen-library-panel[look="glass"] {
+  --my-title-size: 27px;
+  --my-pill-radius: 12px;
+  --my-field: color-mix(in srgb, var(--my-ink) 9%, transparent);
+  --my-field-hover: color-mix(in srgb, var(--my-ink) 16%, transparent);
+  --my-tile: color-mix(in srgb, var(--my-ink) 9%, transparent);
+  --my-line: color-mix(in srgb, var(--my-ink) 14%, transparent);
+  /* Down to the window's edge: over the gap before the routing row. */
+  --my-list-margin: 0 0 -16px;
+  --my-list-pad: 16px 14px 88px;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) clamp(200px, 32%, 330px) auto auto;
+  gap: 16px 8px;
+  padding: 24px 7% 0;
+  box-sizing: border-box;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -80px;
+    background:
+      linear-gradient(color-mix(in srgb, var(--my-bg) 56%, transparent), color-mix(in srgb, var(--my-bg) 56%, transparent)),
+      var(--my-wallpaper, var(--my-art)) center / cover no-repeat;
+    filter: blur(34px) saturate(1.3);
+  }
+
+  & #my-library-hero,
+  & #my-library-main {
+    display: contents;
+  }
+
+  & .my-library-title {
+    grid-area: 1 / 1;
+    align-self: center;
+    position: relative;
+  }
+
+  & .my-library-line {
+    display: none;
+  }
+
+  & .zen-library-search-top {
+    grid-area: 1 / 2;
+  }
+
+  & .my-library-wallpaper-bar {
+    grid-area: 1 / 3;
+  }
+
+  & .my-library-corner {
+    grid-area: 1 / 4;
+    position: relative;
+  }
+
+  & :is(.my-library-wallpaper-button, .my-library-close) {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--my-field);
+    box-shadow: none;
+
+    &:hover {
+      background: var(--my-field-hover);
+    }
+  }
+
+  /* Only its picture; the words stay for a screen reader. */
+  & .my-library-wallpaper-button {
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    font-size: 0;
+  }
+
+  & #my-library-main :is(.zen-library-search-results, .zen-library-section[showing]:not(:has(> .zen-library-search-top))) {
+    grid-area: 2 / 1 / 3 / -1;
+    position: relative;
+    border-radius: 16px 16px 0 0;
+    background: color-mix(in srgb, var(--my-bg) 60%, transparent);
+  }
+
+  /* Routing has one more row under its list: both stay clear of the dock. */
+  & .zen-library-search-results:has(+ .zen-library-routing-footer) {
+    --my-list-pad: 16px 14px;
+  }
+
+  & .zen-library-routing-footer {
+    grid-area: 3 / 1 / 4 / -1;
+    position: relative;
+    margin: 0;
+    padding: 12px 24px 88px;
+    background: color-mix(in srgb, var(--my-bg) 60%, transparent);
+  }
+
+  & .my-library-pills {
+    position: absolute;
+    z-index: 3;
+    bottom: 18px;
+    left: 50%;
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--my-bg) 94%, var(--my-ink));
+    box-shadow: 0 0 0 0.5px var(--my-line), 0 12px 34px rgba(0, 0, 0, 0.36);
+    transform: translateX(-50%);
+  }
+
+  & .my-library-pill:not([active]) {
+    padding: 0 13px;
+
+    & .my-library-pill-label {
+      display: none;
+    }
+  }
+}

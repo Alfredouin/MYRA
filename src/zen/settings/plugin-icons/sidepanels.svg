@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 12 176 176">
+<defs>
+ <clipPath id="tile"><path d="M58 12H142C168 12 188 32 188 58V142C188 168 168 188 142 188H58C32 188 12 168 12 142V58C12 32 32 12 58 12Z"/></clipPath>
+ <mask id="cut"><rect width="200" height="200" fill="white"/><g fill="black"></g></mask>
+</defs>
+<path d="M58 12H142C168 12 188 32 188 58V142C188 168 168 188 142 188H58C32 188 12 168 12 142V58C12 32 32 12 58 12Z" fill="#33dc9a"/>
+<g fill="#ffffff" mask="url(#cut)"><path d="M44 74 C44 66 50 60 58 60 H104 V146 H58 C50 146 44 140 44 132 Z"/><path d="M116 44 H142 C150 44 156 50 156 58 V132 C156 140 150 146 142 146 H116 Z"/></g>
+</svg>

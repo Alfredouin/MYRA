@@ -1,0 +1,18 @@
+diff --git a/layout/base/PresShellWidgetListener.cpp b/layout/base/PresShellWidgetListener.cpp
+index b70d69fd9a36c7e715d72c7f0ed9e0cad89d1aa0..7e4bbc0fdc4c1c92482432e12765cc7883c2430e 100644
+--- a/layout/base/PresShellWidgetListener.cpp
++++ b/layout/base/PresShellWidgetListener.cpp
+@@ -211,6 +211,13 @@ void PresShellWidgetListener::PaintWindow(nsIWidget* aWidget) {
+   RefPtr renderer = aWidget->GetWindowRenderer();
+   if (!renderer->NeedsWidgetInvalidation()) {
+     ps->PaintSynchronously();
++    // MYRA (28 Dec 2.04 recording): the system runs its own loop while it
++    // grows or shrinks a window, so no refresh tick tells the pages their new
++    // size, and a page kept its old one until the end, beside a dark area.
++    // Unchanged sizes are not sent.
++    if (RefPtr<dom::Document> doc = ps->GetDocument()) {
++      doc->UpdateRemoteFrameEffects();
++    }
+     renderer->FlushRendering(wr::RenderReasons::WIDGET);
+   } else {
+     ps->SyncPaintFallback(ps->GetRootFrame(), renderer);

@@ -1,0 +1,13 @@
+diff --git a/layout/mathml/nsMathMLChar.cpp b/layout/mathml/nsMathMLChar.cpp
+index 4dab302bfab60e3178b0bc79fd51b352091de5b2..e30abecc987c1afe12d9e6249c7009cbc7dd0f77 100644
+--- a/layout/mathml/nsMathMLChar.cpp
++++ b/layout/mathml/nsMathMLChar.cpp
+@@ -1705,7 +1705,7 @@ void nsMathMLChar::PaintForeground(nsIFrame* aForFrame,
+ 
+   // Set color ...
+   nscolor fgColor = computedStyle->GetVisitedDependentColor(
+-      &nsStyleText::mWebkitTextFillColor);
++      &nsStyleText::mWebkitTextFillColor, aForFrame);
+   if (aIsSelected) {
+     // get color to use for selection from the look&feel object
+     fgColor = LookAndFeel::Color(LookAndFeel::ColorID::Highlighttext, aForFrame,

@@ -1,0 +1,18 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# app icons you can switch between in Settings.
+
+FINAL_TARGET_FILES.core.icons += [
+    "beta.icns",
+    "dev.icns",
+    "light.icns",
+    "mono.icns",
+    "private.icns",
+    "stable.icns",
+]
+
+EXTRA_JS_MODULES.zen.appicon += [
+    "CoreAppIcon.sys.mjs",
+]

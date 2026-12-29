@@ -1,0 +1,1410 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Easel: Arc's Easel. The document is 1000 points wide and fills
+ * the page width; --pt is one Easel point in pixels. */
+
+:root {
+  color-scheme: light dark;
+  --pt: 1px;
+  /* Arc's Easel cursors: white with the Easel blue outline. */
+  --cur-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M5.5 3.5v15.2l4-3.8 2.7 6 2.8-1.3-2.7-5.9 5.5-.3z' fill='white' stroke='%233139fb' stroke-width='1.6' stroke-linejoin='round'/></svg>") 5 3, default;
+  --cur-hand: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M8.2 13.2V6.4a1.4 1.4 0 0 1 2.8 0v4.4V4.9a1.4 1.4 0 0 1 2.8 0v5.9V5.8a1.4 1.4 0 0 1 2.8 0v5.4V8.3a1.4 1.4 0 0 1 2.8 0v6.2c0 3.8-2.6 6.9-6.4 6.9h-1c-2.1 0-3.6-.9-4.9-2.6l-3.1-4.4a1.45 1.45 0 0 1 2.3-1.8z' fill='white' stroke='%233139fb' stroke-width='1.5' stroke-linejoin='round'/></svg>") 12 12, grab;
+  --cur-grab: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M8.2 11.6V9.6a1.4 1.4 0 0 1 2.8 0v1V8.9a1.4 1.4 0 0 1 2.8 0v1.7V9.2a1.4 1.4 0 0 1 2.8 0v1.6V10a1.4 1.4 0 0 1 2.8 0v4.5c0 3.8-2.6 6.9-6.4 6.9h-1c-2.1 0-3.6-.9-4.9-2.6l-2.1-3.1a1.45 1.45 0 0 1 2.3-1.8z' fill='white' stroke='%233139fb' stroke-width='1.5' stroke-linejoin='round'/></svg>") 12 12, grabbing;
+  --cur-text: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M9 4.5h6M9 19.5h6M12 4.5v15' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/><path d='M9 4.5h6M9 19.5h6M12 4.5v15' fill='none' stroke='%233139fb' stroke-width='1.6' stroke-linecap='round'/></svg>") 12 12, text;
+  --cur-cross: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M12 4v16M4 12h16' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/><path d='M12 4v16M4 12h16' fill='none' stroke='%233139fb' stroke-width='1.6' stroke-linecap='round'/></svg>") 12 12, crosshair;
+  --cur-nwse: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M5 5h6l-2.2 2.2 8.4 8.4L19.4 13.4V19.4h-6l2.2-2.2-8.4-8.4L5 11z' fill='white' stroke='%233139fb' stroke-width='1.4' stroke-linejoin='round'/></svg>") 12 12, nwse-resize;
+  --cur-nesw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M19 5v6l-2.2-2.2-8.4 8.4L10.6 19.4H4.6v-6l2.2 2.2 8.4-8.4L13 5z' fill='white' stroke='%233139fb' stroke-width='1.4' stroke-linejoin='round'/></svg>") 12 12, nesw-resize;
+  --page: light-dark(#fefdfe, #000000);
+  --ink: light-dark(#000000, #ffffff);
+  --muted: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.5));
+  --selection: #6cbad9;
+  --accent: rgb(52, 59, 209);
+  --tray: light-dark(#ffffff, rgb(2, 5, 33));
+  --tray-line: light-dark(rgba(18, 15, 46, 0.08), rgba(252, 255, 255, 0.1));
+  --tool-icon: light-dark(rgb(95, 88, 128), rgb(238, 242, 255));
+  --tool-hover: light-dark(rgba(95, 88, 128, 0.12), rgba(255, 255, 255, 0.1));
+  --modal: light-dark(#ffffff, rgb(18, 15, 46));
+  --modal-line: light-dark(rgba(18, 15, 46, 0.08), rgba(252, 255, 255, 0.1));
+  --card: light-dark(#ffffff, #000000);
+  --card-border: light-dark(rgba(0, 0, 0, 0.1), #686a6b);
+  --filler: light-dark(rgba(0, 0, 0, 0.1), #686a6b);
+  --overlay: light-dark(#ffffff, #252832);
+  --chip: light-dark(rgba(9, 9, 9, 0.07), rgba(246, 246, 246, 0.11));
+
+  --easel-black: light-dark(black, white);
+  --easel-white: light-dark(white, black);
+  --easel-gray: #bbbbbb;
+  --easel-white-stroke: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+}
+
+:root[data-palette="chill"] {
+  --easel-pink: #f2c2ac;
+  --easel-red: #d74807;
+  --easel-yellow: #c2a12a;
+  --easel-lightGreen: #d0d87f;
+  --easel-darkGreen: #1d5914;
+  --easel-lightBlue: #55a2bd;
+  --easel-darkBlue: #3139fb;
+  --easel-purple: #a6729d;
+}
+
+:root[data-palette="vibrant"] {
+  --easel-pink: #ff994e;
+  --easel-red: #f53714;
+  --easel-yellow: #ffd335;
+  --easel-lightGreen: #34e895;
+  --easel-darkGreen: #107a00;
+  --easel-lightBlue: #00c7f3;
+  --easel-darkBlue: #3139fb;
+  --easel-purple: #c0009f;
+}
+
+/* Arc's Easel fonts (SIL Open Font License, see fonts/OFL-*.txt). */
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("chrome://browser/content/zen-components/easel-fonts/Inter.ttf"); }
+@font-face { font-family: "EB Garamond"; font-weight: 400 800; src: url("chrome://browser/content/zen-components/easel-fonts/EBGaramond.ttf"); }
+@font-face { font-family: "Space Mono"; font-weight: normal; src: url("chrome://browser/content/zen-components/easel-fonts/SpaceMono-Regular.ttf"); }
+@font-face { font-family: "Space Mono"; font-weight: bold; src: url("chrome://browser/content/zen-components/easel-fonts/SpaceMono-Bold.ttf"); }
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 13px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  user-select: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  appearance: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+/* ---- document ---------------------------------------------------- */
+
+#scroller {
+  position: absolute;
+  inset: 0;
+}
+
+/* The page: title and canvas. Zooming changes its width (--zoom), and so
+ * every size measured in Easel points with it. */
+#page {
+  position: relative;
+  width: calc(100% * var(--zoom, 1));
+  min-width: 0;
+  /* Centred, with room on each side for what sticks out past it. */
+}
+
+/* ---- title: an object like Arc's (select, style, drag, double-click to
+ * type). Its sizes are Easel points, so it zooms with the page. ---- */
+#title-row {
+  display: flex;
+  justify-content: center;
+  padding-top: calc(38 * var(--pt));
+  padding-bottom: calc(10 * var(--pt));
+}
+
+#title-box {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  max-width: 90%;
+  padding: calc(4 * var(--pt)) calc(10 * var(--pt));
+  border-radius: 10px;
+  translate: calc(var(--title-x, 0) * var(--pt)) calc(var(--title-y, 0) * var(--pt));
+  cursor: var(--cur-hand);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--selection);
+    border-radius: 10px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    pointer-events: none;
+  }
+  &.selected::after,
+  &.editing::after {
+    opacity: 1;
+  }
+  &.selected .title-dot {
+    display: block;
+  }
+}
+
+.title-dot {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: white;
+  border: 1.5px solid var(--selection);
+  /* Grab a corner to make the title bigger or smaller. */
+  pointer-events: auto;
+  cursor: nwse-resize;
+
+  &:is([style*="left: 100%"][style*="top: 0%"], [style*="left: 0%"][style*="top: 100%"]) {
+    cursor: nesw-resize;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+#title,
+#title-measure {
+  font-family: var(--title-family, inherit);
+  font-weight: var(--title-weight, 700);
+  font-size: calc(var(--title-size, 36) * var(--pt));
+  line-height: 1.2;
+  letter-spacing: var(--title-spacing, -0.01em);
+  transition: letter-spacing 0.2s ease;
+  white-space: pre;
+}
+
+#title {
+  position: relative;
+  z-index: 1;
+  min-width: 2ch;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--title-color, var(--ink));
+  text-align: center;
+  user-select: none;
+  cursor: inherit;
+
+  &::placeholder {
+    color: var(--title-color, var(--ink));
+    opacity: 0.35;
+  }
+
+  &:not([readonly]) {
+    user-select: text;
+    cursor: var(--cur-text);
+  }
+}
+
+#title-measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Arc's thick highlight along the bottom of the title. */
+#title-box[data-underline="true"]::before {
+  content: "";
+  position: absolute;
+  left: calc(8 * var(--pt));
+  right: calc(8 * var(--pt));
+  bottom: calc(6 * var(--pt));
+  height: calc(var(--title-size, 36) * 0.22 * var(--pt));
+  border-radius: 2px;
+  background: var(--easel-darkBlue);
+  opacity: 0.85;
+}
+
+#title-tools {
+  position: absolute;
+  z-index: 3;
+  right: calc(100% + 12px);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--modal);
+  box-shadow: 0 0 0 1px var(--modal-line), 0 8px 22px -8px rgba(0, 0, 0, 0.35);
+  animation: menu-in 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  cursor: var(--cur-arrow);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    translate: 0 -50%;
+    border: 6px solid transparent;
+    border-left-color: var(--modal);
+  }
+
+  & button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    color: var(--tool-icon);
+    font-family: "EB Garamond", Georgia, serif;
+    font-size: 17px;
+    cursor: var(--cur-arrow);
+
+    &:hover {
+      background: var(--tool-hover);
+    }
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+}
+
+#paper {
+  position: relative;
+  width: 100%;
+  cursor: var(--cur-arrow);
+  isolation: isolate;
+  outline: none;
+
+  &[data-tool="text"] {
+    cursor: var(--cur-text);
+  }
+  &:is([data-tool="circle"], [data-tool="rectangle"], [data-tool="arrow"]) {
+    cursor: var(--cur-cross);
+  }
+  &[data-tool="freehand"] {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'><path d='M3 19l1.2-4.6L15.6 3a1.8 1.8 0 0 1 2.6 0l.8.8a1.8 1.8 0 0 1 0 2.6L7.6 17.8z' fill='white' stroke='%233139fb' stroke-width='1.5' stroke-linejoin='round'/></svg>") 2 20, crosshair;
+  }
+}
+
+.object {
+  position: absolute;
+  transform-origin: center;
+
+  &.appearing {
+    animation: object-in 0.22s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+  &.leaving {
+    animation: object-out 0.14s ease-in both;
+    pointer-events: none;
+  }
+}
+
+@keyframes object-in {
+  from {
+    opacity: 0;
+    scale: 0.88;
+  }
+}
+
+@keyframes object-out {
+  to {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+/* text */
+
+/* Laid out at the Easel's own size and scaled to the page (layoutText). */
+.text {
+  width: 100%;
+  height: 100%;
+  padding: 0 5px;
+  transform-origin: 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow: hidden;
+  color: var(--easel-black);
+  outline: none;
+  cursor: default;
+
+  &[contenteditable="true"] {
+    cursor: text;
+    user-select: text;
+    overflow: visible;
+  }
+
+  &:empty::before {
+    content: attr(data-placeholder);
+    opacity: 0.35;
+  }
+}
+
+/* shapes: their box must not swallow clicks meant for what is under them;
+ * only the line itself (and a filled shape's inside) can be clicked. */
+.object:has(> .shape) {
+  pointer-events: none;
+}
+
+.shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  & .hit {
+    pointer-events: stroke;
+  }
+  & .hit-fill {
+    pointer-events: all;
+  }
+}
+
+/* images */
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -moz-user-select: none;
+  pointer-events: none;
+}
+
+.placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: calc(10 * var(--pt));
+  border-radius: calc(8 * var(--pt));
+  background: var(--filler);
+  color: var(--muted);
+  font-size: calc(12 * var(--pt));
+  text-align: center;
+}
+
+/* cards */
+
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--card);
+  border: calc(1 * var(--pt)) solid var(--card-border);
+  color: inherit;
+}
+
+.webcard {
+  border-radius: calc(10 * var(--pt));
+
+  & > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+}
+
+.webcard-overlay {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  background: var(--overlay);
+  box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.17);
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  .object:hover & {
+    opacity: 1;
+  }
+
+  & img {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    object-fit: contain;
+  }
+
+  & span {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 5px;
+  background: var(--chip);
+  opacity: 0.7;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  & svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+  }
+}
+
+.link {
+  display: flex;
+  border-radius: calc(8 * var(--pt));
+  cursor: default;
+}
+
+.link-image {
+  flex: none;
+  height: 100%;
+  aspect-ratio: 1;
+  background: var(--filler) center / cover no-repeat;
+}
+
+.link-labels {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: calc(10 * var(--pt));
+  gap: calc(4 * var(--pt));
+}
+
+.link-title,
+.link-description,
+.link-host {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.link-title { font-size: calc(14 * var(--pt)); font-weight: 500; -webkit-line-clamp: 1; }
+.link-description { font-size: calc(12 * var(--pt)); -webkit-line-clamp: 3; opacity: 0.9; }
+.link-host { font-size: calc(11 * var(--pt)); font-weight: 500; color: var(--muted); -webkit-line-clamp: 1; }
+
+/* selection */
+
+.object.selected::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--selection);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.object.selected.is-line::after {
+  display: none;
+}
+
+.handle {
+  position: absolute;
+  z-index: 100000;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--selection);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+
+  &[data-corner="nw"],
+  &[data-corner="se"] {
+    cursor: var(--cur-nwse);
+  }
+  &[data-corner="ne"],
+  &[data-corner="sw"] {
+    cursor: var(--cur-nesw);
+  }
+  &:is([data-corner="start"], [data-corner="end"]) {
+    cursor: var(--cur-hand);
+  }
+}
+
+.marquee {
+  position: absolute;
+  z-index: 100000;
+  border: 1px solid var(--selection);
+  background: color-mix(in srgb, var(--selection) 15%, transparent);
+  pointer-events: none;
+}
+
+.snap {
+  position: absolute;
+  z-index: 100000;
+  background: var(--selection);
+  pointer-events: none;
+
+  &.vertical {
+    width: 1px;
+  }
+  &.horizontal {
+    height: 1px;
+  }
+}
+
+/* ---- toolbar (bottom left, like Arc) ------------------------------- */
+
+#toolbar {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  background: var(--tray);
+  box-shadow:
+    0 0 0 1px var(--tray-line),
+    0 6px 20px -8px rgba(0, 0, 0, 0.35);
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  color: var(--tool-icon);
+  transition: background-color 0.12s ease, scale 0.12s ease;
+
+  &:hover {
+    background: var(--tool-hover);
+  }
+
+  &:active {
+    scale: 0.92;
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--accent);
+    color: white;
+  }
+
+  & svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.tool-divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--tray-line);
+}
+
+#more-wrap {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+}
+
+#more {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--tool-icon);
+  background: var(--tray);
+  box-shadow:
+    0 0 0 1px var(--tray-line),
+    0 6px 20px -8px rgba(0, 0, 0, 0.35);
+
+  &:hover {
+    background: var(--tool-hover);
+  }
+
+  & svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* ---- floating menus -------------------------------------------------- */
+
+#more-menu,
+#capture-menu,
+#object-menu {
+  position: fixed;
+  z-index: 20;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--modal);
+  box-shadow:
+    0 0 0 1px var(--modal-line),
+    0 12px 32px -10px rgba(0, 0, 0, 0.45);
+  animation: menu-in 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+    scale: 0.98;
+  }
+}
+
+#more-menu {
+  right: 0;
+  position: absolute;
+  min-width: 220px;
+}
+
+#capture-menu {
+  min-width: 260px;
+  max-width: 380px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 7px;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:hover {
+    background: var(--accent);
+    color: white;
+  }
+
+  &[aria-checked="true"]::after {
+    content: "✓";
+    margin-inline-start: auto;
+  }
+
+  & img {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--modal-line);
+}
+
+.menu-empty {
+  padding: 8px 10px;
+  color: var(--muted);
+}
+
+#object-menu {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+}
+
+.om-button {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  color: var(--tool-icon);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--tool-hover);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--accent);
+    color: white;
+  }
+}
+
+.om-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--modal-line);
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px var(--easel-white-stroke);
+
+  [aria-pressed="true"] > & {
+    outline: 2px solid white;
+    outline-offset: 1px;
+  }
+}
+
+/* ---- tooltip (fades and rises, like Arc) ----------------------------- */
+
+#tooltip {
+  position: fixed;
+  z-index: 30;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--modal);
+  box-shadow:
+    0 0 0 1px var(--modal-line),
+    0 6px 16px -6px rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tip-in 0.16s ease-out both;
+
+  & kbd {
+    margin-inline-start: 6px;
+    color: var(--muted);
+    font: inherit;
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .object.appearing,
+  .object.leaving,
+  #tooltip,
+  #more-menu,
+  #capture-menu,
+  #object-menu {
+    animation: none;
+  }
+}
+
+
+/* ---- cursors ---------------------------------------------------- */
+html {
+  cursor: var(--cur-arrow);
+}
+#paper[data-tool="pointer"] .object {
+  cursor: var(--cur-hand);
+}
+#paper[data-tool="pointer"] .object .text[contenteditable="true"] {
+  cursor: var(--cur-text);
+}
+html.resizing-title,
+html.resizing-title * {
+  cursor: ew-resize !important;
+}
+
+html.grabbing,
+html.grabbing * {
+  cursor: var(--cur-grab) !important;
+}
+button,
+.menu-item,
+.chip {
+  cursor: var(--cur-arrow);
+}
+
+/* ---- right-click menu (like Arc's) and the title style menu ---- */
+#context-menu,
+#title-menu {
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  position: fixed;
+  z-index: 30;
+  min-width: 190px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--modal);
+  box-shadow:
+    0 0 0 1px var(--modal-line),
+    0 12px 32px -10px rgba(0, 0, 0, 0.45);
+  animation: menu-in 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.menu-item .shortcut {
+  margin-inline-start: auto;
+  padding-inline-start: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.menu-item:hover .shortcut {
+  color: rgba(255, 255, 255, 0.8);
+}
+.menu-item[disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.menu-label {
+  padding: 6px 10px 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---- zoom ---------------------------------------------------------- */
+#zoom-badge {
+  position: fixed;
+  z-index: 25;
+  left: 50%;
+  bottom: 62px;
+  translate: -50% 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--modal);
+  box-shadow: 0 0 0 1px var(--modal-line), 0 8px 22px -8px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  animation: menu-in 0.12s ease both;
+}
+
+.object.reordered {
+  animation: reorder 0.26s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes reorder {
+  50% { scale: 1.03; }
+}
+
+/* Lines thicken and thin with the zoom, like the rest of the page. */
+.shape > :not(.hit) {
+  stroke-width: calc(2.5px * var(--zoom, 1));
+}
+/* The hidden copy used to size the title takes the new spacing at once,
+   so the box is wide enough while the title itself animates. */
+#title-measure {
+  transition: none !important;
+}
+
+/* Export as PDF: the Easel alone, as it looks, on one long page. */
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  #scroller {
+    position: static !important;
+    overflow: visible !important;
+  }
+  #paper {
+    min-height: 0 !important;
+  }
+  #toolbar,
+  #more-wrap,
+  #object-menu,
+  #capture-menu,
+  #context-menu,
+  #title-menu,
+  #zoom-badge,
+  #tooltip,
+  #title-tools {
+    display: none !important;
+  }
+}
+
+/* ---- canvas grid (Easel options > Canvas, 10.23 recording) ---------------
+ * Drawn in Easel points, so it zooms with the page and lines up with
+ * Snap to grid. */
+body {
+  transition: background-color 0.25s ease;
+}
+
+/* ---- Canvas panel ---- */
+#canvas-panel {
+  position: fixed;
+  right: 12px;
+  bottom: 56px;
+  z-index: 21;
+  width: 288px;
+  padding: 12px 12px 10px;
+  border-radius: 12px;
+  background: var(--modal);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--modal-line),
+    0 16px 40px -12px rgba(0, 0, 0, 0.5);
+  animation: menu-in 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.cp-title {
+  margin: 10px 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  &:first-child {
+    margin-top: 0;
+  }
+}
+.cp-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.cp-swatch {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px var(--modal-line);
+  cursor: pointer;
+  &[data-default] {
+    background: linear-gradient(135deg, #fefdfe 0 50%, #000 50% 100%);
+  }
+  &[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1px var(--modal-line), 0 0 0 2px var(--modal), 0 0 0 4px var(--accent);
+  }
+  & > input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+.cp-custom:not([aria-pressed="true"]) {
+  background: conic-gradient(#f44, #fd4, #4d6, #4cf, #64f, #f4c, #f44);
+}
+.cp-seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--tool-hover);
+}
+.cp-seg-button {
+  flex: 1;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--tool-icon);
+  &:hover {
+    background: var(--tool-hover);
+  }
+  &[aria-pressed="true"] {
+    background: var(--accent);
+    color: white;
+  }
+}
+.cp-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+
+/* ===========================================================================
+ * Endless canvas (10.34 recording): like Miora and Figma, the canvas fills
+ * the window and goes on in every direction. The page sits in the middle
+ * of a very large scrolling area (pan with two fingers, Space + drag or the
+ * middle button; zoom with a pinch or ⌘ + scroll, towards the pointer). An
+ * invisible layer under the items stretches the canvas over all of it, so
+ * you can click, draw and drop anywhere; the grid is drawn on that layer,
+ * lined up with the items and Snap to grid.
+ * ======================================================================== */
+#scroller {
+  overflow: scroll;
+  scrollbar-width: none;
+  overscroll-behavior: none;
+}
+#page {
+  margin: 20000px !important;
+}
+#paper {
+  min-height: 100vh;
+}
+#paper::before {
+  content: "";
+  position: absolute;
+  inset: -20000px;
+  z-index: -1;
+  background-position: 20000px 20000px;
+}
+#paper[data-grid="dots"]::before {
+  background-image: radial-gradient(circle at center, color-mix(in srgb, var(--ink) 22%, transparent) 0 max(0.6px, calc(1.1 * var(--pt))), transparent max(1px, calc(1.4 * var(--pt))));
+  background-size: calc(var(--grid-size, 16) * var(--pt)) calc(var(--grid-size, 16) * var(--pt));
+  background-position: calc(20000px - var(--grid-size, 16) * var(--pt) / 2) calc(20000px - var(--grid-size, 16) * var(--pt) / 2);
+}
+#paper[data-grid="lines"]::before {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px);
+  background-size: calc(var(--grid-size, 16) * var(--pt)) calc(var(--grid-size, 16) * var(--pt));
+}
+html.panning,
+html.panning * {
+  cursor: grab !important;
+}
+html.panning-now,
+html.panning-now * {
+  cursor: grabbing !important;
+}
+
+/* ---- the tool rail (left), bigger, like Photoshop's and Miora's ---- */
+#toolbar {
+  left: 12px;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 14px;
+}
+#toolbar .tool {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  & svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+#toolbar .tool-divider {
+  width: 24px;
+  height: 1px;
+  margin: 4px auto;
+}
+
+/* ---- bottom right: Properties, zoom and options ---- */
+#more-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#props-toggle,
+#zoom-control {
+  height: 36px;
+  border-radius: 10px;
+  background: var(--tray);
+  color: var(--tool-icon);
+  box-shadow:
+    0 0 0 1px var(--tray-line),
+    0 6px 20px -8px rgba(0, 0, 0, 0.35);
+}
+#props-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  &:hover {
+    background: var(--tool-hover);
+  }
+  &[aria-pressed="true"] {
+    background: var(--accent);
+    color: white;
+  }
+  & svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+}
+#zoom-control {
+  display: flex;
+  align-items: center;
+  padding: 0 3px;
+}
+.zc-button,
+.zc-label {
+  height: 30px;
+  border-radius: 7px;
+  &:hover {
+    background: var(--tool-hover);
+  }
+}
+.zc-button {
+  width: 28px;
+  font-size: 17px;
+}
+.zc-label {
+  min-width: 52px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#zoom-badge {
+  display: none !important;
+}
+#more-menu {
+  bottom: 46px;
+}
+
+/* ---- Properties panel (right) ---- */
+#props {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 58px;
+  z-index: 15;
+  width: 264px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 14px 14px 12px;
+  border-radius: 14px;
+  background: var(--modal);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--modal-line),
+    0 16px 40px -14px rgba(0, 0, 0, 0.45);
+  animation: menu-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+#canvas-panel {
+  display: none !important;
+}
+.pp-head {
+  padding: 0 2px 10px;
+  border-bottom: 1px solid var(--modal-line);
+}
+.pp-name {
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pp-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pp-section {
+  padding: 12px 0 10px;
+  border-bottom: 1px solid var(--modal-line);
+  &:last-child {
+    border-bottom: 0;
+  }
+  & .cp-title:first-child {
+    margin-top: 0;
+  }
+}
+.pp-geo {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  align-items: center;
+  & > .pp-lock {
+    grid-column: 3;
+    grid-row: 2;
+  }
+}
+.pp-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--tool-hover);
+  & > span {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  & > input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  &:focus-within {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+}
+.pp-lock {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 12px;
+  opacity: 0.6;
+  &[aria-pressed="true"] {
+    opacity: 1;
+    background: var(--tool-hover);
+  }
+}
+.pp-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  &:first-child {
+    margin-top: 0;
+  }
+}
+.cp-title + .pp-row,
+.cp-title + .pp-icons {
+  margin-top: 0;
+}
+.pp-button {
+  flex: 1;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--tool-hover);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  &:hover {
+    background: color-mix(in srgb, var(--tool-icon) 20%, transparent);
+  }
+  &.pp-danger {
+    color: #ff5a4f;
+  }
+}
+.pp-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pp-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--tool-icon);
+  background: var(--tool-hover);
+  &:hover {
+    background: color-mix(in srgb, var(--tool-icon) 20%, transparent);
+  }
+  &[aria-pressed="true"] {
+    background: var(--accent);
+    color: white;
+  }
+  & svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+.pp-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.pp-step-label {
+  flex: 1;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pp-step {
+  width: 28px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--tool-hover);
+  font-size: 15px;
+}
+.pp-step-value {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pp-canvas .cp-title:first-child {
+  margin-top: 0;
+}
+.pp-canvas .cp-swatches {
+  gap: 6px;
+}
+
+/* The title, when not being typed in: no text selection (11.21 PM). */
+#title[readonly] {
+  -moz-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+#title[readonly]::selection {
+  background: transparent;
+}
+
+/* Bottom right (options, zoom, Properties) and its menu above the
+ * Properties panel; menus animate out as they animate in (11.29 PM). */
+#more-wrap {
+  z-index: 18;
+}
+:is(#more-menu, #capture-menu, #context-menu, #title-menu, #object-menu).closing {
+  animation: menu-out 0.12s cubic-bezier(0.4, 0, 1, 1) both !important;
+  pointer-events: none;
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    translate: 0 4px;
+    scale: 0.98;
+  }
+}
+#more-menu {
+  transform-origin: bottom right;
+}

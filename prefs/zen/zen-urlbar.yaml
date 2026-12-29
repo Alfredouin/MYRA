@@ -1,0 +1,63 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# new tabs open the floating search (false = the browser's new tab page).
+- name: zen.urlbar.replace-newtab
+  value: true
+
+# The floating search starts as Spotlight (SEARCH_CUSTOM_PRESETS in
+# core-settings-base.js).
+- name: core.search.look
+  value: custom
+
+- name: core.search.custom
+  value: '{"radius":24,"width":720,"row":52,"font":21,"title":14,"opacity":78,"blur":40,"glass":true,"family":"system","style":"plain"}'
+
+- name: zen.urlbar.show-protections-icon
+  value: false
+
+- name: zen.urlbar.show-contextual-id
+  value: false
+
+- name: zen.urlbar.behavior
+  value: floating-on-type
+
+- name: zen.urlbar.wait-to-clear
+  value: 45000
+
+- name: zen.urlbar.show-domain-only-in-sidebar
+  value: true
+
+- name: zen.urlbar.hide-one-offs
+  value: true
+
+# Control Top Sites shortcuts in the URL bar independently of about:newtab.
+- name: zen.urlbar.show-sponsored
+  value: false
+
+- name: zen.urlbar.show-pinned
+  value: "@cond"
+  condition: "!@IS_TWILIGHT@"
+
+- name: zen.urlbar.enable-overrides
+  value: false
+
+- name: zen.urlbar.single-toolbar-show-copy-url
+  value: true
+
+- name: zen.urlbar.show-pip-button
+  value: false
+
+# start on the tab you were on (6.25 recording; it was Arc's empty
+# window with the search open). Settings > New Tab & Start can turn it on.
+- name: zen.urlbar.open-on-startup
+  value: false
+
+# Mark: Zen suggestions controls
+
+- name: zen.urlbar.suggestions.quick-actions
+  value: true
+
+- name: browser.urlbar.shortcuts.workspaces
+  value: true

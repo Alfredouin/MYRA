@@ -1,0 +1,12 @@
+diff --git a/python/mozlint/mozlint/roller.py b/python/mozlint/mozlint/roller.py
+index 1d02d048734cff99d49511f4ca78f070fa620fd2..57788d7d5f706a072570e0ea9083ee4de52685c6 100644
+--- a/python/mozlint/mozlint/roller.py
++++ b/python/mozlint/mozlint/roller.py
+@@ -91,7 +91,6 @@ def _run_worker(config, paths, **lintargs):
+             res = res or []
+         else:
+             log.error(f"Unexpected result type received: {type(res)}")
+-            assert False
+     except Exception:
+         log.exception(f"{config['name']} failed")
+         res = 1

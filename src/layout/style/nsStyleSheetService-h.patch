@@ -1,0 +1,13 @@
+diff --git a/layout/style/nsStyleSheetService.h b/layout/style/nsStyleSheetService.h
+index e8c58ceffca2d702c93e5b5c4ebaf493d78299b2..634ae4cebd27bac8b2adf2554634faf459458761 100644
+--- a/layout/style/nsStyleSheetService.h
++++ b/layout/style/nsStyleSheetService.h
+@@ -47,6 +47,8 @@ class nsStyleSheetService final : public nsIStyleSheetService,
+ 
+   size_t SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf) const;
+ 
++  void ZenMarkStylesAsChanged();
++
+   static nsStyleSheetService* GetInstance();
+   static nsStyleSheetService* gInstance;
+ 

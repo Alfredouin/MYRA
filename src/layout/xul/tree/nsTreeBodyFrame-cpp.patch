@@ -1,0 +1,32 @@
+diff --git a/layout/xul/tree/nsTreeBodyFrame.cpp b/layout/xul/tree/nsTreeBodyFrame.cpp
+index 33308911d48e181dfec51ed47630af2b584f57f9..8afa92caa2b39eca55a0c420879b15eee065387c 100644
+--- a/layout/xul/tree/nsTreeBodyFrame.cpp
++++ b/layout/xul/tree/nsTreeBodyFrame.cpp
+@@ -2862,7 +2862,8 @@ ImgDrawResult nsTreeBodyFrame::PaintCell(
+ 
+       const nsStyleBorder* borderStyle = lineContext->StyleBorder();
+       // Resolve currentcolor values against the treeline context
+-      nscolor color = borderStyle->mBorderLeftColor.CalcColor(*lineContext);
++      nscolor color =
++          borderStyle->mBorderLeftColor.CalcColor(*lineContext, this);
+       ColorPattern colorPatt(ToDeviceColor(color));
+ 
+       StyleBorderStyle style = borderStyle->GetBorderStyle(eSideLeft);
+@@ -3297,7 +3298,7 @@ ImgDrawResult nsTreeBodyFrame::PaintText(
+   textRect.Deflate(bp);
+ 
+   // Set our color.
+-  ColorPattern color(ToDeviceColor(textContext->StyleText()->mColor));
++  ColorPattern color(ToDeviceColor(textContext->StyleText()->mColor, this));
+ 
+   // Draw decorations.
+   StyleTextDecorationLine decorations =
+@@ -3337,7 +3338,7 @@ ImgDrawResult nsTreeBodyFrame::PaintText(
+   }
+ 
+   aRenderingContext.SetColor(
+-      sRGBColor::FromABGR(textContext->StyleText()->mColor.ToColor()));
++      sRGBColor::FromABGR(textContext->StyleText()->mColor.ToColor(this)));
+   nsLayoutUtils::DrawString(
+       this, *fontMet, &aRenderingContext, text.get(), text.Length(),
+       textRect.TopLeft() + nsPoint(0, baseline), cellContext);

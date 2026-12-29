@@ -1,0 +1,13 @@
+diff --git a/layout/generic/nsTextFrame.cpp b/layout/generic/nsTextFrame.cpp
+index f9a4307dc25afa9c947b774cb2a568512fd2a68c..2d4131f902fa01698e4d6da4c3c1c9690adfe9d9 100644
+--- a/layout/generic/nsTextFrame.cpp
++++ b/layout/generic/nsTextFrame.cpp
+@@ -6483,7 +6483,7 @@ void nsTextFrame::DrawSelectionDecorations(
+           computedStyleFromPseudo->StyleTextReset()->mTextDecorationStyle;
+       params.color =
+           computedStyleFromPseudo->StyleTextReset()
+-              ->mTextDecorationColor.CalcColor(*computedStyleFromPseudo);
++              ->mTextDecorationColor.CalcColor(*computedStyleFromPseudo, this);
+       params.decoration =
+           computedStyleFromPseudo->StyleTextReset()->mTextDecorationLine;
+       params.descentLimit = -1.f;

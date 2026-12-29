@@ -1,0 +1,22 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The brand's colours and fonts, in one place (from the brand guide's
+ * tokens). Every other stylesheet uses these names; change a colour here. */
+:root {
+  /* Main */
+  --brand-deep: #253126;
+  --brand-forest: #3D533A;
+  --brand-lime: #D8F594;
+  --brand-paper: #ECECE7;
+  /* Support */
+  --brand-night: #1A231C;
+  --brand-moss: #5F7359;
+  --brand-sage: #B7C3B0;
+  --brand-white: #FAFAF7;
+
+  /* Fonts */
+  --brand-font-ui: "Geist", -apple-system, system-ui, sans-serif;
+  --brand-font-mono: "SF Mono", ui-monospace, monospace;
+}

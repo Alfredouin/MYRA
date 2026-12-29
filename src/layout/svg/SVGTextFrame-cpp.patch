@@ -1,0 +1,28 @@
+diff --git a/layout/svg/SVGTextFrame.cpp b/layout/svg/SVGTextFrame.cpp
+index 12611b5a589b83311ec833893e7bd011b51c61e6..e0b553a1382f9b9f61d9843512062dbd2feaff2e 100644
+--- a/layout/svg/SVGTextFrame.cpp
++++ b/layout/svg/SVGTextFrame.cpp
+@@ -2670,9 +2670,9 @@ void SVGTextDrawPathCallbacks::ApplyOpacity(
+     sRGBColor& aColor, const StyleSVGPaint& aPaint,
+     const StyleSVGOpacity& aOpacity) const {
+   if (aPaint.kind.tag == StyleSVGPaintKind::Tag::Color) {
+-    aColor.a *=
+-        sRGBColor::FromABGR(aPaint.kind.AsColor().CalcColor(*mFrame->Style()))
+-            .a;
++    aColor.a *= sRGBColor::FromABGR(
++                    aPaint.kind.AsColor().CalcColor(*mFrame->Style(), mFrame))
++                    .a;
+   }
+   aColor.a *= SVGUtils::GetOpacity(aOpacity, mContextPaint);
+ }
+@@ -5325,8 +5325,8 @@ bool SVGTextFrame::ShouldRenderAsPath(nsTextFrame* aFrame,
+   // It's possible nsTextFrame will support non-opaque shadows in the future,
+   // in which case this test can be removed.
+   if (style->mFill.kind.IsColor() && aFrame->StyleText()->HasTextShadow() &&
+-      NS_GET_A(style->mFill.kind.AsColor().CalcColor(*aFrame->Style())) !=
+-          0xFF) {
++      NS_GET_A(style->mFill.kind.AsColor().CalcColor(*aFrame->Style(),
++                                                     aFrame)) != 0xFF) {
+     return true;
+   }
+ 

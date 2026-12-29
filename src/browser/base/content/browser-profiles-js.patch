@@ -1,0 +1,12 @@
+diff --git a/browser/base/content/browser-profiles.js b/browser/base/content/browser-profiles.js
+index 7e427737893ebcaf211b6f8d4b9bb1ea26a7f846..b87af7d6917e6b6abdf407c315e8988ac62476f0 100644
+--- a/browser/base/content/browser-profiles.js
++++ b/browser/base/content/browser-profiles.js
+@@ -92,6 +92,7 @@ var gProfiles = {
+   },
+ 
+   toggleProfileMenus(isEnabled) {
++    isEnabled &&= Services.prefs.getBoolPref("browser.profiles.enabled", false);
+     let profilesMenu = document.getElementById("profiles-menu");
+     profilesMenu.hidden = !isEnabled;
+   },

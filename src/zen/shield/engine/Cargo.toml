@@ -1,0 +1,23 @@
+[package]
+name = "core_shield_engine"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+publish = false
+description = "MYRA Shield: native ad, tracker and annoyance blocking engine (adblock-rust, as used by Brave) with a C interface."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+adblock = { version = "0.13.5" }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# Built on its own, not as part of the browser's Rust workspace.
+[workspace]

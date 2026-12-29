@@ -1,0 +1,19 @@
+diff --git a/toolkit/xre/nsNativeAppSupportCocoa.mm b/toolkit/xre/nsNativeAppSupportCocoa.mm
+index 34233c169310df4e0d29ebcdb43023b799a45fd6..3cf87373782b88d46bc1b7631ceffb6fae4076b3 100644
+--- a/toolkit/xre/nsNativeAppSupportCocoa.mm
++++ b/toolkit/xre/nsNativeAppSupportCocoa.mm
+@@ -120,6 +120,14 @@ nsresult GetNativeWindowPointerFromDOMWindow(mozIDOMWindowProxy* a_window,
+       }
+       NSWindow* cocoaWindow =
+           (NSWindow*)widget->GetNativeData(NS_NATIVE_WINDOW);
++      // a floating window (the Picture-in-Picture video, which
++      // stays above everything) is not a browser window you can come back
++      // to: with only that showing, a click on the Dock icon brings the
++      // minimized browser window back.
++      if (cocoaWindow && [cocoaWindow level] > NSNormalWindowLevel) {
++        windowList->HasMoreElements(&more);
++        continue;
++      }
+       if (cocoaWindow && ![cocoaWindow isMiniaturized]) {
+         haveNonMiniaturized = true;
+         break;  // have un-minimized windows, nothing to do

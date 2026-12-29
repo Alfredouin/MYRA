@@ -1,0 +1,542 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* YouTube Enhanced. Added to youtube.com after
+   the page's own stylesheets; the plugin also holds YouTube in its dark (or, for a light
+   accent, light) mode and sets these on <html>:
+     ba-yt            the canvas colour is on
+     ba-yt-design     the redesign is on too (off: YouTube's own design)
+     ba-yt-slim       slim icon-only sidebar
+     ba-yt-spotlight  focused search: the page blurs, the search bar glides down
+     ba-yt-noshorts   Shorts shelves hidden
+   Its colors come from variables the plugin writes first (see CoreYouTube.sys.mjs):
+     --ba-accent  the canvas color         --ba-fg, --ba-fg-2  text
+     --ba-canvas  the canvas background (the sidebar's gradient when matching
+                  it; painted fixed, so the top bar and sidebar line up)
+     --ba-layer-1/-2/-3  translucent panels (white over dark, black over light)
+     --ba-cols    videos per row
+   Rules use :not(#ba-a) where YouTube's own !important rules would win. */
+
+/* --- Colors -------------------------------------------------------------- */
+/* Matching the sidebar, the canvas is the sidebar's own gradient, which is
+   drawn with these sizes (as in zen-browser-ui.css), here for the page. */
+html[ba-yt] {
+  --zen-gradient-width: 100vw;
+  --zen-gradient-height: 100vh;
+  --zen-gradient-tilt: 1;
+  --zen-gradient-phi: atan2(var(--zen-gradient-height), var(--zen-gradient-width));
+  --zen-gradient-tan: tan(var(--zen-gradient-phi));
+  --zen-gradient-dx: min(
+    var(--zen-gradient-width),
+    var(--zen-gradient-width) / (var(--zen-gradient-tan) * var(--zen-gradient-tilt))
+  );
+  --zen-gradient-dy: min(
+    var(--zen-gradient-height),
+    var(--zen-gradient-height) * var(--zen-gradient-tan) * var(--zen-gradient-tilt)
+  );
+  --zen-gradient-slope: atan2(var(--zen-gradient-dy), var(--zen-gradient-dx));
+  --zen-gradient-base-angle: calc(90deg + var(--zen-gradient-slope));
+  --zen-gradient-sin: sin(var(--zen-gradient-slope));
+  --zen-gradient-cos: cos(var(--zen-gradient-slope));
+  --zen-gradient-x0: calc((var(--zen-gradient-width) - var(--zen-gradient-dx)) / 2);
+  --zen-gradient-y0: calc((var(--zen-gradient-height) - var(--zen-gradient-dy)) / 2);
+  --zen-gradient-base-start: calc(var(--zen-gradient-x0) * var(--zen-gradient-cos) + var(--zen-gradient-y0) * var(--zen-gradient-sin));
+  --zen-gradient-base-span: calc(var(--zen-gradient-dx) * var(--zen-gradient-cos) + var(--zen-gradient-dy) * var(--zen-gradient-sin));
+}
+html[ba-yt]:not(#ba-a):not(#ba-b) {
+  --yt-spec-base-background: var(--ba-accent) !important;
+  --yt-spec-general-background-a: var(--ba-accent) !important;
+  --yt-spec-general-background-b: var(--ba-accent) !important;
+  --yt-spec-general-background-c: var(--ba-accent) !important;
+  --yt-spec-brand-background-solid: var(--ba-accent) !important;
+  --yt-spec-brand-background-primary: var(--ba-accent) !important;
+  --yt-spec-brand-background-secondary: var(--ba-accent) !important;
+  --yt-spec-raised-background: var(--ba-menu) !important;
+  --yt-spec-menu-background: var(--ba-menu) !important;
+  --yt-spec-additive-background: var(--ba-layer-1) !important;
+  --yt-spec-badge-chip-background: var(--ba-layer-1) !important;
+  --yt-spec-button-chip-background-hover: var(--ba-layer-2) !important;
+  --yt-spec-10-percent-layer: var(--ba-layer-2) !important;
+  --yt-spec-outline: var(--ba-layer-2) !important;
+  --yt-spec-text-primary: var(--ba-fg) !important;
+  --yt-spec-text-primary-inverse: var(--ba-on-fg) !important;
+  --yt-spec-text-secondary: var(--ba-fg-2) !important;
+  --yt-spec-icon-inactive: var(--ba-fg) !important;
+  --yt-spec-icon-active-other: var(--ba-fg) !important;
+  --ytd-searchbox-background: var(--ba-search) !important;
+  --ytd-searchbox-border-color: transparent !important;
+  background: var(--ba-canvas, var(--ba-accent)) !important;
+  background-attachment: fixed !important;
+}
+html[ba-yt] ytd-app,
+html[ba-yt] #content.ytd-app,
+html[ba-yt] ytd-page-manager,
+html[ba-yt] ytd-browse,
+html[ba-yt] ytd-search,
+html[ba-yt] ytd-watch-flexy,
+html[ba-yt] ytd-two-column-browse-results-renderer,
+html[ba-yt] #page-header,
+html[ba-yt] ytd-tabbed-page-header,
+html[ba-yt] tp-yt-app-header,
+html[ba-yt] tp-yt-app-header #background,
+html[ba-yt] tp-yt-app-header #backgroundFrontLayer,
+html[ba-yt] tp-yt-app-toolbar,
+html[ba-yt] ytd-tabbed-page-header #tabs-container,
+html[ba-yt] ytd-tabbed-page-header #tabs-inner-container {
+  background: transparent !important;
+}
+/* The frosted band under the top bar sits behind the chip row: plain canvas
+   where there are chips, gone on Home (which has none). */
+html[ba-yt] #frosted-glass {
+  background: var(--ba-canvas, var(--ba-accent)) !important;
+  background-attachment: fixed !important;
+  backdrop-filter: none !important;
+}
+html[ba-yt-design] ytd-app:has(ytd-browse[page-subtype='home']:not([hidden])) #frosted-glass {
+  display: none !important;
+}
+/* YouTube's ambient glow (around videos and Shorts) paints the canvas black. */
+html[ba-yt] [id^='cinematic'] {
+  display: none !important;
+}
+/* YouTube's own grey cards (like "Try searching to get started"). */
+html[ba-yt] ytd-feed-nudge-renderer #content-wrapper {
+  background: var(--ba-layer-1) !important;
+}
+html[ba-yt-design] ytd-feed-nudge-renderer #content-wrapper {
+  border-radius: 18px !important;
+}
+/* The side list, wide or slim, on the canvas like the page. */
+html[ba-yt] :is(#guide-content, #guide-inner-content, ytd-guide-renderer, ytd-mini-guide-renderer),
+html[ba-yt] tp-yt-app-drawer#guide #contentContainer {
+  background: var(--ba-canvas, var(--ba-accent)) !important;
+  background-attachment: fixed !important;
+}
+
+/* --- Top bar: the canvas color, a dark pill search, nothing else in it ---- */
+html[ba-yt] #masthead-container,
+html[ba-yt] ytd-masthead,
+html[ba-yt] ytd-masthead #background {
+  background: var(--ba-canvas, var(--ba-accent)) !important;
+  background-attachment: fixed !important;
+  border: none !important;
+}
+html[ba-yt-design] #masthead-container {
+  z-index: 2030 !important;
+}
+html[ba-yt-design] yt-searchbox .ytSearchboxComponentSearchButton,
+html[ba-yt-design] ytd-masthead #voice-search-button {
+  display: none !important;
+}
+html[ba-yt-design] yt-searchbox .ytSearchboxComponentInputBox {
+  height: 38px;
+  padding: 0 18px !important;
+  background: var(--ba-search) !important;
+  border: 1px solid transparent !important;
+  border-radius: 19px !important;
+  box-shadow: none !important;
+  transition:
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.3s,
+    border-color 0.3s;
+}
+html[ba-yt-design] ytd-masthead #center {
+  max-width: 600px !important;
+}
+html[ba-yt-design] yt-searchbox .ytSearchboxComponentSearchForm {
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  gap: 12px;
+  width: 100% !important;
+  height: 100% !important;
+}
+html[ba-yt-design] yt-searchbox .ytSearchboxComponentInnerSearchIcon {
+  position: static !important;
+  flex: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+html[ba-yt-design] yt-searchbox .ytSearchboxComponentInput {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
+html[ba-yt-design] yt-searchbox input {
+  color: #fff !important;
+  font-size: 15px !important;
+}
+html[ba-yt-design] yt-searchbox input::placeholder {
+  color: rgba(255, 255, 255, 0.56) !important;
+}
+html[ba-yt] chip-shape .ytChipShapeActive,
+html[ba-yt] yt-chip-cloud-chip-renderer[selected] #chip-container {
+  background: var(--ba-fg) !important;
+  color: var(--ba-on-fg) !important;
+}
+html[ba-yt] .ytSpecButtonShapeNextFilled.ytSpecButtonShapeNextMono {
+  background: var(--ba-fg) !important;
+  color: var(--ba-on-fg) !important;
+}
+html[ba-yt] ytd-masthead .ytSpecButtonShapeNextTonal,
+html[ba-yt] ytd-masthead ytd-button-renderer .ytSpecButtonShapeNextHost {
+  background: var(--ba-layer-2) !important;
+  color: var(--ba-fg) !important;
+}
+
+/* --- Slim sidebar: icons only, subscriptions as avatars ----------------- */
+html[ba-yt-slim] ytd-app {
+  --ytd-persistent-guide-width: 72px !important;
+}
+html[ba-yt-slim] tp-yt-app-drawer#guide {
+  --app-drawer-width: 72px !important;
+}
+html[ba-yt-slim] tp-yt-app-drawer#guide #contentContainer,
+html[ba-yt-slim] #guide-content,
+html[ba-yt-slim] #guide-inner-content,
+html[ba-yt-slim] ytd-guide-renderer {
+  width: 72px !important;
+  min-width: 0 !important;
+}
+html[ba-yt-slim] ytd-app[guide-persistent-and-visible] ytd-page-manager {
+  margin-left: 72px !important;
+}
+html[ba-yt-slim] ytd-guide-renderer #guide-section-title,
+html[ba-yt-slim] ytd-guide-entry-renderer .title,
+html[ba-yt-slim] ytd-guide-entry-renderer #newness-dot,
+html[ba-yt-slim] ytd-guide-entry-renderer #endpoint .guide-entry-badge,
+html[ba-yt-slim] ytd-guide-signin-promo-renderer,
+html[ba-yt-slim] ytd-guide-renderer #footer {
+  display: none !important;
+}
+html[ba-yt-slim] ytd-guide-section-renderer {
+  padding: 6px 0 !important;
+  border: none !important;
+}
+html[ba-yt-slim] ytd-guide-section-renderer #items {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[ba-yt-slim] ytd-guide-entry-renderer {
+  display: block !important;
+  width: 72px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[ba-yt-slim] ytd-guide-entry-renderer tp-yt-paper-item {
+  justify-content: center !important;
+  width: 44px !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  margin: 3px auto !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+}
+html[ba-yt-slim] ytd-guide-entry-renderer yt-icon,
+html[ba-yt-slim] ytd-guide-entry-renderer yt-img-shadow,
+html[ba-yt-slim] ytd-guide-entry-renderer .guide-icon {
+  margin: 0 !important;
+}
+/* One highlight per icon: YouTube's own entry background and press layer go. */
+html[ba-yt-slim] ytd-guide-entry-renderer,
+html[ba-yt-slim] ytd-guide-entry-renderer[active] {
+  background: transparent !important;
+}
+html[ba-yt-slim] ytd-guide-entry-renderer yt-interaction {
+  display: none !important;
+}
+/* YouTube's link around each icon paints its own wider hover
+   square too; only the icon's square shows (one highlight, not two). */
+html[ba-yt-slim] ytd-guide-entry-renderer a#endpoint,
+html[ba-yt-slim] ytd-guide-entry-renderer a#endpoint:hover,
+html[ba-yt-slim] ytd-guide-entry-renderer a#endpoint:focus {
+  background: transparent !important;
+}
+html[ba-yt-slim] ytd-guide-entry-renderer:hover tp-yt-paper-item {
+  background: var(--ba-layer-1) !important;
+}
+html[ba-yt-slim] ytd-guide-entry-renderer[active] tp-yt-paper-item {
+  background: var(--ba-layer-2) !important;
+}
+
+/* --- The grid: dense, rounded, quiet ----------------------------------- */
+html[ba-yt-design] ytd-rich-grid-renderer {
+  --ytd-rich-grid-items-per-row: var(--ba-cols) !important;
+  --ytd-rich-grid-item-margin: 16px !important;
+  --ytd-rich-grid-row-margin: 22px !important;
+  --ytd-rich-grid-posts-per-row: var(--ba-cols) !important;
+}
+/* YouTube puts its shelves (Shorts, news…) after whole rows of its own
+   column count, not ours, which left rows half empty (6, then 2). As a grid
+   that packs densely, later videos fill those gaps: every row stays full. */
+html[ba-yt-design] ytd-rich-grid-renderer > #contents {
+  display: grid !important;
+  grid-template-columns: repeat(var(--ba-cols), minmax(0, 1fr)) !important;
+  grid-auto-flow: row dense !important;
+}
+html[ba-yt-design] ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer {
+  width: auto !important;
+}
+html[ba-yt-design] ytd-rich-grid-renderer > #contents > :not(ytd-rich-item-renderer) {
+  grid-column: 1 / -1 !important;
+}
+html[ba-yt-design] ytd-rich-grid-renderer > #contents > ytd-rich-grid-row,
+html[ba-yt-design] ytd-rich-grid-renderer > #contents > ytd-rich-grid-row > #contents {
+  display: contents !important;
+}
+/* Every card gets the same margins: YouTube's idea of the first column no
+   longer matches once the column count changes. */
+html[ba-yt-design] ytd-rich-grid-renderer ytd-rich-item-renderer,
+html[ba-yt-design] ytd-rich-grid-renderer ytd-rich-item-renderer[is-in-first-column] {
+  margin-left: 8px !important;
+  margin-right: 8px !important;
+}
+/* Home opens straight onto the videos. */
+html[ba-yt-design] ytd-browse[page-subtype='home'] ytd-feed-filter-chip-bar-renderer,
+html[ba-yt-design] ytd-browse[page-subtype='home'] #chips-wrapper,
+html[ba-yt-design] ytd-browse[page-subtype='home'] #header.ytd-rich-grid-renderer {
+  display: none !important;
+}
+html[ba-yt-design] .ytLockupViewModelContentImage,
+html[ba-yt-design] yt-thumbnail-view-model,
+html[ba-yt-design] .ytThumbnailViewModelImage,
+html[ba-yt-design] ytd-thumbnail,
+html[ba-yt-design] ytd-thumbnail #thumbnail {
+  border-radius: 12px !important;
+}
+html[ba-yt] .ytLockupMetadataViewModelTitle {
+  color: var(--ba-fg) !important;
+}
+html[ba-yt-design] .ytLockupMetadataViewModelTitle {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.36 !important;
+}
+html[ba-yt] .ytContentMetadataViewModelHost,
+html[ba-yt] .ytContentMetadataViewModelMetadataRow,
+html[ba-yt] .ytContentMetadataViewModelMetadataRow * {
+  color: var(--ba-fg-2) !important;
+}
+html[ba-yt-design] yt-lockup-view-model .ytSpecTouchFeedbackShapeHoverEffect,
+html[ba-yt-design] ytd-rich-item-renderer .ytSpecTouchFeedbackShapeHoverEffect {
+  opacity: 0 !important;
+}
+html[ba-yt-design] ytd-rich-item-renderer .ytLockupViewModelContentImage {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+}
+html[ba-yt-design] ytd-rich-item-renderer:hover .ytLockupViewModelContentImage {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.6);
+}
+html[ba-yt-noshorts] ytd-rich-shelf-renderer[is-shorts],
+html[ba-yt-noshorts] ytd-reel-shelf-renderer,
+html[ba-yt-noshorts] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[ba-yt-noshorts] grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+html[ba-yt-noshorts] ytd-guide-entry-renderer:has(a[title='Shorts']),
+html[ba-yt-noshorts] ytd-mini-guide-entry-renderer[aria-label='Shorts'] {
+  display: none !important;
+}
+
+/* --- Watch page -------------------------------------------------------- */
+html[ba-yt-design] ytd-watch-flexy {
+  --ytd-watch-flexy-sidebar-width: 540px !important;
+  --ytd-watch-flexy-sidebar-min-width: 420px !important;
+}
+html[ba-yt-design] ytd-watch-flexy #ytd-player,
+html[ba-yt-design] ytd-watch-flexy #movie_player,
+html[ba-yt-design] ytd-watch-flexy #player-container-inner,
+html[ba-yt-design] ytd-watch-flexy .html5-video-player {
+  border-radius: 14px !important;
+}
+html[ba-yt] ytd-watch-metadata #description {
+  background: var(--ba-layer-1) !important;
+}
+html[ba-yt-design] ytd-watch-metadata #description {
+  border-radius: 14px !important;
+}
+html[ba-yt] ytd-watch-metadata #actions .ytSpecButtonShapeNextTonal {
+  background: var(--ba-layer-2) !important;
+}
+/* The like / dislike pair is one pill: only its buttons are filled. */
+html[ba-yt] .ytSegmentedLikeDislikeButtonViewModelSegmentedButtonsWrapper {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+/* Recommendations with big thumbnails. */
+html[ba-yt-design] #secondary .ytLockupViewModelHorizontal .ytLockupViewModelContentImage {
+  width: 66% !important;
+  max-width: 390px !important;
+  flex: none !important;
+  margin-right: 12px !important;
+}
+html[ba-yt-design] #secondary .ytLockupMetadataViewModelTitle {
+  font-size: 14px !important;
+}
+html[ba-yt-design] #secondary .ytLockupMetadataViewModelAvatar {
+  display: none !important;
+}
+/* only the rounded chip itself is filled; the earlier design also filled
+   the square boxes around it, which showed as sharp corners. */
+html[ba-yt] #secondary chip-shape button,
+html[ba-yt] #secondary yt-chip-cloud-chip-renderer {
+  background: transparent !important;
+}
+html[ba-yt] #secondary .ytChipShapeChip:not(.ytChipShapeActive) {
+  background: var(--ba-layer-1) !important;
+  border-radius: 8px !important;
+}
+
+/* --- Spotlight search -------------------------------------------------- */
+/* The page behind blurs while the search is open… */
+html[ba-yt-spotlight] ytd-app::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2025;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  /* A veil of the canvas colour (it was a fixed navy, 2 Dec 2026). */
+  background: color-mix(in srgb, var(--ba-canvas, rgb(4, 8, 28)) 24%, transparent);
+  backdrop-filter: blur(22px) saturate(1.15);
+  transition:
+    opacity 0.38s ease,
+    visibility 0s linear 0.38s;
+}
+html[ba-yt-spotlight] ytd-app:has(yt-searchbox:focus-within)::after {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.38s ease;
+}
+/* …and the search bar glides down and opens up, then glides back. */
+html[ba-yt-spotlight] ytd-masthead #center {
+  transition:
+    transform 0.48s cubic-bezier(0.2, 0.8, 0.2, 1),
+    max-width 0.48s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html[ba-yt-spotlight] ytd-masthead:has(yt-searchbox:focus-within) #center {
+  transform: translateY(190px);
+  max-width: 720px !important;
+}
+/* The slim sidebar stays sharp, like the top bar. */
+html[ba-yt-spotlight][ba-yt-slim] tp-yt-app-drawer#guide {
+  z-index: 2026 !important;
+}
+html[ba-yt-spotlight] yt-searchbox:focus-within .ytSearchboxComponentInputBox {
+  height: 60px;
+  border-radius: 18px !important;
+  background: var(--ba-search-open, #23222e) !important;
+  border-color: color-mix(in srgb, var(--ba-fg, #fff) 10%, transparent) !important;
+}
+html[ba-yt-spotlight] yt-searchbox:focus-within .ytSearchboxComponentSuggestionsContainer {
+  top: 74px !important;
+}
+html[ba-yt-spotlight] yt-searchbox:focus-within input {
+  font-size: 17px !important;
+}
+/* Suggestions: a dark glass panel that rises in under the search bar. */
+html[ba-yt-design] .ytSearchboxComponentSuggestionsContainer {
+  /* A small gap under the search bar. YouTube's host stays 40px tall while
+     the bar grows, so the offset follows the bar: 38px + borders + 12px. */
+  top: 52px !important;
+  margin-top: 0 !important;
+  max-height: calc(100vh - 400px);
+  overflow-y: auto !important;
+  scrollbar-width: none;
+  padding: 10px 0 !important;
+  border: 1px solid color-mix(in srgb, var(--ba-fg, #fff) 8%, transparent) !important;
+  border-radius: 18px !important;
+  background: color-mix(in srgb, var(--ba-suggest, rgb(14, 13, 24)) 92%, transparent) !important;
+  backdrop-filter: blur(30px) saturate(1.3);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.6) !important;
+  animation: ba-suggest-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ba-suggest-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+}
+html[ba-yt-design] .ytSearchboxComponentSuggestionsContainer * {
+  color: var(--ba-fg, #fff) !important;
+}
+html[ba-yt-design] .ytSearchboxComponentSuggestion,
+html[ba-yt-design] .ytSuggestionComponentSuggestion {
+  border-radius: 10px !important;
+  margin: 0 8px !important;
+}
+html[ba-yt-design] .ytSuggestionComponentSuggestion b,
+html[ba-yt-design] .ytSuggestionComponentBold {
+  font-weight: 700 !important;
+}
+html[ba-yt-design] .ytSuggestionComponentThumbnail,
+html[ba-yt-design] .ytSuggestionComponentVisualSuggestThumbnail,
+html[ba-yt-design] .ytSearchboxComponentSuggestionsContainer img {
+  border-radius: 6px !important;
+}
+
+/* --- 2 Dec 2026: a little more room above YouTube's top bar (it sat right
+ * under the browser's toolbar). The page below moves down with it. -------- */
+html[ba-yt-design] {
+  --ytd-masthead-height: 66px !important;
+}
+html[ba-yt-design] #masthead-container {
+  padding-top: 10px !important;
+}
+
+/* --- Search results: a video's chapters row. Its ⌄ button was 40 px in a
+ * 36 px row, so its hover box stuck out above and below; it now fills the
+ * row exactly (1 Dec 2026 recording). -------------------------------------- */
+html[ba-yt-design] ytd-expandable-metadata-renderer #header {
+  align-items: stretch !important;
+}
+html[ba-yt-design] ytd-expandable-metadata-renderer :is(#right-section, #expand) {
+  align-self: stretch !important;
+  display: flex !important;
+  align-items: stretch !important;
+}
+html[ba-yt-design] ytd-expandable-metadata-renderer :is(#expand, #collapse) :is(ytd-button-renderer, yt-button-shape, button, yt-touch-feedback-shape) {
+  /* Heights only: YouTube itself decides which arrow shows (⌄ or ^). */
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  margin-block: 0 !important;
+}
+html[ba-yt-design] ytd-expandable-metadata-renderer #header {
+  overflow: hidden !important;
+}
+/* 2 Dec 2026: a video's chapters row on search results is a shade of the
+ * canvas colour too (it was YouTube's own navy). */
+html[ba-yt] ytd-expandable-metadata-renderer,
+html[ba-yt] ytd-expandable-metadata-renderer #header {
+  background: var(--ba-layer-1, rgb(255 255 255 / 0.08)) !important;
+}
+html[ba-yt] ytd-expandable-metadata-renderer #header:hover {
+  background: var(--ba-layer-2, rgb(255 255 255 / 0.12)) !important;
+}
+
+
+/* 11.04 recording: YouTube's grey loading boxes (its own light skeleton,
+   then the empty picture boxes before the pictures arrive) never show over
+   the canvas; a picture covers its box once it is there. */
+html[ba-yt] :is(#home-page-skeleton, #watch-page-skeleton, #guide-skeleton, #masthead-skeleton-icons) {
+  display: none;
+}
+html[ba-yt] :is(yt-thumbnail-view-model, .ytThumbnailViewModelImage, ytd-thumbnail #thumbnail) {
+  background-color: transparent;
+}
+
+/* 10 Dec 2026: Video preview on hover off: the thumbnail stays still,
+   YouTube's moving preview (and its player) never shows. */
+html[ba-yt-nopreview] :is(ytd-video-preview, #video-preview, ytd-moving-thumbnail-renderer, yt-inline-player-controls, .ytInlinePlayerControlsHost, animated-thumbnail-overlay-view-model) {
+  display: none !important;
+}
+html[ba-yt-nopreview] :is(ytd-thumbnail, yt-thumbnail-view-model, a.yt-lockup-view-model__content-image) :is(img, yt-image) {
+  opacity: 1 !important; visibility: visible !important;
+}

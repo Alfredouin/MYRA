@@ -1,0 +1,1657 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The settings window: its frame, rows and controls. The previews and
+ * designers inside the pages are in core-settings-parts.css. */
+
+/* The browser settings window: a macOS-style settings window like Dia's,
+ * with a translucent sidebar on the left and grouped cards on the right. */
+
+:root {
+  --ba-card: light-dark(rgb(232, 232, 232), rgb(44, 44, 46));
+  --ba-accent: light-dark(rgb(64, 140, 247), rgb(70, 140, 250));
+  --ba-button: light-dark(rgb(255, 255, 255), rgb(70, 70, 74));
+  --ba-sidebar-width: 196px;
+
+  color-scheme: light dark;
+  appearance: none;
+  color: var(--ba-text);
+  font: message-box;
+  font-size: 13px;
+  min-width: 640px;
+  min-height: 420px;
+}
+
+#ba-settings {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+}
+
+/* ---- Sidebar ---- */
+#ba-sidebar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px;
+  box-sizing: border-box;
+  -moz-default-appearance: -moz-sidebar;
+  appearance: auto;
+  border-inline-end: 1px solid var(--ba-card-line);
+  -moz-window-dragging: drag;
+}
+
+/* Room for the window buttons, like Dia. */
+#ba-titlebar-space {
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding-inline-start: 12px;
+}
+
+#ba-window-buttons {
+  appearance: auto;
+  -moz-default-appearance: -moz-window-button-box;
+  position: relative;
+}
+
+#ba-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  -moz-window-dragging: no-drag;
+  /* The list scrolls on its own, so no page is ever cut off. */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.ba-nav-item {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  font-size: 13.5px;
+  cursor: default;
+  user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-accent);
+    outline-offset: -2px;
+  }
+}
+
+/* ---- Icons ---- */
+.ba-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: var(--ba-icon) center / contain no-repeat;
+  opacity: 0.85;
+}
+
+.ba-row > .ba-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  mask: none;
+  background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  position: relative;
+  opacity: 1;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    background-color: var(--ba-text);
+    mask: var(--ba-icon) center / contain no-repeat;
+  }
+}
+
+/* ---- Main pane ---- */
+#ba-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ba-pane);
+}
+
+#ba-header {
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 18px;
+  -moz-window-dragging: drag;
+}
+
+.ba-nav-arrow {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  -moz-window-dragging: no-drag;
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    background-color: var(--ba-text);
+    mask: url("chrome://browser/skin/zen-icons/mask/back.svg") center / contain no-repeat;
+  }
+
+  &#ba-forward::before {
+    mask-image: url("chrome://browser/skin/zen-icons/mask/forward.svg");
+  }
+
+  &:hover:not(:disabled) {
+    background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+  }
+
+  &:disabled::before {
+    opacity: 0.3;
+  }
+}
+
+#ba-title {
+  margin: 0 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#ba-content {
+  flex: 1;
+  overflow-y: auto;
+  }
+
+/* ---- Cards (grouped rows) ---- */
+.ba-card {
+  background: var(--ba-card);
+  border-radius: 10px;
+  padding: 0 12px;
+  margin-top: 10px;
+
+  .ba-section-title + & {
+    margin-top: 0;
+  }
+}
+
+.ba-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 0;
+  box-sizing: border-box;
+
+  & + .ba-row {
+    border-top: 1px solid var(--ba-card-line);
+  }
+}
+
+.ba-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ba-row-description,
+.ba-note {
+  font-size: 11.5px;
+  color: var(--ba-muted);
+}
+
+.ba-note {
+  margin: 8px 2px 0;
+}
+
+/* ---- Controls ---- */
+.ba-switch {
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-accent);
+    outline-offset: 2px;
+  }
+}
+
+.ba-select {
+  flex-shrink: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 400 !important;
+}
+
+.ba-button {
+  appearance: none;
+  height: 26px;
+  padding: 0 14px;
+  border: 0.5px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12));
+  border-radius: 7px;
+  background: var(--ba-button);
+  color: var(--ba-text);
+  font: inherit;
+  font-size: 13px;
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+
+  &:active {
+    filter: brightness(0.92);
+  }
+}
+
+/* ---- Form layout (label on the left, controls on the right) ---- */
+
+.ba-form-row {
+  display: contents;
+}
+
+.ba-form-group {
+  text-align: end;
+  font-size: 13px;
+  padding-top: 2px;
+}
+
+.ba-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.ba-check {
+  margin: 0;
+  accent-color: var(--ba-accent);
+}
+
+.ba-form-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.ba-search {
+  flex: 1;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 0.5px solid var(--ba-card-line);
+  background: var(--ba-button);
+  color: var(--ba-text);
+  font: inherit;
+}
+
+.ba-link {
+  appearance: none;
+  border: none;
+  background: none;
+  color: var(--ba-accent);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 2px 4px;
+  cursor: default;
+}
+
+/* Menus in the label/control form keep their natural width. */
+.ba-form-control > .ba-select {
+  justify-self: start;
+  min-width: 190px;
+  max-width: 280px;
+}
+
+.ba-text-input {
+  width: 220px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 0.5px solid light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.18));
+  border-radius: 6px;
+  background: light-dark(white, rgba(255, 255, 255, 0.06));
+  color: inherit;
+  font: inherit;
+}
+
+/* Firefox makes the closed drop-down's label semi-bold; keep it the same
+ * regular weight as the open list, on every settings page. */
+menulist {
+  --font-weight-semibold: 400;
+}
+
+.ba-button-primary {
+  background: var(--ba-accent) !important;
+  color: var(--ba-accent-ink, white) !important;
+  border-color: transparent !important;
+  margin-inline-end: 12px;
+}
+
+/* ---- Site search shortcuts (Search) ---- */
+
+/* A form row that slides in and out under the setting it belongs to. */
+.ba-form-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  translate: 0 -4px;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-block 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    translate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  grid-column: 1 / -1;
+
+  &[open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    translate: 0 0;
+    margin-block: -7px;
+  }
+  /* Room around the control, inside the part that is clipped while it
+   * slides, so colour dots (their ring, their grow on hover) are never cut
+   * off at the top and bottom. */
+  & .ba-form-control,
+  & .ba-form-group {
+    padding-block: 7px;
+  }
+  /* The same two columns as the form around it. */
+  & > .ba-form-reveal-inner {
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(150px, 34%) 1fr;
+    column-gap: 12px;
+    align-items: center;
+  }
+  &:not([open]) {
+    pointer-events: none;
+  }
+}
+.ba-seg {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 8px;
+  background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+
+  & button {
+    appearance: none;
+    min-width: 34px;
+    height: 24px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12.5px;
+    transition: background-color 0.15s
+  }
+}
+
+/* Settings > Fonts: the browser font is used here too. */
+:root[core-font-ui],
+:root[core-font-ui] * {
+  font-family: var(--core-font-ui) !important;
+}
+
+/* Sidebar screen > Email: slides open when you choose Mail. */
+.ba-reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: none;
+
+  &[collapsed] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  &[no-motion] {
+    transition: none;
+  }
+}
+.ba-reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Card rows that slide in under another setting: one full-width row, with
+   the card's line between rows. */
+.ba-card > .ba-form-reveal > .ba-form-reveal-inner {
+  display: block;
+  & > .ba-row {
+    border-top: 1px solid var(--ba-card-line);
+  }
+}
+
+/* Search above the page list. */
+.ba-search-wrap {
+  padding: 0 2px 8px;
+  flex-shrink: 0;
+  -moz-window-dragging: no-drag;
+}
+#ba-search {
+  width: 100%;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 10px 0 28px;
+  border: none;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ba-text);
+  background:
+    no-repeat 9px 50% / 13px url("chrome://browser/skin/zen-icons/search-glass.svg"),
+    light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+  -moz-context-properties: fill;
+  fill: light-dark(rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.5));
+  outline: none;
+
+}
+.ba-search-result {
+  width: 100%;
+  appearance: none;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: default;
+  border-radius: 6px;
+
+  &:hover {
+    background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.05));
+  }
+  & + & {
+    border-top: 1px solid var(--ba-card-line);
+  }
+}
+.ba-search-go {
+  opacity: 0.4;
+  font-size: 18px;
+}
+.ba-search-empty {
+  padding: 30px 0;
+  text-align: center;
+  opacity: 0.6;
+}
+.ba-search-hit {
+  animation: ba-search-hit 1.8s ease-out;
+  border-radius: 6px;
+}
+
+/* ---- Polish (2026-11-14): same style, a little more air and clearer
+   headings on every page. ------------------------------------------------ */
+/* Check-box lists: each group (Opening, Closing…) gets more room above it
+   and its name in the same weight as a card title. */
+.ba-form-row-start > .ba-form-group,
+.ba-form-row-start > .ba-form-control {
+  margin-top: 16px;
+}
+.ba-form-row-start > .ba-form-group:not(:empty) {
+  font-weight: 600;
+}
+
+/* ---- Sidebar Screen > Timer panel ---------------------------------------- */
+.ba-button-danger {
+  color: rgb(255, 69, 58);
+}
+
+/* Tabs & Spaces > Special page picture: buttons apart, the name after. */
+
+/* Tabs & Spaces > Picture blur / darkness. */
+.ba-special-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 4px;
+}
+.ba-special-slider {
+  flex: 1;
+  min-width: 110px;
+  max-width: 220px;
+}
+.ba-special-end {
+  font-size: 11.5px;
+  opacity: 0.6;
+  white-space: nowrap;
+}
+.ba-special-value {
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: end;
+}
+.ba-special-slider-row > .ba-special-end:first-child {
+  min-width: 50px;
+}
+.ba-special-slider-row > .ba-special-end:nth-child(3) {
+  min-width: 50px;
+}
+
+/* Tabs > Tab size / Tab spacing: the value says "Auto (36 px)", so it is
+ * a little wider; the Auto button is greyed out while Auto is on. */
+.ba-special-slider-row > .ba-special-value:has(+ .ba-button) {
+  min-width: 82px;
+}
+.ba-special-slider-row > .ba-button:disabled {
+  opacity: 0.45;
+}
+
+/* ===========================================================================
+   Arc layout (20 Nov, from zero): a copy of Arc's settings window.
+   One dark surface (no separate top bar), the eight tabs as small icons
+   with names in the title bar, short pages of rounded cards, and detail
+   pages opened from "… Settings…" buttons.
+   =========================================================================== */
+/* Title bar with the tabs (Arc: one surface, a hairline under it). */
+/* The page: a centred column of cards. */
+/* Switches: Arc's small blue switch, sliding. */
+
+/* ===========================================================================
+   Rooms layout (20 Nov, "make it new"): seven rooms in a solid sidebar with
+   a line under each name, the room's tabs across the top, quick switches as
+   tiles, a question on the left of each block and its settings on the
+   right, a live preview (Look) and plugins opened on the right.
+   =========================================================================== */
+:root[ba-rooms] #ba-titlebar-space {
+  height: 46px;
+}
+:root[ba-rooms] .ba-room-item {
+  height: auto;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ba-room-chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--ba-muted);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+  & .ba-icon {
+    width: 18px;
+    height: 18px;
+    opacity: 1;
+  }
+}
+.ba-room-item:active .ba-room-chip {
+  transform: scale(0.92);
+}
+.ba-room-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ba-room-hint {
+  font-size: 11.5px;
+  color: var(--ba-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The room's title and its tabs. */
+#ba-room-head {
+  flex: none;
+  padding: 22px 34px 0;
+  -moz-window-dragging: drag;
+}
+.ba-room-title {
+  & h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+  & p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--ba-muted);
+  }
+}
+:root[ba-rooms] #ba-content.ba-enter {
+  animation: ba-enter 0.2s ease-out;
+}
+
+/* Quick switches. */
+
+/* Blocks: the question left, the settings right. */
+.ba-blk {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 26px;
+  padding: 18px 0;
+  border-top: 1px solid var(--ba-card-line);
+}
+:root[ba-rooms] .ba-blk-wide > .ba-section-title:first-child {
+  margin-top: 0;
+}
+/* Switches (ticks look the same). */
+:root[ba-rooms] input.ba-switch {
+  &:focus-visible {
+    outline: 2px solid var(--ba-accent);
+    outline-offset: 2px;
+  }
+}
+/* Wide sections (Tab Studio, the Sidebar Screen, shortcuts…): no grey cards either. */
+:root[ba-rooms] .ba-blk-wide > .ba-card .ba-row > .ba-icon {
+  display: none;
+}
+
+/* Look > Theme: the live preview. */
+
+/* ===========================================================================
+   Command layout (20 Nov 2026, the owner's Command design): 13 rooms in a
+   side list, each room's pages as tabs, groups as framed lists with an
+   icon per setting, square switches that glow, thin sliders.
+   =========================================================================== */
+:root[ba-command] {
+  --ba-pane: light-dark(rgb(255, 255, 255), rgb(20, 20, 23));
+  --ba-panel: light-dark(rgb(255, 255, 255), rgb(20, 20, 23));
+  --ba-side: light-dark(rgb(246, 246, 248), rgb(15, 15, 18));
+  --ba-card-line: light-dark(rgb(235, 235, 240), rgb(35, 35, 41));
+  --ba-box: light-dark(rgb(244, 244, 247), rgb(28, 28, 33));
+  --ba-box-hover: light-dark(rgb(236, 236, 241), rgb(36, 36, 42));
+  --ba-muted: light-dark(rgb(111, 111, 123), rgb(141, 141, 152));
+  --ba-faint: light-dark(rgb(155, 155, 166), rgb(102, 102, 111));
+  --ba-text: light-dark(rgb(17, 17, 20), rgb(237, 237, 242));
+  --ba-accent: light-dark(rgb(107, 92, 255), rgb(139, 125, 255));
+  --ba-glow: light-dark(rgba(107, 92, 255, 0.32), rgba(139, 125, 255, 0.42));
+  --ba-accent-soft: light-dark(rgba(107, 92, 255, 0.1), rgba(139, 125, 255, 0.14));
+  --ba-field: var(--ba-box);
+  --ba-sidebar-width: 216px;
+  min-width: 480px;
+  background: var(--ba-pane);
+}
+
+/* ---- The side list ---- */
+:root[ba-command] #ba-sidebar {
+  width: var(--ba-sidebar-width);
+  padding: 0 10px 12px;
+  background: var(--ba-side);
+  border-inline-end: 1px solid var(--ba-card-line);
+  overflow: hidden;
+  transition: width 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[ba-command] .ba-search-wrap {
+  position: relative;
+  margin: 0 2px 14px;
+}
+:root[ba-command] .ba-room-item {
+  position: relative;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  color: var(--ba-muted);
+  white-space: nowrap;
+  &[selected]::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ba-accent);
+  }
+}
+:root[ba-command] .ba-room-chip {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: none !important;
+  & .ba-icon {
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+  }
+}
+:root[ba-command] .ba-room-item[selected] .ba-room-chip .ba-icon {
+  background-color: var(--ba-accent);
+}
+
+/* ---- The page head: where you are, the page, the tabs ------------------- */
+.ba-cmd-head-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.ba-cmd-head-text {
+  flex: 1;
+  min-width: 0;
+  & h1 {
+    margin: 3px 0 2px;
+    font-size: 21px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+}
+.ba-cmd-head-gap {
+  height: 2px;
+}
+:root[ba-command] #ba-content {
+  padding: 24px 32px 56px;
+  /* 2 Dec 2026: the window is 1180 x 960, and the pages use the room. */
+  & > * {
+    max-width: 880px;
+  }
+}
+
+/* ---- Groups: a small heading over a framed list ---- */
+.ba-cmd-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 2px 8px
+}
+:root[ba-command] :is(.ba-cmd-group, .ba-blk-wide) > .ba-card {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ba-card-line);
+  border-radius: 12px;
+  background: var(--ba-panel);
+  box-shadow: none;
+  overflow: hidden;
+}
+:root[ba-command] :is(.ba-cmd-group, .ba-blk-wide) .ba-row {
+  min-height: 56px;
+  padding: 12px 16px;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+:root[ba-command] :is(.ba-cmd-group, .ba-blk-wide) .ba-card > * + * {
+  border-top: 1px solid var(--ba-card-line);
+}
+:root[ba-command] :is(.ba-cmd-group, .ba-blk-wide) .ba-row > .ba-icon {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--ba-box);
+  align-self: flex-start
+}
+:root[ba-command] .ba-row-text {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+:root[ba-command] .ba-row-label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+:root[ba-command] .ba-row-description {
+  font-size: 12.5px;
+  color: var(--ba-muted);
+}
+/* Forms: the same rows, name left and control right. */
+:root[ba-command] .ba-cmd-group :is(.ba-form-row, .ba-form-reveal[open] .ba-form-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  min-height: 52px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+}
+:root[ba-command] .ba-cmd-group .ba-form-row > :is(.ba-form-group, .ba-form-control) {
+  margin-top: 0 !important;
+  padding-top: 0;
+  text-align: start;
+}
+:root[ba-command] .ba-cmd-group .ba-form-group {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ba-text);
+  flex: 1 1 190px;
+}
+:root[ba-command] .ba-cmd-group .ba-form-row[data-kind="check"] > .ba-form-group:empty {
+  display: none;
+}
+:root[ba-command] .ba-cmd-group .ba-form-row[data-kind="check"] > .ba-form-group:not(:empty) {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ba-faint);
+}
+:root[ba-command] .ba-cmd-group .ba-form-row[data-kind="check"] > .ba-form-control {
+  flex: 1;
+}
+:root[ba-command] .ba-cmd-group .ba-check-label {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+:root[ba-command] .ba-cmd-group .ba-form-row:is([data-kind="select"], [data-kind="custom"], [data-kind="button"]) > .ba-form-control {
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+/* Wide drawings (the live preview, Tab Studio, shortcuts…) stay as they are, inside the frame. */
+:root[ba-command] .ba-blk {
+  display: block;
+  padding: 0;
+  border: none;
+}
+:root[ba-command] #ba-content > .ba-blk + .ba-blk,
+:root[ba-command] #ba-content > * + .ba-blk,
+:root[ba-command] #ba-content > .ba-layout-section + .ba-layout-section {
+  margin-top: 28px;
+}
+
+/* ---- Controls ---- */
+/* A square switch that glows when on. (Same weight as the rooms rule,
+ * and later, so it wins everywhere.) */
+:root[ba-command] :is(input.ba-switch, input.ba-check) {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    background: var(--ba-faint);
+    box-shadow: none;
+    transition: translate 0.22s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.2s;
+  }
+  &:checked::after {
+    translate: 16px 0;
+    background: white;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ba-accent);
+    outline-offset: 2px;
+  }
+}
+/* Menus */
+:root[ba-command] .ba-select {
+  appearance: none;
+  min-width: 168px;
+  max-width: 240px;
+  min-height: 30px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--ba-card-line);
+  border-radius: 8px;
+  background: var(--ba-box) url("chrome://global/skin/icons/arrow-down-12.svg") right 9px center / 10px no-repeat;
+  -moz-context-properties: fill;
+  fill: var(--ba-muted);
+  color: var(--ba-text);
+  font-size: 13px;
+}
+:root[ba-command] .ba-select::part(dropmarker),
+:root[ba-command] .ba-select > dropmarker {
+  display: none;
+}
+/* Buttons */
+:root[ba-command] .ba-button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--ba-card-line);
+  border-radius: 8px;
+  background: var(--ba-box);
+  box-shadow: none;
+  color: var(--ba-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  &:hover {
+    filter: none;
+    background: var(--ba-box-hover);
+  }
+}
+/* Sliders: a thin line, a square handle. */
+:root[ba-command] input[type="range"] {
+  accent-color: var(--ba-accent);
+  height: 22px;
+  background: none
+}
+
+/* ---- Simple: the small window, the side list folded to icons ---- */
+
+/* Narrow (Simple) window: the live preview puts its words under the
+ * picture; sliders put their value under the line when tight. */
+:root[ba-command] .ba-special-slider-row {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  & .ba-special-slider {
+    flex: 1 1 120px;
+    min-width: 120px;
+  }
+}
+
+/* Search results: one framed list, like the settings. */
+:root[ba-command] .ba-search-results {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ba-card-line);
+  border-radius: 12px;
+  background: var(--ba-panel);
+  overflow: hidden;
+  & .ba-search-result {
+    padding: 12px 16px;
+  }
+  & .ba-search-result + .ba-search-result {
+    border-top: 1px solid var(--ba-card-line);
+  }
+}
+
+/* Two or three choices side by side: one pill. */
+:root[ba-command] .ba-seg {
+  display: inline-flex;
+  padding: 3px !important;
+  border: none !important;
+  border-radius: 9px !important;
+  background: var(--ba-box) !important;
+  box-shadow: inset 0 0 0 1px var(--ba-card-line) !important;
+  gap: 0 !important;
+  & > button {
+    appearance: none;
+    min-height: 0;
+    padding: 5px 12px !important;
+    border: none !important;
+    border-radius: 6px !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--ba-muted) !important;
+    font: inherit;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  & > button[selected] {
+    background: var(--ba-pane) !important;
+    color: var(--ba-text) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18) !important;
+  }
+}
+:root[ba-command] .ba-special-end {
+  font-size: 11.5px !important;
+  color: var(--ba-faint) !important;
+  opacity: 1 !important;
+}
+
+/* Text fields */
+:root[ba-command] :is(.ba-text-input, #ba-content input[type="text"], #ba-content input[type="search"], #ba-content input[type="url"], #ba-content input[type="number"], #ba-content textarea) {
+  min-height: 30px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--ba-card-line) !important;
+  border-radius: 8px !important;
+  background-color: var(--ba-box) !important;
+  box-shadow: none !important;
+  color: var(--ba-text);
+  font-size: 13px;
+  outline: none;
+  &:focus {
+    border-color: var(--ba-accent) !important;
+    box-shadow: 0 0 0 3px var(--ba-accent-soft) !important;
+  }
+}
+:root[ba-command] #ba-content input[type="search"] {
+  padding-inline-start: 28px;
+}
+:root[ba-command] .ba-link {
+  color: var(--ba-accent) !important;
+  font-weight: 600;
+}
+/* Sliders take the whole row under their name. */
+:root[ba-command] .ba-form-row:has(.ba-special-slider-row) > .ba-form-control {
+  flex-basis: 100%;
+  margin-inline-start: 0 !important;
+  & .ba-special-slider-row {
+    width: 100%;
+  }
+  & .ba-special-slider {
+    max-width: none;
+  }
+}
+/* Rows that stack their parts top to bottom keep their name its own height. */
+/* A plugin's banner keeps its switch at the bottom right, in white. */
+/* Hidden rows (shown only when another setting is on) take no room and draw no line. */
+:root[ba-command] .ba-card > .ba-form-reveal:not([open]) {
+  border-top: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+
+/* A drop-down's description under its name in a form (the ⌘T row says which
+ * tab layout it is for). */
+.ba-form-group > .ba-form-description {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Top Bar rows that need "Glass top bar": greyed out while it is off. */
+.ba-row[ba-locked] { opacity: 0.45; filter: grayscale(0.6); }
+
+/* 6.00 recording (6 Dec 2026): a page a skin overrides (Customize >
+ * Layout, Top Bar) is off while a skin is on: a note says why, the settings
+ * fade and can't be used. 9.24 recording (17 Dec 2026): the note is a card
+ * like the setting rows (it was a tinted box whose parts stacked), and on a
+ * page where only some parts are off, those parts fade and a group that is
+ * all off says so by its title. */
+#ba-skin-lock {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 28px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--m-deep);
+  box-shadow: inset 0 0 0 1px var(--m-stroke);
+  &[hidden] {
+    display: none;
+  }
+  & > .my-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* inside a page that keeps working: under its title, like a group */
+  .my-page-head + & {
+    margin: 0 0 18px;
+  }
+}
+[my-skin-off] > * {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.my-group:has(> .my-box[my-skin-off]) > .my-group-title::after {
+  content: "Off while a skin is on";
+  margin-inline-start: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--m-soft);
+  background: var(--m-raised);
+  box-shadow: inset 0 0 0 1px var(--m-stroke);
+}
+#ba-content[ba-skin-locked] {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.2s ease;
+}
+/* Tab Look only: the preview takes the bigger share of the page. */
+
+/* 10.17 recording: Library > Text colour (Automatic, or a colour). */
+
+/* 10.21 recording: in this layout a row that slides in under another one
+   (e.g. Special page background, picture, blur) was squeezed into the
+   first third of the card (the reveal kept the old two-column grid), so
+   its control dropped under its name. It is one full-width row like the
+   rest: name left, control right. */
+:root[ba-command] .ba-cmd-group .ba-form-reveal > .ba-form-reveal-inner {
+  display: block;
+}
+
+/* 10 Dec 2026 (replace_icons recording): the plugins' drawings in the same
+   sharp line style as every other Settings icon. */
+
+/* ===========================================================================
+ * Settings window (10 Dec 2026). The approved design:
+ * design-tries/settings-window-full.html. Black window, thin strokes, green
+ * only for details; six sections on top, the logo card on the left, the
+ * section's pages in the side list, the settings on the right.
+ * Toggle = "Plain", slider = "Ruler" (number shows only while dragging).
+ * ======================================================================== */
+:root[core] {
+  /* 5.23 recording: dark mode is black again, exactly as the approved design
+     (no green tint); green stays only for the small details. */
+  --m-deep: #0e0e10;
+  --m-night: #161618;
+  --m-raised: #242427;
+  --m-lime: var(--settings-accent);
+  --m-text: #ededee;
+  --m-soft: #a1a1a6;
+  --m-faint: #6b6b70;
+  --m-line: rgba(255, 255, 255, .07);
+  --m-stroke: rgba(255, 255, 255, .09);
+  --m-press: #242427;
+  --m-press2: #2e2e32;
+  --m-tick: #3a3a3f;
+  --m-tick-big: #4a4a50;
+  --m-menu: #161618;
+  --m-on-ink: var(--settings-accent-ink);
+  --m-tg-off: #2c2c30;
+  --m-tg-knob: #8e8e93;
+  --m-tg-on: var(--m-lime);
+  --m-tg-on-knob: var(--m-on-ink);
+  --m-tg-knob-shadow: none;
+  --ba-text: var(--m-text);
+  --ba-muted: var(--m-soft);
+  --ba-faint: var(--m-faint);
+  --ba-pane: var(--m-night);
+  --ba-panel: var(--m-night);
+  --ba-card: var(--m-deep);
+  --ba-box: var(--m-deep);
+  --ba-box-hover: #131315;
+  --ba-card-line: var(--m-stroke);
+  --ba-accent: var(--m-lime);
+  --ba-glow: color-mix(in srgb, var(--m-lime) 35%, transparent);
+  --ba-accent-ink: var(--m-on-ink);
+  --ba-accent-soft: color-mix(in srgb, var(--m-lime) 14%, transparent);
+  --ba-button: var(--m-raised);
+  --ba-field: var(--m-raised);
+  --ba-hover: rgba(236, 236, 231, .05);
+  color-scheme: dark !important;
+  background: var(--m-deep) !important;
+  color: var(--m-text);
+  font-family: var(--brand-font-ui);
+}
+
+:root[core] #ba-settings {
+  display: grid !important;
+  grid-template-columns: 380px 176px minmax(0, 1fr);
+  grid-template-rows: 84px minmax(0, 1fr);
+  grid-template-areas: "top top top" "card rail main";
+  column-gap: 0;
+  padding: 0 12px 12px;
+  box-sizing: border-box;
+  background: var(--m-deep);
+}
+
+/* ---- top bar ---- */
+:root[core] #core-top {
+  grid-area: top;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  -moz-window-dragging: drag;
+}
+:root[core] #core-sections { display: flex; gap: 4px; -moz-window-dragging: no-drag; }
+:root[core] .core-sec {
+  appearance: none; border: 0; margin: 0; cursor: pointer;
+  width: 74px; height: 58px; border-radius: 10px; background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  color: var(--m-soft); font-size: 11.5px; line-height: 14px; font-weight: 500; font-family: inherit;
+  transition: background-color .15s, color .15s;
+}
+:root[core] .core-sec:hover { background: rgba(236, 236, 231, .06); color: var(--m-text); }
+:root[core] .core-sec[aria-selected="true"] { background: var(--m-raised); color: var(--m-text); box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .core-sec[aria-selected="true"] .core-i { color: var(--m-lime); }
+:root[core] .core-i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+:root[core] .core-top-end { justify-self: end; -moz-window-dragging: no-drag; }
+:root[core] .core-top-end .ba-search-wrap { margin: 0 !important; padding: 0 !important; }
+:root[core] #ba-search {
+  width: 230px !important; height: 32px !important; margin: 0 !important; padding: 0 12px !important;
+  border-radius: 999px !important; border: 0 !important; background: var(--m-night) !important;
+  box-shadow: inset 0 0 0 1px var(--m-stroke) !important; color: var(--m-text) !important;
+}
+
+/* ---- logo card ---- */
+:root[core] #core-card {
+  grid-area: card; margin-right: 12px; min-height: 0;
+  background: var(--m-night); box-shadow: inset 0 0 0 1px var(--m-stroke); border-radius: 14px;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+:root[core] .core-stage { flex: 1; min-height: 0; position: relative; }
+:root[core] #core-mark { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+:root[core] .core-word { display: flex; align-items: center; gap: 10px; }
+:root[core] .core-word b {line-height: 1; font-weight: 700; letter-spacing: .04em; }
+:root[core] .core-brand p { margin: 8px 0 0; color: var(--m-soft);}
+:root[core] .core-facts { margin: 0 12px 12px; border-radius: 10px; background: var(--m-deep); box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .core-fact { display: flex; justify-content: space-between; gap: 10px;border-top: 1px solid var(--m-line);}
+:root[core] .core-fact:first-child { border-top: 0; }
+:root[core] .core-fact span { color: var(--m-faint); }
+:root[core] .core-fact b { font-weight: 500; text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[core] .core-btn {
+  appearance: none; margin: 0 12px 12px;border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--m-raised); box-shadow: inset 0 0 0 1px var(--m-stroke); color: var(--m-text);
+  font-size: 13px; font-weight: 500; font-family: inherit;
+}
+:root[core] .core-btn:hover { background: var(--m-press); }
+
+/* ---- side list (the section's pages) ---- */
+:root[core] #ba-sidebar {
+  grid-area: rail; width: auto !important;min-height: 0;
+  appearance: none !important; background: var(--m-night) !important;
+  border: 0 !important; border-right: 1px solid var(--m-line) !important;
+  border-radius: 14px 0 0 14px; box-shadow: inset 1px 0 0 var(--m-stroke), inset 0 1px 0 var(--m-stroke), inset 0 -1px 0 var(--m-stroke);
+  -moz-window-dragging: no-drag; display: flex; flex-direction: column;
+}
+:root[core] #ba-titlebar-space { display: none !important; }
+:root[core] .core-cap { font: 400 11px/16px "SF Mono", ui-monospace, Menlo, monospace; color: var(--m-faint); }
+:root[core] .core-rail-title { margin: 2px 0 0;font-weight: 600; color: var(--m-text); }
+:root[core] #ba-nav { padding: 0 !important; margin: 0 !important; overflow: auto; }
+:root[core] #ba-nav .ba-room-item[core-off] { display: none !important; }
+:root[core] #ba-nav .ba-room-item {
+  display: flex !important; align-items: center;margin: 0 0 2px !important;
+  border-radius: 10px !important; background: transparent !important; color: var(--m-soft) !important; min-height: 0 !important; box-shadow: none !important;
+}
+:root[core] #ba-nav .ba-room-item:hover { background: rgba(236, 236, 231, .05) !important; color: var(--m-text) !important; }
+:root[core] #ba-nav .ba-room-item[selected] { background: var(--m-raised) !important; color: var(--m-text) !important; box-shadow: inset 0 0 0 1px var(--m-stroke) !important; }
+:root[core] #ba-nav .ba-room-item[selected] .ba-room-chip { color: var(--m-lime) !important; }
+:root[core] #ba-nav .ba-room-chip { background: none !important; box-shadow: none !important; width: auto !important; height: auto !important; }
+:root[core] #ba-nav .ba-room-hint { display: none !important; }
+:root[core] #ba-nav .ba-room-name {line-height: 18px !important; font-weight: 500 !important; }
+:root[core] .core-note { margin-top: auto;font-size: 11px; line-height: 16px; color: var(--m-faint); }
+
+/* ---- settings panel ---- */
+:root[core] #ba-main {
+  grid-area: main; min-height: 0; min-width: 0; background: var(--m-night) !important;
+  border-radius: 0 14px 14px 0; box-shadow: inset -1px 0 0 var(--m-stroke), inset 0 1px 0 var(--m-stroke), inset 0 -1px 0 var(--m-stroke);
+  overflow: hidden;
+}
+:root[core] #ba-content { background: transparent !important; scrollbar-color: var(--m-raised) transparent; }
+:root[ba-command] .ba-memory-row { border: 1px solid !important; border-radius: 12px !important; background: var(--ba-panel) !important; box-shadow: none !important; }
+:root[core] .ba-row { border-color: var(--m-line) !important; }
+:root[core] .ba-row-description { color: var(--m-soft) !important; }
+:root[core] .ba-icon { color: var(--m-soft); }
+/* 9.21 recording: the Folders previews follow you while you scroll. */
+:root[ba-command] .ba-fcz-stage {
+  position: sticky;
+  top: -24px;
+  z-index: 4;
+  margin-top: -12px;
+  min-height: 194px;
+  border-top: 24px solid var(--ba-pane);
+  border-radius: 0 0 12px 12px;
+  background-clip: padding-box;
+  box-shadow: 0 12px 18px -12px rgba(0, 0, 0, 0.35);
+}
+
+/* Toggle: "Plain" — the ONE toggle design. Every switch in Settings uses
+ * it: .my-toggle buttons, .ba-switch / .ba-tb-switch inputs and the
+ * checkboxes older pages draw as switches (.ba-blk-a .ba-check). Change the
+ * --m-tg-* colours in :root[core] (or [core-light]) to restyle all. */
+:root[core] :where(.my-toggle, input.ba-switch, input.ba-tb-switch) {
+  appearance: none !important; position: relative; flex: none; cursor: pointer;
+  width: 38px !important; height: 22px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 7px !important;
+  background: var(--m-tg-off) !important; box-shadow: inset 0 0 0 1px var(--m-stroke) !important;
+  transition: background-color .2s !important;
+}
+:root[core] :where(input.ba-switch, input.ba-tb-switch)::before,
+:root[core] :where(.my-toggle)::after {
+  content: "" !important; display: block !important; position: absolute; top: 3px !important; left: 3px !important; width: 16px !important; height: 16px !important;
+  border-radius: 5px !important; background: var(--m-tg-knob) !important; box-shadow: var(--m-tg-knob-shadow) !important; translate: 0 0;
+  transition: translate .22s ease, background-color .2s !important;
+}
+:root[core] :is(input.ba-switch, input.ba-tb-switch)::after { content: none !important; display: none !important; }
+:root[core] :is(input.ba-switch, input.ba-tb-switch):checked,
+:root[core] .my-toggle.on { background: var(--m-tg-on) !important; box-shadow: none !important; }
+:root[core] :is(input.ba-switch, input.ba-tb-switch):checked::before,
+:root[core] .my-toggle.on::after { translate: 16px 0 !important; background: var(--m-tg-on-knob) !important; box-shadow: var(--m-tg-knob-shadow) !important; }
+
+/* Slider: "Ruler". Ticks; the part up to the value is green; a tall white
+ * capsule handle; the number floats above the handle only while dragging. */
+:root[core] .core-range { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; --f: 0; }
+:root[core] .core-range > input[type="range"] {
+  appearance: none !important; width: 100%; height: 28px; margin: 0; background: transparent !important; cursor: pointer;
+}
+:root[core] .core-range::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 12px; margin-top: -6px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--m-tick) 0 2px, transparent 2px 7px) bottom / 100% 6px no-repeat,
+              repeating-linear-gradient(90deg, var(--m-tick-big) 0 2px, transparent 2px 35px) bottom / 100% 12px no-repeat;
+}
+:root[core] .core-range > input[type="range"] { position: relative; z-index: 1; }
+:root[core] .core-tip {
+  position: absolute; z-index: 2; top: -16px; left: calc(5px + var(--f) * (100% - 10px));
+  transform: translateX(-50%) translateY(4px); opacity: 0; pointer-events: none;
+  padding: 1px 6px; border-radius: 5px; white-space: nowrap;
+  font: 600 10.5px/16px "SF Mono", ui-monospace, Menlo, monospace; color: var(--m-on-ink); background: var(--m-lime);
+  transition: opacity .15s, transform .15s;
+}
+:root[core] .core-range[moving] .core-tip { opacity: 1; transform: translateX(-50%); }
+
+/* 9.35 recording: the window buttons, a wider card, an icon box on every row. */
+:root[core] .core-top-gap { display: flex; align-items: center; align-self: start; padding: 18px 0 0 8px; }
+:root[core] .core-brand { padding: 0 24px 18px; }
+:root[core] .core-word b { font-size: 26px; }
+:root[core] .core-smallmark { width: 26px; height: 26px; color: var(--core-logo); }
+:root[core] .core-brand p { font-size: 13.5px; }
+:root[core] .core-fact { padding: 11px 16px; font-size: 13px; }
+:root[core] .core-btn { height: 38px; }
+:root[core] #ba-content .ba-row > .ba-icon {
+  width: 32px !important; height: 32px !important; border-radius: 9px !important; flex: none;
+  background: var(--m-raised) !important; box-shadow: inset 0 0 0 1px var(--m-stroke) !important;
+  color: var(--m-soft) !important; opacity: 1 !important; mask: none !important;
+}
+:root[core] #ba-content .ba-row > .ba-icon::after { inset: 8px !important; background-color: var(--m-soft) !important; }
+:root[core] #ba-content .ba-row > .ba-icon.core-auto-icon::after { opacity: .7; }
+
+/* 9.43 recording: a narrower page list with smaller items; a softer toggle. */
+:root[core] #ba-sidebar { padding: 18px 8px !important; }
+:root[core] #core-rail-head { padding: 0 8px 12px; }
+:root[core] .core-rail-title { font-size: 17px; line-height: 24px; }
+:root[core] #ba-nav .ba-room-item { padding: 6px 8px !important; gap: 8px; }
+:root[core] #ba-nav .ba-room-name { font-size: 12.5px !important; }
+:root[core] .core-note { padding: 12px 8px 0; }
+
+/* 9.53 recording: every group of settings sits in one black box with a
+ * full stroke, under a plain small heading (as in the design). */
+:root[core] #ba-content .ba-card {
+  background: var(--m-deep) !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 0 0 1px var(--m-stroke) !important;
+  overflow: hidden;
+}
+:root[core] #ba-content .ba-cmd-group { margin-bottom: 22px !important; }
+:root[core] #ba-content .ba-cmd-group-head { padding: 0 2px !important; margin: 0 0 8px !important; cursor: default; display: flex; align-items: baseline; gap: 8px; }
+:root[core] #ba-content .ba-cmd-group-head h2 {
+  text-transform: none; letter-spacing: 0 !important; margin: 0 !important;
+  font-size: 13px !important; font-weight: 500 !important; color: var(--m-soft) !important;
+}
+:root[core] #ba-content .ba-cmd-group-head p { margin: 0 !important; font-size: 12px !important; color: var(--m-faint) !important; }
+:root[core] #ba-content .ba-cmd-group-head::after { content: none !important; display: none !important; }
+
+/* ===== 9.59 recording: the browser rows, drawn fresh (coreBuildSection). ===== */
+:root[core] #ba-header,
+:root[core] #ba-room-head .ba-cmd-head-gap { display: none !important; }
+:root[core] #ba-room-head { border: 0 !important; box-shadow: none !important; padding: 24px 32px 6px !important; margin: 0 !important; }
+:root[core] #ba-room-head .ba-cmd-crumb { font: 400 11px/16px "SF Mono", ui-monospace, Menlo, monospace !important; color: var(--m-faint) !important; text-transform: none; letter-spacing: 0; margin: 0 0 2px !important; }
+:root[core] #ba-room-head h1 { font-size: 26px !important; line-height: 34px !important; font-weight: 600 !important; margin: 0 !important; }
+:root[core] #ba-room-head p { margin: 2px 0 0 !important; font-size: 13.5px !important; color: var(--m-soft) !important; }
+:root[core] #ba-content { padding: 18px 32px 40px !important; }
+:root[core] #ba-content > .ba-enter { display: block !important; max-width: 820px; }
+
+:root[core] .m-group { margin: 0 0 22px; }
+:root[core] .m-head { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 8px; }
+:root[core] .m-head h4 { margin: 0; font-size: 13px; font-weight: 500; color: var(--m-soft); }
+:root[core] .m-head span { font-size: 12px; color: var(--m-faint); }
+:root[core] .m-box { background: var(--m-deep); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--m-stroke); overflow: hidden; }
+:root[core] .m-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 36px; }
+:root[core] .m-row + .m-row { box-shadow: inset 0 1px 0 var(--m-line); }
+:root[core] .m-row[hidden] { display: none !important; }
+:root[core] .m-row.m-click { cursor: default; }
+:root[core] .m-ic { position: relative; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--m-raised); box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .m-ic::after { content: ""; position: absolute; inset: 8px; background: var(--m-soft); mask: var(--ba-icon) center / contain no-repeat; }
+:root[core] .m-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+:root[core] .m-text b { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--m-text); }
+:root[core] .m-desc { font-size: 12.5px !important; line-height: 18px !important; color: var(--m-soft) !important; margin: 0 !important; }
+:root[core] .m-ctl { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; max-width: 58%; flex-wrap: wrap; }
+:root[core] .m-ctl:has(.core-range) { width: 260px; flex-wrap: nowrap; }
+:root[core] .m-ctl > * { margin: 0 !important; }
+:root[core] .m-row-wide { display: block; padding: 14px 16px; }
+:root[core] .m-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+:root[core] .m-note { margin: 8px 2px 0; font-size: 12px; color: var(--m-faint); }
+:root[core] .m-intro { margin: 0 2px 18px; font-size: 13px; color: var(--m-soft); }
+:root[core] .m-free { margin: 0 0 22px; }
+:root[core] .m-box .ba-seg, :root[core] .m-ctl .ba-seg { background: var(--m-night) !important; border-radius: 10px !important; box-shadow: inset 0 0 0 1px var(--m-stroke) !important; }
+:root[core] .m-ctl .ba-button, :root[core] .m-foot .ba-button { background: var(--m-raised) !important; border: 0 !important; box-shadow: inset 0 0 0 1px var(--m-stroke) !important; border-radius: 9px !important; color: var(--m-text) !important; }
+:root[core] .m-free :is(h2, h3, .ba-section-title) {
+  text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; font-weight: 500 !important;
+  color: var(--m-soft) !important; margin: 18px 2px 8px !important; padding: 0 !important;
+}
+:root[core] .m-free :is(p) { line-height: 18px; }
+:root[core] .m-free .ba-cmd-group + .ba-cmd-group, :root[core] .m-free .ba-blk + .ba-blk { margin-top: 22px !important; }
+
+/* ===========================================================================
+ * The browser pages written from zero (my-*). Only these rules draw them.
+ * ======================================================================== */
+:root[core] #ba-main[my-page] #ba-room-head { display: none !important; }
+:root[core] #ba-main[my-page] #ba-content { padding: 0 !important; }
+:root[core] .my-page { padding: 26px 32px 40px; max-width: 780px; box-sizing: border-box; }
+:root[core] .my-crumb { font: 400 11px/16px "SF Mono", ui-monospace, Menlo, monospace; color: var(--m-faint); margin: 0 0 4px; }
+:root[core] .my-page-head h1 { margin: 0; font-size: 26px; line-height: 34px; font-weight: 600; color: var(--m-text); }
+:root[core] .my-page-head p { margin: 4px 0 0; font-size: 13.5px; line-height: 20px; color: var(--m-soft); }
+:root[core] .my-group-title { margin: 0 0 8px 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--m-soft); }
+:root[core] .my-box { background: var(--m-deep); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .my-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 36px; }
+:root[core] .my-row:not([hidden]) ~ .my-row:not([hidden]) { box-shadow: inset 0 1px 0 var(--m-line); }
+:root[core] .my-ic { position: relative; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--m-raised); box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .my-ic::after { content: ""; position: absolute; inset: 8px; background: var(--m-soft); mask: var(--ic) center / contain no-repeat; }
+:root[core] .my-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+:root[core] .my-name { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--m-text); }
+:root[core] .my-desc { font-size: 12.5px; line-height: 18px; color: var(--m-soft); }
+:root[core] .my-ctl { flex: none; display: flex; align-items: center; gap: 8px; }
+
+:root[core] .my-toggle:focus-visible, :root[core] .my-select:focus-visible, :root[core] .my-btn:focus-visible, :root[core] .my-slider:focus-visible { outline: 2px solid var(--m-lime); outline-offset: 2px; }
+
+/* menu */
+:root[core] .my-select { appearance: none; display: inline-flex; align-items: center; gap: 10px; height: 30px; min-width: 150px; padding: 0 10px 0 12px; margin: 0; border: 0; border-radius: 9px; cursor: pointer;
+  background: var(--m-raised); box-shadow: inset 0 0 0 1px var(--m-stroke); color: var(--m-text); font: inherit; font-size: 13px; }
+:root[core] .my-select:hover { background: var(--m-press); }
+:root[core] .my-select-label { flex: 1; text-align: start; white-space: nowrap; }
+:root[core] .my-chev { width: 7px; height: 7px; margin-top: -4px; border-right: 1.5px solid var(--m-soft); border-bottom: 1.5px solid var(--m-soft); transform: rotate(45deg); }
+:root[core] .my-menu { position: fixed; z-index: 100; padding: 5px; border-radius: 12px; background: var(--m-menu); box-shadow: inset 0 0 0 1px var(--m-stroke), 0 14px 36px rgba(0, 0, 0, .55); display: flex; flex-direction: column; gap: 1px; box-sizing: border-box; max-height: min(420px, calc(100vh - 16px)); overflow-y: auto; scrollbar-width: none; }
+:root[core] .my-menu-item { appearance: none; flex: none; display: flex; align-items: center; height: 30px; padding: 0 10px; margin: 0; border: 0; border-radius: 8px; background: transparent; color: var(--m-text); font: inherit; font-size: 13px; text-align: start; cursor: pointer; }
+:root[core] .my-menu-item[hidden] { display: none; }
+:root[core] .my-menu-item:hover { background: var(--m-raised); }
+:root[core] .my-menu-item > span:first-child { margin-inline-end: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:root[core] .my-menu-sample { flex: none; padding-inline-start: 12px; font-size: 16px; color: var(--m-soft); }
+:root[core] .my-menu-search ~ .my-menu-item { scroll-margin: 42px 0 6px; }
+:root[core] .my-menu-search ~ .my-menu-item[aria-selected="true"] { background: var(--m-raised); }
+:root[core] .my-menu-search { position: sticky; top: 0; z-index: 1; flex: none; height: 32px; margin-bottom: 4px; background: var(--m-menu); }
+:root[core] .my-menu-item[aria-selected="true"]::after { content: ""; flex: none; margin-inline-start: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--m-lime); }
+
+/* button */
+:root[core] .my-btn { appearance: none; height: 30px; padding: 0 14px; margin: 0; border: 0; border-radius: 9px; cursor: pointer; white-space: nowrap;
+  background: var(--m-raised); box-shadow: inset 0 0 0 1px var(--m-stroke); color: var(--m-text); font: inherit; font-size: 13px; font-weight: 500; }
+:root[core] .my-btn:hover { background: var(--m-press); }
+:root[core] .my-btn.primary { background: var(--m-lime); color: var(--m-on-ink); box-shadow: none; }
+
+/* ruler slider */
+:root[core] .my-slider { position: relative; width: 220px; height: 36px; flex: none; cursor: pointer; user-select: none; outline-offset: 4px; }
+:root[core] .my-ruler { position: absolute; left: 0; right: 0; top: 11px; height: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+:root[core] .my-ruler i { width: 2px; height: 6px; border-radius: 1px; background: var(--m-tick); }
+:root[core] .my-ruler i:nth-child(5n+1) { height: 12px; background: var(--m-tick-big); }
+:root[core] .my-ruler i.lit { background: var(--m-lime); }
+:root[core] .my-handle { position: absolute; top: 5px; width: 10px; height: 26px; margin-left: -5px; border-radius: 5px; background: var(--m-text); box-shadow: 0 0 0 3px var(--m-deep), 0 0 0 4px var(--m-stroke); }
+:root[core] .my-tip { position: absolute; top: -27px; transform: translateX(-50%) translateY(4px); opacity: 0; pointer-events: none; padding: 1px 6px; border-radius: 5px; white-space: nowrap;
+  font: 600 10.5px/16px "SF Mono", ui-monospace, Menlo, monospace; color: var(--m-on-ink); background: var(--m-lime); transition: opacity .15s, transform .15s; }
+:root[core] .my-slider.moving .my-tip { opacity: 1; transform: translateX(-50%); }
+:root[core] .my-seg[hidden] { display: none; }
+:root[core] .my-seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--m-raised); box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .my-seg button { appearance: none; height: 26px; padding: 0 12px; margin: 0; border: 0; border-radius: 7px; background: transparent; color: var(--m-soft); font: inherit; font-size: 12.5px; cursor: pointer; }
+:root[core] .my-seg button[on] { background: var(--m-press2); color: var(--m-text); }
+
+/* ===== 10.25 recording: one style for every Appearance page ===== */
+/* Styles fits with no scrolling. */
+:root[core] .my-page { padding-top: 20px; }
+:root[core] .my-page-head { margin-bottom: 18px; }
+:root[core] .my-group { margin-bottom: 18px; }
+
+/* Sliders: the number shows above the handle while dragging (ruler tip),
+ * not in a box beside it. */
+:root[core] #ba-content .ba-special-value { display: none !important; }
+
+/* Menus (old drop-downs) look like the new menu button. */
+:root[core] #ba-content menulist.ba-select { height: 30px !important; min-width: 150px; border-radius: 9px !important; background: var(--m-raised) !important; box-shadow: inset 0 0 0 1px var(--m-stroke) !important; border: 0 !important; color: var(--m-text) !important; font-size: 13px !important; }
+/* No empty gap when the first block of a page is hidden (Tab Look). */
+:root[core] #ba-content > .ba-layout-section[hidden]:first-child + .ba-layout-section { margin-top: 0 !important; }
+:root[core] .my-btn[on] { box-shadow: inset 0 0 0 1.5px var(--m-lime); }
+/* Preset cards (square, rounded) with a small drawing. */
+:root[core] .my-row-block { display: block; }
+/* Tab Look (11 Dec 2026) */
+:root[core] .my-row[my-locked] .my-ctl { opacity: .4; }
+:root[core] .my-input[invalid] { box-shadow: inset 0 0 0 1.5px #e5484d; }
+:root[core] .my-row .my-ctl:empty { display: none; }
+/* Tools section */
+:root[core] .my-ic[picture]::after { inset: 6px; background: var(--ic) center / contain no-repeat; mask: none; }
+:root[core] .my-note { margin: 8px 4px 0; color: var(--m-soft); font-size: 12px; line-height: 1.45; }
+:root[core] .my-note:empty { display: none; }
+:root[core] .my-note-inline { color: var(--m-soft); font-size: 12px; }
+:root[core] .my-legacy { padding: 10px 14px; }
+:root[core] .my-legacy > .ba-row, :root[core] .my-legacy .ba-card {   margin: 0 !important; padding-inline: 0 !important; }
+:root[core] .my-legacy .ba-section-title { margin: 2px 0 8px !important; font-size: 12px !important; color: var(--m-soft) !important; }
+
+/* ===========================================================================
+ * The browser light mode (11 Dec 2026). Same layout as dark (side list and page
+ * joined by a line), only the colours change. On when Theme = Light, or
+ * Automatic with macOS in light ([core-light], set by applyTheme).
+ * ======================================================================== */
+:root[core][core-light] {
+  --m-deep: var(--brand-paper);
+  --m-night: var(--brand-white);
+  --m-raised: var(--brand-white);
+  --m-text: var(--brand-deep);
+  --m-soft: var(--brand-moss);
+  --m-faint: var(--brand-moss);
+  --m-line: rgba(0, 0, 0, .07);
+  --m-stroke: rgba(0, 0, 0, .10);
+  --m-on: var(--brand-lime);
+  --m-hover: rgba(0, 0, 0, .045);
+  --m-press: var(--brand-paper);
+  --m-press2: var(--brand-paper);
+  --m-tick: var(--brand-sage);
+  --m-tick-big: var(--brand-moss);
+  --m-menu: var(--brand-white);
+  --m-tg-off: var(--brand-sage);
+  --m-tg-knob: var(--brand-white);
+  --m-tg-knob-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  --ba-box-hover: #e2e2df;
+  --ba-hover: var(--m-hover);
+  color-scheme: light !important;
+}
+/* boxes are white on the light page */
+:root[core][core-light] :is(.m-box, .my-box, .ba-card, .core-facts) { background: #ffffff !important; }
+:root[core][core-light] #ba-content .ba-card { background: #ffffff !important; }
+:root[core][core-light] :is(.core-sec:hover, #ba-nav .ba-room-item:hover) { background: var(--m-hover) !important; }
+:root[core][core-light] :is(.core-sec[aria-selected="true"], #ba-nav .ba-room-item[selected]) { background: #ffffff !important; box-shadow: inset 0 0 0 1px var(--m-stroke), 0 1px 2px rgba(0, 0, 0, .05) !important; }
+:root[core][core-light] #ba-search { background: #ffffff !important; }
+:root[core][core-light] .m-ic { background: var(--m-deep); }
+
+/* menus, segments, cards */
+:root[core][core-light] .my-menu { background: #ffffff; box-shadow: inset 0 0 0 1px var(--m-stroke), 0 14px 36px rgba(0, 0, 0, .14); }
+:root[core][core-light] .my-seg button[on] { background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+
+:root[core] .my-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The logo keeps MYRA's lime. */
+:root[core] #core-card { --core-logo: rgb(216, 245, 148); }
+:root[core][core-light] #core-card { --core-logo: rgb(61, 83, 58); }
+:root[core] #core-mark { color: var(--core-logo); }
+
+/* ---- 2.14 / 2.23 recordings: the card's stamp look ----
+   The whole card is the stamp: punched edges, a picture in the middle and
+   the facts written the stamp's way. */
+:root[core] #core-card { position: relative; transition: background-color .3s, box-shadow .3s; }
+:root[core] .core-card-tools {
+  /* the same spot in both looks (2.32 recording): inside the stamp's picture */
+  position: absolute; top: 22px; right: 22px; z-index: 3; display: flex; gap: 6px;
+  opacity: 0; transition: opacity .18s;
+}
+:root[core] #core-card:hover .core-card-tools, :root[core] .core-card-tools:focus-within { opacity: 1; }
+:root[core] .core-card-tool {
+  appearance: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; color: #1d1f24;
+  background: rgb(255 255 255 / .82); backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 2px 6px rgb(0 0 0 / .12);
+  transition: background-color .15s, transform .15s;
+}
+:root[core] .core-card-tool:hover { background: #fff; transform: scale(1.06); }
+:root[core] .core-card-tool:active { transform: scale(.96); }
+:root[core] .core-card-tool .core-i { width: 15px; height: 15px; stroke-width: 1.9; }
+:root[core][core-card-look="mark"] :is(.core-card-picture, .core-stamp) { display: none; }
+:root[core]:not([core-card-look="mark"]) #core-card > :not(.core-stamp, .core-card-tools) { display: none; }
+:root[core]:not([core-card-look="mark"]) #core-card { background: transparent; box-shadow: none; border-radius: 0; }
+/* the edge's shadow sits on the card: on the stamp itself its mask cut it off */
+:root[core][core-card-look="stamp"] #core-card {
+  filter: drop-shadow(0 0 .6px rgb(40 30 20 / .35)) drop-shadow(0 3px 10px rgb(40 30 20 / .10));
+}
+
+:root[core][core-card-look="stamp"] .core-stamp {
+  --r: 5px; --ink: var(--brand-deep); --red: var(--brand-forest);
+  position: absolute; inset: 0; z-index: 2; box-sizing: border-box;
+  padding: calc(var(--r) * 3) calc(var(--r) * 3) calc(var(--r) * 3.2);
+  display: flex; flex-direction: column; background: #fbf8f1; color: var(--ink);
+  font-family: ui-serif, "New York", Georgia, serif;
+  mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - var(--r) * 3) calc(100% - var(--r) * 3);
+}
+:root[core][core-card-look="stamp"] .core-stamp-pic { position: relative; flex: 1; min-height: 120px; overflow: hidden; background: #94aed3; }
+:root[core] .core-stamp-pic::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(170px circle at var(--lx, 50%) var(--ly, 50%), rgb(255 255 255 / .32), rgb(255 255 255 / .1) 45%, transparent 75%);
+}
+:root[core] .core-stamp-pic:hover::after { opacity: 1; }
+:root[core] .core-stamp-scene, :root[core] .core-stamp-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+:root[core][core-card-look="stamp"] .core-stamp-date {
+  position: absolute; top: 18px; left: 20px; display: flex; flex-direction: column;
+  font: 500 16px/1.05 ui-serif, "New York", Georgia, serif; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .12);
+}
+:root[core][core-card-look="stamp"] .core-stamp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 16px 4px 12px; }
+:root[core][core-card-look="stamp"] .core-stamp-name { display: flex; flex-direction: column; min-width: 0; }
+:root[core][core-card-look="stamp"] .core-stamp-name b { font-size: 30px; font-weight: 700; line-height: 1.05; }
+:root[core][core-card-look="stamp"] .core-stamp-name span { font: 400 13px/1.5 -apple-system, system-ui, sans-serif; color: var(--red); letter-spacing: .02em; }
+:root[core][core-card-look="stamp"] .core-stamp-sign { display: flex; flex-direction: column; align-items: flex-end; font-size: 17px; font-weight: 600; line-height: 1.05; padding-bottom: 4px; }
+:root[core][core-card-look="stamp"] .core-stamp-sign b { font-weight: 600; white-space: nowrap; }
+:root[core][core-card-look="stamp"] .core-stamp-facts { border-top: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent); margin: 0 4px; }
+:root[core][core-card-look="stamp"] .core-stamp-fact {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+}
+:root[core][core-card-look="stamp"] .core-stamp-fact span { font: 500 10.5px/1 -apple-system, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--red); flex: none; }
+:root[core][core-card-look="stamp"] .core-stamp-fact b { font-size: 14px; font-weight: 600; text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[core][core-card-look="stamp"] .core-stamp-btn {
+  appearance: none; margin: 14px 4px 0; height: 36px; border-radius: 8px; cursor: pointer;
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+  font: 600 14px ui-serif, "New York", Georgia, serif;
+}
+:root[core][core-card-look="stamp"] .core-stamp-btn:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+
+/* 2.38 recording: the click's ripple (light on the picture, ink on paper) */
+:root[core] .core-stamp-ripple {
+  position: absolute; z-index: 4; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgb(255 255 255 / .55), rgb(255 255 255 / .18) 45%, transparent 70%);
+}
+:root[core] .core-stamp-ripple[paper] { background: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent), color-mix(in srgb, var(--ink) 6%, transparent) 45%, transparent 70%); }
+
+/* Glass look (14 Dec 2026, from the card the owner sent): the picture fills
+   a rounded card inside a soft see-through frame; the name, a line and the
+   facts sit over the bottom of the picture, the facts as small glass chips. */
+:root[core][core-card-look="glass"] .core-stamp {
+  position: absolute; inset: 0; z-index: 2; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+  padding: 30px 28px 28px; border-radius: 36px; overflow: hidden; color: #fff;
+  background: rgb(255 255 255 / .10); backdrop-filter: blur(24px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), 0 18px 40px rgb(0 0 0 / .28);
+  font-family: -apple-system, system-ui, sans-serif;
+}
+:root[core][core-card-look="glass"] .core-stamp-pic { position: absolute; inset: 12px; z-index: 0; border-radius: 26px; overflow: hidden; background: #3b3a36; }
+:root[core][core-card-look="glass"] .core-stamp-pic::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 35%, rgb(0 0 0 / .35) 60%, rgb(0 0 0 / .72));
+}
+:root[core][core-card-look="glass"] .core-stamp-date { display: none; }
+:root[core][core-card-look="glass"] :is(.core-stamp-head, .core-stamp-facts, .core-stamp-btn) { position: relative; z-index: 1; }
+:root[core][core-card-look="glass"] .core-stamp-head { display: flex; flex-direction: column; gap: 8px; }
+:root[core][core-card-look="glass"] .core-stamp-name { display: flex; flex-direction: column; gap: 2px; }
+:root[core][core-card-look="glass"] .core-stamp-name b { font-size: 30px; font-weight: 600; line-height: 1.1; }
+:root[core][core-card-look="glass"] .core-stamp-name span { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: rgb(255 255 255 / .6); }
+:root[core][core-card-look="glass"] .core-stamp-sign { display: flex; gap: 5px; font-size: 15px; line-height: 1.4; color: rgb(255 255 255 / .88); }
+:root[core][core-card-look="glass"] .core-stamp-sign b { font-weight: 400; }
+:root[core][core-card-look="glass"] .core-stamp-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+:root[core][core-card-look="glass"] .core-stamp-fact {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 6px 10px; border-radius: 9px;
+  background: rgb(255 255 255 / .14); backdrop-filter: blur(10px); font-size: 12.5px;
+}
+:root[core][core-card-look="glass"] .core-stamp-fact span { color: rgb(255 255 255 / .6); flex: none; }
+:root[core][core-card-look="glass"] .core-stamp-fact b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[core][core-card-look="glass"] .core-stamp-btn {
+  appearance: none; height: 36px; border: 0; border-radius: 11px; cursor: pointer; color: #fff;
+  background: rgb(255 255 255 / .18); backdrop-filter: blur(10px); font: 600 13.5px -apple-system, system-ui, sans-serif;
+}
+:root[core][core-card-look="glass"] .core-stamp-btn:hover { background: rgb(255 255 255 / .26); }

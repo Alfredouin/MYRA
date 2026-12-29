@@ -1,0 +1,106 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+- name: zen.view.sidebar-expanded.max-width
+  value: 500
+
+- name: zen.view.mac.show-three-dot-menu
+  value: false
+  condition: "defined(XP_MACOSX)"
+
+# 2 Dec 2026: the red, yellow and green buttons keep their colours,
+# like every Mac app (macOS itself greys them in inactive windows and with
+# the Graphite accent).
+- name: zen.widget.mac.mono-window-controls
+  value: false
+  condition: "defined(XP_MACOSX)"
+
+- name: zen.view.use-single-toolbar
+  value: false  # The browser: Dia-style top bar inside the page
+
+- name: zen.view.sidebar-expanded
+  value: true
+
+- name: zen.view.experimental-force-window-controls-left
+  value: false
+
+- name: zen.view.hide-window-controls
+  value: true
+
+- name: zen.view.experimental-no-window-controls
+  value: false
+
+- name: zen.view.grey-out-inactive-windows
+  cpptype: bool
+  value: false
+  mirror: always
+  type: static
+
+# the New Tab button sits after the last tab.
+- name: zen.view.show-newtab-button-top
+  value: false
+
+- name: zen.view.show-scroll-to-selected-tab
+  value: true
+
+- name: zen.view.window.scheme
+  value: 2
+
+- name: zen.view.context-menu.refresh
+  value: "@IS_TWILIGHT@"
+
+- name: zen.view.drag-window-from-content
+  value: true
+
+- name: zen.view.drag-window-from-content.height-percentage
+  value: 5
+
+- name: zen.view.borderless-fullscreen
+  value: true
+
+- name: zen.view.shift-down-site-on-hover
+  value: false
+
+- name: zen.view.show-clear-tabs-button
+  value: true
+
+- name: zen.view.draggable-sidebar
+  value: true
+
+- name: zen.view.overflow-webext-toolbar
+  value: true
+
+- name: zen.view.overflow-webext-toolbar-threshold
+  value: 55
+
+- name: zen.view.enable-loading-indicator
+  value: true
+
+# hide every scroll bar (Settings > Appearance).
+- name: core.view.hide-scrollbars
+  value: false
+
+# how Settings looks: "window" (Studio, its own window) or "workspace" (a tab).
+- name: core.settings.look
+  value: workspace
+
+# open MYRA's own settings, not Firefox's.
+- name: core.settings.window
+  value: true
+
+# the top bar takes the website's own colour (like Dia).
+- name: core.view.match-site-color
+  value: true
+
+# always show the "Add to Essentials" box while Essentials are empty.
+- name: core.essentials.always-show-promo
+  value: true
+
+# Settings: the card on the left, "mark" (the turning mark) or "stamp"
+# (2.14 recording), and the stamp's own picture (a file in the profile).
+- name: core.settings.card-look
+  value: mark
+
+- name: core.settings.card-picture
+  value: ""

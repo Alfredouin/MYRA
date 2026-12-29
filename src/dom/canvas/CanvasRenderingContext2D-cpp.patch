@@ -1,0 +1,14 @@
+diff --git a/dom/canvas/CanvasRenderingContext2D.cpp b/dom/canvas/CanvasRenderingContext2D.cpp
+index dc47ff05e466c06d47841bb18586d2c1f25a1ab3..3223a5bae90d69ff5f917d81b2c34426daa2fad8 100644
+--- a/dom/canvas/CanvasRenderingContext2D.cpp
++++ b/dom/canvas/CanvasRenderingContext2D.cpp
+@@ -1381,7 +1381,8 @@ Maybe<nscolor> CanvasRenderingContext2D::ParseColor(
+     RefPtr<const ComputedStyle> canvasStyle =
+         nsComputedDOMStyle::GetComputedStyle(mCanvasElement);
+     if (canvasStyle) {
+-      return Some(canvasStyle->StyleText()->mColor.ToColor());
++      return Some(canvasStyle->StyleText()->mColor.ToColor(
++          mCanvasElement->GetPrimaryFrame()));
+     }
+   }
+   return data.mColor;

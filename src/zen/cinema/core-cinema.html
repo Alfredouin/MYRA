@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- Cinema (native plugin), ported from the earlier design's cinema page. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src chrome:; img-src chrome: file: data: blob: https:; media-src file: data: blob: https: http:; style-src chrome: 'unsafe-inline'; script-src chrome:; connect-src chrome: https://www.youtube.com; frame-src https://www.youtube-nocookie.com about:; child-src https://www.youtube-nocookie.com about:; object-src 'none'"
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>Movie Mode</title>
+    <link rel="icon" href="chrome://browser/content/zen-components/core-cinema-icon.svg" />
+    <link rel="stylesheet" href="chrome://browser/content/zen-styles/core-cinema.css" />
+  </head>
+  <body class="cin">
+    <!-- The library -->
+    <div class="cin-home" id="home">
+      <!-- 10.46 recording: a new design. Home, Shows (series from a
+           folder, by season), Movies and Online; search; one Add button. -->
+      <header class="cin-top" id="top">
+        <div class="cin-brand"><span class="cin-logo">core</span><span class="cin-logo-sub">CINEMA</span></div>
+        <nav class="cin-nav" id="nav" role="tablist" aria-label="Show">
+          <button type="button" role="tab" data-view="home">Home</button>
+          <button type="button" role="tab" data-view="shows">Shows</button>
+          <button type="button" role="tab" data-view="movies">Movies</button>
+          <button type="button" role="tab" data-view="online">Online</button>
+        </nav>
+        <label class="cin-search" id="search-box"><span id="search-icon"></span><input id="search" placeholder="Search your library" spellcheck="false" autocomplete="off" /></label>
+        <div class="cin-top-actions">
+          <button type="button" class="cin-btn accent" id="add" aria-haspopup="true"></button>
+          <button type="button" class="cin-theme-btn" id="theme-btn" title="Theme colour" aria-label="Theme colour" aria-haspopup="true"></button>
+        </div>
+      </header>
+      <div class="cin-addmenu" id="add-menu" hidden="">
+        <button type="button" id="add-show"></button>
+        <button type="button" id="add-files"></button>
+        <button type="button" id="add-folder"></button>
+      </div>
+      <form class="cin-link" id="link-form" autocomplete="off" hidden="">
+        <span class="cin-link-icon" id="link-icon"></span>
+        <input id="link" placeholder="Paste a YouTube link, or the address of a video file, and press Enter" spellcheck="false" />
+      </form>
+      <section class="cin-hero" id="hero" hidden></section>
+      <div class="cin-rows" id="rows"></div>
+      <section class="cin-show" id="show" hidden></section>
+      <section class="cin-empty" id="empty" hidden></section>
+    </div>
+
+    <!-- The player -->
+    <div class="cin-player" id="player" hidden>
+      <canvas class="cin-ambient" id="ambient" width="64" height="36"></canvas>
+      <img class="cin-ambient cin-ambient-img" id="ambient-img" alt="" />
+      <div class="cin-stage" id="stage">
+        <video id="video" playsinline="" preload="auto"></video>
+        <!-- #yt: YouTube's player, made by core-cinema-bridge.js -->
+      </div>
+      <div class="cin-paused" id="paused"><div class="cin-paused-text"><div class="cin-paused-kicker">You’re watching</div><div class="cin-paused-title" id="paused-title"></div><div class="cin-paused-meta" id="paused-meta"></div></div></div>
+      <div class="cin-subs" id="subs"></div>
+      <div class="cin-catch" id="catch"></div>
+      <div class="cin-spinner" id="spinner" hidden=""></div>
+      <div class="cin-flash" id="flash"></div>
+      <div class="cin-osd" id="osd"></div>
+
+      <header class="cin-ptop">
+        <button class="cin-icon big" id="back" title="Back to your library (Esc)"></button>
+        <div class="cin-ptitle"><div id="ptitle"></div><div id="psub"></div></div>
+      </header>
+
+      <footer class="cin-controls" id="controls">
+        <div class="cin-timeline" id="timeline">
+          <div class="cin-track">
+            <div class="cin-buffered" id="buffered"></div>
+            <div class="cin-hover" id="hover-fill"></div>
+            <div class="cin-played" id="played"></div>
+            <div class="cin-knob" id="knob"></div>
+          </div>
+          <div class="cin-preview" id="preview"><canvas id="preview-canvas" width="224" height="126"></canvas><span id="preview-time"></span></div>
+        </div>
+        <div class="cin-bar">
+          <div class="cin-bar-side">
+            <button class="cin-icon" id="play" title="Play (Space)"></button>
+            <button class="cin-icon" id="rew" title="Back 10 seconds (←)"></button>
+            <button class="cin-icon" id="ffw" title="Forward 10 seconds (→)"></button>
+            <div class="cin-volume">
+              <button class="cin-icon" id="mute" title="Mute (M)"></button>
+              <input type="range" id="volume" min="0" max="1" step="0.01" aria-label="Volume" />
+            </div>
+            <button class="cin-time" id="time" title="Show time left"></button>
+          </div>
+          <div class="cin-bar-title" id="bar-title"></div>
+          <div class="cin-bar-side right">
+            <button class="cin-icon" id="eps" title="Episodes (E)" hidden=""></button>
+            <button class="cin-icon" id="next" title="Next (N)"></button>
+            <button class="cin-icon" id="cc" title="Subtitles (C)"></button>
+            <button class="cin-icon" id="speed" title="Speed"></button>
+            <button class="cin-icon" id="picture" title="Picture"></button>
+            <button class="cin-icon" id="pip" title="Picture in picture (P)"></button>
+            <button class="cin-icon" id="full" title="Full screen (F)"></button>
+          </div>
+        </div>
+      </footer>
+
+      <aside class="cin-eplist" id="eplist" hidden=""></aside>
+      <div class="cin-menu" id="menu" hidden=""></div>
+      <div class="cin-resume" id="resume" hidden=""></div>
+      <div class="cin-nextup" id="nextup" hidden=""></div>
+      <div class="cin-error" id="error" hidden=""></div>
+      <div class="cin-keys" id="keys" hidden=""></div>
+    </div>
+
+    <div class="cin-drop" id="drop"><div><span id="drop-icon"></span>Drop to add to your library</div></div>
+    <div class="cin-toast" id="toast"></div>
+    <div class="cin-theme" id="theme" hidden="">
+      <h3>Theme colour</h3>
+      <div class="cin-theme-grid" id="theme-grid"></div>
+      <div class="cin-theme-custom" id="theme-custom" hidden="">
+        <label>Colour<input type="range" id="theme-hue" min="0" max="359" step="1" /></label>
+        <label>Brightness<input type="range" id="theme-light" min="40" max="85" step="1" /></label>
+      </div>
+      <p>The whole room follows it: buttons, progress, highlights and the background tint.</p>
+    </div>
+    <video id="preview-video" muted="" preload="auto" hidden=""></video>
+    <video id="poster-video" muted="" preload="metadata" hidden=""></video>
+
+    <!-- Picture: warmth and sharpness, used by the Picture menu's filter. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="cin-fx" color-interpolation-filters="sRGB">
+        <feColorMatrix id="cin-fx-warmth" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" />
+        <feConvolveMatrix id="cin-fx-sharp" order="3" preserveAlpha="true" kernelMatrix="0 0 0 0 1 0 0 0 0" />
+      </filter>
+    </svg>
+
+    <script src="chrome://browser/content/zen-components/core-cinema-bridge.js"></script>
+    <script src="chrome://browser/content/zen-components/core-cinema.js"></script>
+  </body>
+</html>

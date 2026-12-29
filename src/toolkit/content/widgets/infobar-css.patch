@@ -1,0 +1,23 @@
+diff --git a/toolkit/content/widgets/infobar.css b/toolkit/content/widgets/infobar.css
+index e61fbd7ae08d16b2fbf9356a51db8124c72b8b9c..c825d3bdbf5e08506dd62abdbb560113a0689bff 100644
+--- a/toolkit/content/widgets/infobar.css
++++ b/toolkit/content/widgets/infobar.css
+@@ -154,3 +154,18 @@ strong {
+ :host([type="system"]) .content {
+   margin-inline-start: 0;
+ }
++
++/**
++ * Zen Override
++ */
++:host(.infobar) {
++  --info-bar-background-color: transparent !important;
++  margin: 0;
++  border: 0;
++  border-top: 1px solid var(--arrowpanel-border-color);
++
++  &::before {
++    border-start-start-radius: 0px;
++    border-end-start-radius: 0px;
++  }
++}

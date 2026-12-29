@@ -1,0 +1,299 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The browser's New Tab page, like a graphic design poster: a picture fills
+ * it, the logo and name sit at the top, one big line above the middle, and a
+ * glass search bar under it. With Floating Search chosen for ⌘T the page the
+ * browser starts on is plain and empty (no [data-special], core-newtab.js). */
+
+:root {
+  --ba-bg: light-dark(rgb(248, 246, 250), rgb(22, 22, 26));
+  color-scheme: light dark;
+  height: 100%;
+  /* Fully opaque: nothing behind the window shows through. */
+  background: var(--ba-bg);
+}
+
+:root[data-special] {
+  /* What shows before the picture has loaded (and what the top bar takes):
+   * a deep blue that suits the train window. */
+  --ba-bg: rgb(28, 54, 112);
+  /* The glass of the search bar: dark in dark mode, light in light mode
+   * (10.02 recording), so suggestions read on any picture. It is a shade of
+   * the picture itself (--ba-tint, core-newtab.js). */
+  --ba-glass: light-dark(oklch(from var(--ba-tint) 0.96 min(c, 0.025) h / 0.9), oklch(from var(--ba-tint) 0.2 min(c, 0.06) h / 0.84));
+  --ba-glass-hover: light-dark(oklch(from var(--ba-tint) 0.97 min(c, 0.025) h / 0.94), oklch(from var(--ba-tint) 0.22 min(c, 0.06) h / 0.88));
+  --ba-glass-line: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.14));
+  --ba-glass-ink: light-dark(rgb(22, 26, 38), rgb(255, 255, 255));
+  --ba-glass-muted: light-dark(rgba(22, 26, 38, 0.58), rgba(255, 255, 255, 0.66));
+}
+
+/* Enter was pressed: the page steps aside at once, plain, while the site
+ * answers (8.23 recording; set by ZenUIManager's initCoreNewTabCover). */
+:root[data-leaving] {
+  --ba-bg: light-dark(rgb(248, 246, 250), rgb(22, 22, 26));
+}
+:root[data-leaving] body {
+  visibility: hidden;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ba-bg);
+  font: message-box;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+#ba-newtab {
+  position: absolute;
+  inset: 0;
+}
+:root:not([data-special]) #ba-newtab {
+  display: none;
+}
+
+/* ---- The picture ---- */
+#ba-newtab-picture {
+  position: absolute;
+  /* Settings > New Tab > Blur and Darkness. The picture is drawn a little
+   * larger than the page while blurred, so its blurred edges never show. */
+  inset: calc(var(--ba-picture-blur, 0px) * -2);
+  overflow: clip;
+  background: var(--ba-picture) center / cover no-repeat;
+  filter: blur(var(--ba-picture-blur, 0px));
+  transition: filter 0.25s ease;
+  /* It is there from the first frame, held as the loading cover showed it,
+   * and zooms out slowly into place once the page is shown (data-revealed). */
+  scale: 1.12;
+}
+:root[data-revealed] #ba-newtab-picture {
+  scale: 1;
+  animation: ba-picture-in 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Goes on from where the loading cover's zoom has got to. */
+  animation-delay: var(--ba-zoom-delay, 0ms);
+}
+
+@keyframes ba-picture-in {
+  from {
+    scale: 1.12;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+/* The darkness: a black veil over it. */
+#ba-newtab-picture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(0, 0, 0);
+  opacity: var(--ba-picture-dim, 0);
+  transition: opacity 0.25s ease;
+}
+
+/* A little shade behind the big line and at the bottom, and one at the top
+ * for the logo, so they read on any picture. */
+#ba-newtab-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(56% 34% at 50% 44%, rgba(8, 16, 40, 0.22), transparent 74%),
+    linear-gradient(rgba(8, 14, 32, 0.3), transparent 22%, transparent 72%, rgba(8, 14, 32, 0.4));
+}
+
+/* Settings' wallpaper carousel (3.04 recording): the next picture slides in
+ * over the old one, from the side of the arrow pressed (core-newtab.js). */
+.ba-newtab-slide {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: center / cover no-repeat;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ba-newtab-picture,
+  :root[data-revealed] #ba-newtab-picture {
+    animation: none;
+    scale: 1;
+  }
+}
+
+/* ---- The logo and the name ---- */
+#ba-newtab-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  translate: -50% 0;
+  color: #fff;
+  filter: drop-shadow(0 1px 10px rgba(0, 16, 50, 0.35));
+  animation: ba-poster-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+#ba-newtab-brand-mark {
+  width: 26px;
+  height: 26px;
+  background: url("chrome://browser/content/zen-components/core-mark-frost.svg") center / contain no-repeat;
+}
+
+#ba-newtab-brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+/* ---- The big line ---- */
+#ba-newtab-poster {
+  position: absolute;
+  left: 50%;
+  /* 3.24 recording: the line a little higher, the search in the middle. */
+  top: calc(50% - 54px);
+  translate: -50% -100%;
+  width: min(92%, calc(1000px * var(--ba-poster-size)));
+  margin: 0;
+  text-align: var(--ba-poster-align);
+  color: #fff;
+  /* The --ba-poster-* values: core-newtab.js (Settings > New Tab) */
+  font-family: var(--ba-poster-font), "New York", "Iowan Old Style", Georgia, serif;
+  font-weight: var(--ba-poster-weight);
+  font-style: var(--ba-poster-slant);
+  text-decoration: var(--ba-poster-under) from-font;
+  font-size: calc(clamp(40px, 6.4vw, 92px) * var(--ba-poster-size));
+  line-height: var(--ba-poster-line);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(0, 18, 60, 0.35);
+  animation: ba-poster-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+  /* The lower or upper half of a split: clear of the brand above it. */
+  @media (max-height: 560px) {
+    font-size: calc(min(6.4vw, 9.5vh) * var(--ba-poster-size));
+  }
+}
+
+/* Each line can sit in its own place (Settings > First line, Second line). */
+#ba-newtab-poster > span {
+  display: block;
+}
+
+@keyframes ba-poster-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---- The search bar ----
+ * One glass row, wide and round, in the middle or where you moved it
+ * (Settings > New Tab > Search box), never past the page's edges. The
+ * browser's own search field lies exactly on it when you type. */
+#ba-newtab-search {
+  --ba-poster-bar: min(100% - 64px, 620px);
+  position: absolute;
+  top: clamp(16px, 50% - 31px + var(--ba-poster-search-y, 0px), 100% - 78px);
+  left: clamp(32px + var(--ba-poster-bar) / 2, 50% + var(--ba-poster-search-x, 0px), 100% - 32px - var(--ba-poster-bar) / 2);
+  translate: -50% 0;
+  width: var(--ba-poster-bar);
+  box-sizing: border-box;
+  border-radius: 31px;
+  /* Frosted glass: the picture shows through, blurred. */
+  background: var(--ba-glass);
+  backdrop-filter: blur(30px) saturate(1.5);
+  outline: 1px solid var(--ba-glass-line);
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08)),
+    0 18px 50px -16px rgba(0, 18, 60, 0.55);
+  color: var(--ba-glass-muted);
+  cursor: text;
+  transition: background-color 0.2s ease, outline-color 0.2s ease;
+  animation: ba-poster-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* While the browser's search is open (4.02 recording) the bar keeps its
+ * focused glass. */
+#ba-newtab-search:is(:hover, :focus-within),
+:root[data-handoff] #ba-newtab-search {
+  background: var(--ba-glass-hover);
+}
+
+#ba-newtab-search-row {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 8px 0 22px;
+}
+
+#ba-newtab-search-icon {
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  mask: url("chrome://global/skin/icons/search-glass.svg") center / contain no-repeat;
+}
+
+#ba-newtab-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ba-glass-ink);
+  caret-color: var(--ba-glass-ink);
+  font: inherit;
+  font-size: 17px;
+  user-select: text;
+}
+
+#ba-newtab-input::placeholder {
+  color: var(--ba-glass-muted);
+  opacity: 1;
+}
+
+/* Only its own words hide then: the search's words show in their place. */
+:root[data-handoff] #ba-newtab-input,
+:root[data-handoff] #ba-newtab-input::placeholder {
+  color: transparent;
+}
+
+/* Back from the browser's search (all letters deleted): the words fade in as
+ * the search's fade out, so nothing jumps (10.23 recording). */
+:root[data-back] #ba-newtab-search-row {
+  animation: ba-newtab-words-in 0.2s ease both;
+}
+@keyframes ba-newtab-words-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The round button at the end of the bar. */
+#ba-newtab-send {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  position: relative;
+  background: light-dark(rgb(22, 26, 38), rgb(255, 255, 255));
+  cursor: pointer;
+}
+#ba-newtab-send::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: light-dark(rgb(255, 255, 255), rgb(22, 26, 38));
+  mask: url("chrome://browser/skin/zen-icons/mask/arrow-right.svg") center / 16px no-repeat;
+  rotate: -90deg;
+}

@@ -1,0 +1,67 @@
+diff --git a/toolkit/content/widgets/arrowscrollbox.js b/toolkit/content/widgets/arrowscrollbox.js
+index 297721570f12afc04092d9edc1ea647045bfe0dc..655f1a8237f0284be512dbd779be242200970ff9 100644
+--- a/toolkit/content/widgets/arrowscrollbox.js
++++ b/toolkit/content/widgets/arrowscrollbox.js
+@@ -98,6 +98,7 @@
+ 
+       let slot = this.shadowRoot.querySelector("slot");
+       let overflowObserver = new ResizeObserver(_ => {
++        if (this.id == 'tabbrowser-arrowscrollbox') return; // zen: do NOT underflow/overflow on tabbrowser-arrowscrollbox
+         let contentSize =
+           slot.getBoundingClientRect()[this.#verticalMode ? "height" : "width"];
+         // NOTE(emilio): This should be contentSize > scrollClientSize, but due
+@@ -125,6 +126,11 @@
+       overflowObserver.observe(this.scrollbox);
+     }
+ 
++    connectedMoveCallback() {
++      // See gh-13015, define connectedMoveCallback to prevent connectedCallback
++      // from being called when using moveBefore.
++    }
++
+     connectedCallback() {
+       this.removeAttribute("overflowing");
+ 
+@@ -160,9 +166,22 @@
+      * wait for the main thread before it can scroll.
+      */
+     #updateInputListeners() {
++      // 6 Dec 2026: the tab row's scroll areas must not make APZ wait
++      // for the main thread, or a two-finger swipe on their empty part never
++      // starts (the space-switch swipe). No touch panning there, and the
++      // wheel listener is passive (the handler still scrolls the tabs).
++      const tabRow =
++        this.id === "tabbrowser-arrowscrollbox" ||
++        this.classList.contains("workspace-arrowscrollbox");
++      this._corePassiveWheel = tabRow && !this.#verticalMode;
+       for (let type of ["wheel", "touchstart", "touchmove", "touchend"]) {
+         if (this.#verticalMode) {
+           this.removeEventListener(type, this);
++        } else if (tabRow && type != "wheel") {
++          this.removeEventListener(type, this);
++        } else if (tabRow) {
++          this.removeEventListener(type, this);
++          this.addEventListener(type, this, { passive: true });
+         } else {
+           this.addEventListener(type, this);
+         }
+@@ -666,7 +685,7 @@
+ 
+     on_wheel(event) {
+       // Don't consume the event if we can't scroll.
+-      if (!this.overflowing) {
++      if (!this.overflowing || this.id === 'tabbrowser-arrowscrollbox' || ((event.deltaY == 0 || window.gZenWorkspaces?._swipeManager?.isGestureActive) && this.classList.contains('workspace-arrowscrollbox'))) {
+         return;
+       }
+ 
+@@ -741,7 +760,9 @@
+       }
+ 
+       event.stopPropagation();
+-      event.preventDefault();
++      if (!this._corePassiveWheel) {
++        event.preventDefault();
++      }
+     }
+ 
+     on_touchstart(event) {

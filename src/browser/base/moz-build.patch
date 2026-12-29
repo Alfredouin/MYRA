@@ -1,0 +1,10 @@
+diff --git a/browser/base/moz.build b/browser/base/moz.build
+index 11168ee3527735872ce82c570331a9fe51956474..221f727f926c54cde3b56db82721b19a3b6fcfeb 100644
+--- a/browser/base/moz.build
++++ b/browser/base/moz.build
+@@ -95,3 +95,5 @@ GENERATED_FILES["license.html"].inputs = [
+ ]
+ 
+ JAR_MANIFESTS += ["jar.mn"]
++
++DIRS += ["../../zen"]

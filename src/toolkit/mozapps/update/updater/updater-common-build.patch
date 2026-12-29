@@ -1,0 +1,16 @@
+diff --git a/toolkit/mozapps/update/updater/updater-common.build b/toolkit/mozapps/update/updater/updater-common.build
+index e0930da5d82051b8d1fabf3cc6158b62289bab3e..bae4f9036805d50e5bcfe1fa10c287c3816fa008 100644
+--- a/toolkit/mozapps/update/updater/updater-common.build
++++ b/toolkit/mozapps/update/updater/updater-common.build
+@@ -86,6 +86,11 @@ if link_with_nss:
+         "nss",
+         "signmar",
+     ]
++    if CONFIG["OS_ARCH"] == "Linux":
++        # Zen: ensure RPATH is set so NSS/signmar libs are found at runtime
++        OS_LIBS += [
++            "-Wl,-rpath=\\$$ORIGIN",
++        ]
+ 
+ if CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
+     have_progressui = 1

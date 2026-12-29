@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Settings: the picture behind the live previews (6 Dec 2026),
+       drawn after the owner's own desktop wallpaper: warm orange and red at
+       the top, magenta and violet waves, a pale blue band, deep blue below. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="0.55">
+      <stop offset="0" stop-color="#6a2bc4"/>
+      <stop offset="0.35" stop-color="#c62a7a"/>
+      <stop offset="0.68" stop-color="#ff4b2b"/>
+      <stop offset="1" stop-color="#ff9a1f"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b3176a"/>
+      <stop offset="0.55" stop-color="#ee2f55"/>
+      <stop offset="1" stop-color="#ff6a2c"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#5b1fb0"/>
+      <stop offset="0.6" stop-color="#9b2bc0"/>
+      <stop offset="1" stop-color="#e0337a"/>
+    </linearGradient>
+    <linearGradient id="royal" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0" stop-color="#3a2bd0"/>
+      <stop offset="1" stop-color="#5a3ee6"/>
+    </linearGradient>
+    <linearGradient id="pale" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8fd8ff"/>
+      <stop offset="1" stop-color="#c9ecff"/>
+    </linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#2f3fd8"/>
+      <stop offset="1" stop-color="#1a1f8f"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <!-- red wave sweeping from the right -->
+  <path d="M0 330 C 260 250, 520 420, 820 360 S 1340 180, 1600 260 L1600 1000 L0 1000 Z" fill="url(#red)"/>
+  <path d="M0 330 C 260 250, 520 420, 820 360 S 1340 180, 1600 260 L1600 330 C 1340 260, 1100 430, 820 440 S 260 330, 0 420 Z" fill="url(#shade)"/>
+  <!-- magenta and violet -->
+  <path d="M0 470 C 300 380, 560 560, 880 500 S 1380 330, 1600 420 L1600 1000 L0 1000 Z" fill="url(#violet)"/>
+  <path d="M0 470 C 300 380, 560 560, 880 500 S 1380 330, 1600 420 L1600 470 C 1380 400, 1120 580, 880 580 S 300 470, 0 560 Z" fill="url(#shade)"/>
+  <!-- royal blue -->
+  <path d="M0 600 C 320 520, 600 690, 940 630 S 1400 480, 1600 560 L1600 1000 L0 1000 Z" fill="url(#royal)"/>
+  <!-- the pale blue band -->
+  <path d="M0 690 C 330 610, 640 770, 980 712 S 1420 580, 1600 650 L1600 700 C 1420 640, 1180 780, 980 790 S 330 690, 0 770 Z" fill="url(#pale)" opacity="0.92"/>
+  <!-- deep blue below -->
+  <path d="M0 770 C 330 690, 640 850, 980 790 S 1420 650, 1600 700 L1600 1000 L0 1000 Z" fill="url(#deep)"/>
+  <path d="M0 880 C 380 810, 700 940, 1040 890 S 1440 790, 1600 830 L1600 1000 L0 1000 Z" fill="#1b2486" opacity="0.7"/>
+</svg>

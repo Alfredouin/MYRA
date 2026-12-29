@@ -1,0 +1,47 @@
+diff --git a/layout/generic/nsContainerFrame.cpp b/layout/generic/nsContainerFrame.cpp
+index 910208f87d2ed54fceaeee3e3f91b33841656f57..84b4b4526f6ea132f5e258f28041863de46554ac 100644
+--- a/layout/generic/nsContainerFrame.cpp
++++ b/layout/generic/nsContainerFrame.cpp
+@@ -394,7 +394,8 @@ class nsDisplaySelectionOverlay final : public nsPaintedDisplayItem {
+       nsDisplayListBuilder* aDisplayListBuilder) override;
+   NS_DISPLAY_DECL_NAME("SelectionOverlay", TYPE_SELECTION_OVERLAY)
+ 
+-  static DeviceColor ComputeColorFromSelectionStyle(const ComputedStyle&);
++  static DeviceColor ComputeColorFromSelectionStyle(const ComputedStyle&,
++                                                    const nsIFrame*);
+   static DeviceColor ApplyTransparencyIfNecessary(nscolor);
+ 
+  private:
+@@ -416,9 +417,9 @@ DeviceColor nsDisplaySelectionOverlay::ApplyTransparencyIfNecessary(
+ }
+ 
+ DeviceColor nsDisplaySelectionOverlay::ComputeColorFromSelectionStyle(
+-    const ComputedStyle& aStyle) {
+-  return ApplyTransparencyIfNecessary(
+-      aStyle.GetVisitedDependentColor(&nsStyleBackground::mBackgroundColor));
++    const ComputedStyle& aStyle, const nsIFrame* aFrame) {
++  return ApplyTransparencyIfNecessary(aStyle.GetVisitedDependentColor(
++      &nsStyleBackground::mBackgroundColor, aFrame));
+ }
+ 
+ void nsDisplaySelectionOverlay::Paint(nsDisplayListBuilder* aBuilder,
+@@ -517,7 +518,8 @@ void nsContainerFrame::DisplaySelectionOverlay(nsDisplayListBuilder* aBuilder,
+             ComputeHighlightSelectionStyle(sd->mHighlightData.mHighlightName)) {
+       aList->AppendNewToTopWithIndex<nsDisplaySelectionOverlay>(
+           aBuilder, this, index++,
+-          nsDisplaySelectionOverlay::ComputeColorFromSelectionStyle(*style));
++          nsDisplaySelectionOverlay::ComputeColorFromSelectionStyle(*style,
++                                                                    this));
+     }
+   }
+ 
+@@ -525,7 +527,8 @@ void nsContainerFrame::DisplaySelectionOverlay(nsDisplayListBuilder* aBuilder,
+   if (normal) {
+     DeviceColor color;
+     if (RefPtr<ComputedStyle> style = ComputeSelectionStyle(selectionValue)) {
+-      color = nsDisplaySelectionOverlay::ComputeColorFromSelectionStyle(*style);
++      color = nsDisplaySelectionOverlay::ComputeColorFromSelectionStyle(*style,
++                                                                        this);
+     } else {
+       LookAndFeel::ColorID colorID;
+       if (selectionValue == nsISelectionController::SELECTION_ON) {

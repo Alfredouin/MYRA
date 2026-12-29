@@ -1,0 +1,24 @@
+MYRA
+====
+
+MYRA is a fork of Zen Browser (https://github.com/zen-browser/desktop),
+which is a fork of Mozilla Firefox (https://www.mozilla.org/firefox/).
+
+Firefox: Copyright Mozilla Foundation and contributors, Mozilla Public License 2.0.
+Zen Browser: Copyright Zen Browser contributors, Mozilla Public License 2.0.
+MYRA's changes and additions: Copyright 2026 MYRA contributors,
+Mozilla Public License 2.0 (see LICENSE).
+
+Files that came from Firefox or Zen keep their original headers. Files
+added by MYRA are covered by the same license unless they say otherwise.
+
+"Firefox" and the Firefox logos are trademarks of the Mozilla Foundation.
+MYRA does not use them as its name or logo and is not endorsed by Mozilla
+or by the Zen Browser team.
+
+Third-party material
+--------------------
+
+Filter lists and other files from other projects are
+included under their own terms. Each one, its source, its licence and the
+attribution it needs are listed in THIRD_PARTY_LICENSES.md.

@@ -1,0 +1,422 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+@import url("chrome://browser/content/zen-styles/zen-panels/bookmarks.css");
+@import url("chrome://browser/content/zen-styles/zen-panels/print.css");
+@import url("chrome://browser/content/zen-styles/zen-panels/dialog.css");
+
+:root {
+  --arrowpanel-menuitem-border-radius: 5px;
+  --arrowpanel-menuitem-margin: var(--uc-arrowpanel-menuitem-margin-block) var(--uc-arrowpanel-menuitem-margin-inline);
+  --arrowpanel-menuitem-padding-block: 8px;
+  --arrowpanel-menuitem-padding-inline: 14px;
+  --uc-arrowpanel-menuicon-margin-inline: 14px;
+  --uc-arrowpanel-menuitem-margin-inline: 4px;
+  --uc-arrowpanel-menuitem-margin-block: 2px;
+  --panel-separator-margin-vertical: 2px;
+  --panel-separator-margin-horizontal: 1px;
+
+  --uc-autocomplete-panel-menuitem-margin: 4px;
+  --uc-autocomplete-panel-menuicon-padding-inline: 14px;
+  --uc-autocomplete-panel-separator-margin-vertical: 4px;
+
+  --uc-permission-itemcontainer-padding-block: 8px;
+  --uc-permission-item-padding-inline: 16px;
+  --zen-panel-separator-width: 1px;
+}
+
+menupopup,
+panel {
+  --panel-background-color: var(--arrowpanel-background);
+  --menuitem-padding: 6px;
+  --panel-box-shadow-margin: 8px;
+
+  /* This should match GetMenuCornerRadius() on macOS, or be overridden below */
+  @media (-moz-platform: macos) {
+    --panel-border-radius: 10px;
+
+    @media (-moz-mac-tahoe-theme) {
+      --panel-border-radius: 12px;
+    }
+  }
+}
+
+/* split-view popup */
+#confirmation-hint {
+  --arrowpanel-background: var(--zen-colors-primary);
+}
+
+/* app menu */
+.addon-banner-item,
+.panel-banner-item {
+  margin: 2px 4px 2px;
+  padding-inline: 4px 12px;
+  padding-block: var(--arrowpanel-menuitem-padding-block);
+  border-radius: var(--arrowpanel-menuitem-border-radius);
+}
+
+#appMenu-fxa-label2 label,
+#PanelUI-fxa-menu-syncnow-button label {
+  margin-block: 0;
+}
+
+.widget-overflow-list .toolbarbutton-1:not(.toolbarbutton-combined) > .toolbarbutton-text,
+.subviewbutton:not(#appMenu-zoom-controls > .subviewbutton) > .toolbarbutton-icon + .toolbarbutton-text {
+  padding-inline-start: var(--uc-arrowpanel-menuicon-margin-inline);
+}
+
+/* special case menuitems with no icons */
+#fxa-manage-account-button > vbox,
+#PanelUI-fxa-menu-syncnow-button > hbox {
+  padding-inline-start: calc(16px + var(--uc-arrowpanel-menuicon-margin-inline));
+}
+
+/* Allow localized zoom labels to shrink so the fullscreen button stays visible. */
+#appMenu-zoom-controls > .toolbarbutton-text {
+  /* where the other rows' words start */
+  padding-inline-start: calc(18px + var(--uc-arrowpanel-menuicon-margin-inline));
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* disable proton account separator */
+#appMenu-fxa-separator {
+  border-image: none;
+}
+
+#appMenu-fxa-status2:not([fxastatus]) {
+  padding-block: 0;
+}
+
+/* The menu behind the toolbar's last button (owner, 27 Dec): one solid card
+   in the skin's own colours, like the merged tabs' list (--bsl-bg and
+   --bsl-ink, core-native-skins.css). It has no border and no corners of its
+   own: macOS rounds the window and draws its edge, so nothing can stick out. */
+#appMenu-popup {
+  --bsl-bg: light-dark(rgb(252, 252, 253), rgb(30, 30, 34));
+  --bsl-ink: light-dark(rgb(24, 24, 27), rgb(240, 240, 244));
+  --panel-text-color: var(--bsl-ink);
+  --button-text-color-menu: var(--bsl-ink);
+  --panel-separator-color: color-mix(in srgb, var(--bsl-ink) 10%, transparent);
+  --panel-item-hover-bgcolor: color-mix(in srgb, var(--bsl-ink) 9%, transparent);
+  --panel-item-active-bgcolor: color-mix(in srgb, var(--bsl-ink) 15%, transparent);
+  --button-background-color: var(--panel-item-hover-bgcolor);
+  --button-background-color-hover: var(--panel-item-active-bgcolor);
+  --button-text-color: var(--bsl-ink);
+  --button-text-color-hover: var(--bsl-ink);
+  --panel-menuitem-margin-inline: 6px;
+  --panel-menuitem-margin: 0 var(--panel-menuitem-margin-inline);
+  --panel-menuitem-padding-inline: 10px;
+  --panel-menuitem-padding: 7px var(--panel-menuitem-padding-inline);
+  --panel-menuitem-border-radius: 8px;
+  --panel-separator-padding: 6px 16px;
+  color: var(--bsl-ink);
+  /* A see-through row (Glass) lies on the side its text is read on. */
+  background:
+    linear-gradient(var(--bsl-bg), var(--bsl-bg)),
+    oklch(from var(--bsl-ink) clamp(0.24, (0.6 - l) * 100, 0.97) 0 0);
+}
+/* Without a skin: the address row's colours (CorePaint). */
+:root[core-top-tabs]:not([core-skin]) :is(#appMenu-popup, #core-space-card[look], #core-group-ask) {
+  --bsl-bg: var(--dk-row-fill);
+  --bsl-ink: var(--dk-row-ink);
+}
+
+/* Zoom: the word, then one pill with - 100% +, then full screen. */
+#appMenu-zoom-controls {
+  padding-block: 0;
+  margin: 2px var(--panel-menuitem-margin-inline);
+
+  & > .subviewbutton {
+    margin: 0;
+    padding: 6px 8px;
+    border-radius: 0;
+    background-color: var(--panel-item-hover-bgcolor);
+
+    &:not([disabled]):hover {
+      background-color: var(--panel-item-active-bgcolor);
+    }
+    & > :is(.toolbarbutton-icon, .toolbarbutton-text) {
+      background-color: transparent;
+      padding: 0;
+    }
+  }
+  & > #appMenu-zoomReduce-button2 {
+    border-start-start-radius: 8px;
+    border-end-start-radius: 8px;
+  }
+  & > #appMenu-zoomEnlarge-button2 {
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+  }
+  & > #appMenu-fullscreen-button2 {
+    margin-inline-start: 6px;
+    border-radius: 8px;
+  }
+}
+
+.subviewbutton[shortcut]::after {
+  opacity: 0.7;
+}
+
+.PanelUI-subView > .panel-header + toolbarseparator {
+  margin-bottom: 0;
+}
+
+.PanelUI-subView > .panel-header + toolbarseparator + .panel-subview-body {
+  padding-top: var(--panel-separator-margin-vertical);
+}
+
+#identity-popup-security-button {
+  margin-bottom: var(--panel-separator-margin-vertical);
+}
+
+#permission-popup-mainView-panel-header,
+#identity-popup-mainView-panel-header,
+#protections-popup-mainView-panel-header,
+.panel-header {
+  min-height: calc((var(--arrowpanel-menuitem-padding-block) + 4px) * 2 + var(--size-item-small));
+}
+
+/* URL bar popup */
+
+.identity-popup-security-connection > hbox > description {
+  margin-inline-start: 0;
+}
+
+.identity-popup-security-connection.identity-button {
+  margin-inline-end: calc(-1 * (var(--arrowpanel-menuitem-padding-inline) - 10px));
+}
+
+#identity-popup-mainView-panel-header-span,
+#permission-popup-mainView-panel-header-span,
+#identity-popup-mainView-panel-header label,
+#permission-popup-mainView-panel-header label,
+#protections-popup-mainView-panel-header-span {
+  margin-block: 0;
+}
+
+.permission-popup-section {
+  padding-block: var(--uc-permission-itemcontainer-padding-block);
+}
+
+#permission-popup-permissions-content {
+  padding-inline: var(--uc-permission-item-padding-inline);
+}
+
+.permission-popup-permission-item,
+.permission-popup-boost-item,
+#permission-popup-storage-access-permission-list-header {
+  padding-block: 4px;
+  margin-block: 0;
+}
+
+#editBookmarkPanel > #editBookmarkHeaderSeparator,
+#editBookmarkPanel > .panel-subview-body > #editBookmarkSeparator {
+  margin-inline: 0;
+}
+
+menupopup,
+panel {
+  box-shadow: none;
+}
+
+.panel-subview-footer-button {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+#identity-popup-clear-sitedata-footer {
+  margin: 0;
+  padding: 0;
+}
+
+.panel-subview-footer-button {
+  --arrowpanel-menuitem-padding-block: 20px;
+  --arrowpanel-menuitem-padding-inline: 15px;
+}
+
+menuseparator {
+  padding-inline: 0 !important;
+}
+
+toolbarseparator,
+menuseparator {
+  border-width: var(--zen-panel-separator-width);
+}
+
+#identity-popup-multiView toolbarseparator,
+#editBookmarkHeaderSeparator {
+  display: none;
+}
+
+/*Bookmark workspace selector styles*/
+.workspace-dropdown {
+  position: relative;
+  width: 100%;
+  display: flex;
+}
+
+.workspace-trigger {
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: 1px solid var(--input-border-color);
+  border-radius: 4px;
+  background-color: var(--zen-colors-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#editBMPanel_workspaceList {
+  flex-direction: column;
+  width: 100%;
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 4px;
+  border: 1px solid var(--zen-colors-border);
+  border-radius: 4px;
+  background-color: var(--zen-colors-tertiary);
+  box-shadow: 0 0 1px 1px rgba(0, 0, 0, 0.1);
+  padding: 4px 0;
+}
+
+#editBMPanel_workspaceList li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#editBMPanel_workspaceList li > label {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+#editBMPanel_workspaceList input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+/* Section: Toast notifications */
+
+#zen-toast-container {
+  position: fixed;
+  --zen-toast-spacing: max(4px, var(--zen-element-separation));
+  top: var(--zen-toast-spacing);
+  z-index: 1000;
+  display: flex;
+  align-items: end;
+
+  &:empty {
+    display: none;
+  }
+
+  :root:not([zen-right-side="true"]) & {
+    right: var(--zen-toast-spacing);
+  }
+
+  :root[zen-right-side="true"] & {
+    left: var(--zen-toast-spacing);
+  }
+
+  & .zen-toast {
+    :root[zen-right-side="true"] & {
+      translate: 100%;
+    }
+
+    --zen-toast-padding: 6px;
+    --zen-toast-max-height: 42px;
+    @media (-moz-platform: macos) {
+      --zen-toast-padding: 8px;
+      --zen-toast-max-height: 48px;
+    }
+
+    gap: 8px;
+    z-index: 1000;
+    padding: var(--zen-toast-padding);
+    border-radius: 14px;
+    background: linear-gradient(to bottom, var(--zen-primary-color) -40%, color-mix(in srgb, var(--zen-primary-color), #0f0f0f 20%));
+    box-shadow: light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.4)) 0 0 22px 2px;
+    border: none;
+    display: flex;
+    font-weight: 600;
+    align-items: center;
+    width: max-content;
+    position: absolute;
+    transform-origin: top center;
+    max-height: var(--zen-toast-max-height);
+    min-height: var(--zen-toast-max-height);
+    font-size: 14px;
+
+    & .description {
+      opacity: 0.6;
+      font-size: smaller;
+    }
+
+    & label {
+      margin: 0 4px;
+
+      & span {
+        background: light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1));
+        border-radius: 4px;
+        padding: 5px 7px;
+        font-size: 12px;
+        font-weight: 600;
+        margin: 0 2px;
+        word-spacing: 2px;
+      }
+    }
+
+    & button {
+      width: min-content;
+      padding: 0 8px !important;
+      min-width: unset !important;
+      min-height: 28px;
+      margin: 0 !important;
+      border-radius: 10px !important;
+      border-top: 2px solid light-dark(transparent, rgba(255, 255, 255, 0.1));
+      color: light-dark(rgba(0, 0, 0, 0.8), rgba(255, 255, 255, 0.8)) !important;
+      box-shadow: 0 0 1px 1px rgba(0, 0, 0, 0.05);
+      background: light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1)) !important;
+
+      outline: 0.5px solid light-dark(transparent, rgba(255, 255, 255, 0.02));
+      outline-offset: -0.5px;
+
+      :root[zen-right-side="true"] & {
+        order: -1;
+      }
+
+      & .button-text {
+        display: none;
+      }
+
+      & .button-icon {
+        width: 14px;
+        opacity: 0.6;
+      }
+    }
+  }
+}
+
+#downloadsHistory {
+  border: none !important;
+}
+
+.downloadButton {
+  padding: 0 !important;
+  min-width: unset !important;
+}
+
+#window-modal-dialog {
+  inset: 0;
+}
+
+.tab-preview-thumbnail-container > canvas {
+  border-radius: calc(var(--border-radius-medium) / var(--zen-squircle-value));
+}

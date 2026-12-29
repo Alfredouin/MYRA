@@ -1,0 +1,17 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Dia-style new tab page, and the browser's mark, wordmark and tab icon.
+        content/browser/zen-components/core-newtab.html                  (../../zen/newtab/core-newtab.html)
+        content/browser/zen-components/core-blank.html                   (../../zen/newtab/core-blank.html)
+        content/browser/zen-components/core-newtab.js                    (../../zen/newtab/core-newtab.js)
+        content/browser/zen-components/CoreWallpapers.sys.mjs            (../../zen/newtab/CoreWallpapers.sys.mjs)
+        content/browser/zen-styles/core-newtab.css                       (../../zen/newtab/core-newtab.css)
+        content/browser/zen-components/core-mark.svg                                     (../../zen/newtab/core-mark.svg)
+        content/browser/zen-components/core-mark-frost.svg                               (../../zen/newtab/core-mark-frost.svg)
+        content/browser/zen-components/core-mark-void.svg                                (../../zen/newtab/core-mark-void.svg)
+        content/browser/zen-components/core-wordmark.svg                                 (../../zen/newtab/core-wordmark.svg)
+        content/browser/zen-components/core-favicon.svg                                  (../../zen/newtab/core-favicon.svg)
+        content/browser/zen-components/core-wallpaper-01.jpg                        (../../zen/newtab/core-wallpaper-01.jpg)
+        content/browser/zen-components/core-wallpaper-02.jpg                        (../../zen/newtab/core-wallpaper-02.jpg)

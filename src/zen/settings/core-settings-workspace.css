@@ -1,0 +1,1195 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Settings in a tab (the "Workspace" look), built from the owner's photo and the
+ * approved design (design-tries/settings-photo-match-2.html, 25 Dec 2026): a side
+ * panel with the search and six sections; the section's title with quick buttons and
+ * its pages as chips; every setting a row, its name on the left and its control
+ * beside it, with a dotted line above. What the pages draw inside their rows is in
+ * core-settings-parts.css; it takes its sizes here from the --m-* names. */
+
+:root {
+  --ws-accent: var(--settings-accent);
+  --ws-accent-ink: var(--settings-accent-ink);
+  --ws-bg: light-dark(#eaebed, #0d0e12);
+  --ws-field: light-dark(#f8f9fa, #13161b);
+  --ws-fill: light-dark(#dcdee2, #232730);
+  --ws-chip: light-dark(#dfe1e4, #202125);
+  --ws-row: light-dark(#d3d6da, #26282d);
+  --ws-line: light-dark(#cdd0d5, #2d2e34);
+  --ws-dot: light-dark(#b1b5bb, #3b3c41);
+  --ws-text: light-dark(#17181c, #f3f4f7);
+  --ws-nav: light-dark(#51545b, #a0a2a7);
+  --ws-mute: light-dark(#5c5f66, #97999e);
+  --ws-icon: light-dark(#696c74, #7b7d83);
+  /* Words and marks in the accent, in a shade that can be read on the page. */
+  --accent-words: light-dark(oklch(from var(--ws-accent) min(l, .52) c h), oklch(from var(--ws-accent) max(l, .7) c h));
+
+  /* The names the pages' parts use: colours, then sizes. */
+  --m-deep: var(--ws-field);
+  --m-night: var(--ws-bg);
+  --m-raised: var(--ws-chip);
+  --m-lime: var(--ws-accent);
+  --m-text: var(--ws-text);
+  --m-soft: var(--ws-mute);
+  --m-faint: var(--ws-mute);
+  --m-stroke: var(--ws-line);
+  --m-press2: var(--ws-fill);
+  --m-tick: var(--ws-line);
+  --m-tick-big: var(--ws-dot);
+  --m-skins-room: 0px;
+  --m-ring: 0 0 0 3px var(--ws-bg), 0 0 0 4px var(--ws-dot);
+  --m-ring-on: 0 0 0 3px var(--ws-bg), 0 0 0 5px var(--ws-text);
+  --m-dots-gap: 14px;
+  --m-swatch: 20px;
+  --m-swatch-radius: 50%;
+  --m-swatch-margin: 5px;
+  --m-cards: repeat(auto-fill, 112px);
+  --m-cards-gap: 16px;
+  --m-card-radius: 10px;
+  --m-card-font: 14.5px;
+  --m-field-height: 40px;
+  --m-dm-columns: minmax(0, 1fr);
+  --m-about-margin: 0 0 24px;
+  --m-about-font: 14.5px;
+  --m-preview-shadow: 0 0 transparent;
+  --m-item-line: 0;
+  /* A slider has its number in its own box here (.ws-value). */
+  --m-number: none;
+  --m-small-height: 36px;
+  --m-small-radius: 6px;
+  --m-saved-side: flex-start;
+  --m-preview-width: 730px;
+  --m-preview-height: 230px;
+  --m-preview-radius: 12px;
+  --m-preview-margin: -6px -10px 36px;
+  --m-area-width: 730px;
+  --m-area-height: 96px;
+  --m-area-padding: 19px;
+  --m-area-radius: 12px;
+  --m-area-font: 16px;
+  --m-carousel-margin: 0;
+  --ba-text: var(--ws-text);
+  --ba-muted: var(--ws-mute);
+  --ba-faint: var(--ws-mute);
+  --ba-pane: var(--ws-bg);
+  --ba-panel: var(--ws-field);
+  --ba-card: var(--ws-field);
+  --ba-box: var(--ws-field);
+  --ba-box-hover: var(--ws-fill);
+  --ba-card-line: var(--ws-line);
+  --ba-accent: var(--ws-accent);
+  --ba-glow: color-mix(in srgb, var(--ws-accent) 30%, transparent);
+
+  color: var(--ws-text);
+  background: var(--ws-bg);
+  font: 400 16px/24px var(--core-font-ui, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  -moz-osx-font-smoothing: grayscale;
+  accent-color: var(--ws-accent);
+}
+
+/* Controls, not an article: dragging never selects the words. Fields still do. */
+body {
+  margin: 0;
+  user-select: none;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:is(button, input, .my-slider):focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+
+.core-i {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- The side panel: black in both themes, a clear step lighter than the dark page ---- */
+#ba-settings {
+  position: relative;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+}
+
+#ba-sidebar {
+  box-sizing: border-box;
+  padding: 28px 16px;
+  border-inline-end: 1px solid var(--ws-line);
+  background: #1d1e22;
+  color: var(--ws-text);
+  color-scheme: dark;
+  /* The search box and the chosen section stand out from the panel. */
+  --ws-field: #28292e;
+  --ws-row: #35363c;
+  --ws-line: #37393f;
+
+  :root[core-light] & {
+    background: #15171b;
+    --ws-field: #1f2126;
+    --ws-row: #26282d;
+    --ws-line: #2d2e34;
+  }
+}
+
+.ws-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 22px 11px;
+  font-weight: 600;
+}
+
+/* The browser's mark. */
+.ws-mark {
+  width: 20px;
+  height: 22px;
+  background: var(--ws-text);
+  mask: url("chrome://browser/content/zen-components/core-mark.svg") center / contain no-repeat;
+}
+
+.ba-search-wrap {
+  display: flex;
+  align-items: center;
+  position: relative;
+  box-sizing: border-box;
+  height: 42px;
+  margin-bottom: 14px;
+  border: 1px solid var(--ws-line);
+  border-radius: 8px;
+  background: var(--ws-field);
+
+  &:focus-within {
+    border-color: var(--ws-accent);
+  }
+
+  & > .core-i {
+    position: relative;
+    margin-inline-start: 11px;
+    color: var(--ws-icon);
+    pointer-events: none;
+  }
+}
+
+/* The field is the whole box, so a click on the icon is one on the field. */
+#ba-search {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0 11px 0 42px;
+  border: 0;
+  outline: 0;
+  background: none;
+
+  &::placeholder {
+    color: var(--ws-nav);
+    opacity: 1;
+  }
+}
+
+/* The background of the chosen section and tab is a layer of its own under the
+ * words, so it can slide (choose in core-settings-workspace.js). */
+:is(.ws-sections, .ws-tabs) {
+  isolation: isolate;
+
+  & > button {
+    position: relative;
+    font-weight: 500;
+    color: var(--ws-nav);
+
+    &:is(:hover, [aria-current]) {
+      color: var(--ws-text);
+    }
+  }
+
+  & > [aria-current]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--ws-row);
+  }
+}
+
+.ws-sections > button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 42px;
+  margin-bottom: 2px;
+  padding: 0 11px;
+  border-radius: 8px;
+
+  & > .core-i {
+    color: var(--ws-icon);
+  }
+
+  &[aria-current] > .core-i {
+    color: var(--accent-words);
+  }
+}
+
+/* ---- Light, Dark or Automatic: last in the title's row, and it stays there while
+ * the page scrolls. The knob slides to the chosen one (--at: its place). ---- */
+.ws-theme {
+  display: flex;
+  position: absolute;
+  z-index: 5;
+  /* The end of the column, which is centred in what the side panel leaves. */
+  inset: 48px max(40px, (100vw - 240px - 1400px) / 2) auto auto;
+  padding: 3px;
+  border: 1px solid var(--ws-line);
+  border-radius: 18px;
+  background: var(--ws-field);
+
+  &::before {
+    content: "";
+    position: absolute;
+    width: 36px;
+    height: 28px;
+    border-radius: 14px;
+    background: var(--ws-accent);
+    translate: calc(var(--at) * 100%);
+    transition: translate .4s cubic-bezier(.3, 1.35, .5, 1);
+  }
+
+  & > button {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 36px;
+    height: 28px;
+    border-radius: 14px;
+    color: var(--ws-icon);
+    transition: color .25s;
+
+    & > .core-i {
+      width: 18px;
+      height: 18px;
+      transition: scale .3s;
+    }
+
+    &:hover {
+      color: var(--ws-text);
+    }
+
+    &:active > .core-i {
+      scale: .85;
+    }
+
+    &[aria-pressed="true"] {
+      color: var(--ws-accent-ink);
+
+      & > .core-i {
+        animation: ws-turn .5s cubic-bezier(.3, 1.35, .5, 1);
+      }
+    }
+  }
+}
+
+@keyframes ws-turn {
+  from {
+    rotate: -90deg;
+  }
+}
+
+/* ---- The page: title and quick buttons, tabs, rows ---- */
+#ba-main {
+  container: main / inline-size;
+  box-sizing: border-box;
+  padding: 39px 40px 80px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ws-dot) transparent;
+}
+
+.ws-head,
+.ws-tabs,
+#ba-content,
+#ba-skin-lock {
+  box-sizing: border-box;
+  max-width: 1400px;
+  margin-inline: auto;
+}
+
+/* The width of the names' column. */
+#ba-content {
+  --names: 345px;
+  --m-icons-padding: 24px 0 24px var(--names);
+  --m-preview-start: var(--names);
+}
+
+.ws-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 57px;
+  /* Room for .ws-theme. */
+  padding-inline-end: 126px;
+
+  & > div:not(.ws-acts) {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  & h1 {
+    margin: 2px 0 0;
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 600;
+    letter-spacing: -.1px;
+  }
+
+  & p {
+    margin: 1px 0 0;
+    overflow: hidden;
+    color: var(--ws-mute);
+    font-size: 14.5px;
+    line-height: 21px;
+    /* One line on every page, so the tabs under it never move. */
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.ws-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  margin-top: 3px;
+  border: 1px solid var(--ws-line);
+  border-radius: 12px;
+  background: var(--ws-field);
+
+  & > .core-i {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.ws-acts {
+  display: flex;
+  gap: 10px;
+  padding-top: 9px;
+
+  &:empty {
+    display: none;
+  }
+
+  /* The page's chief button comes last and is filled. */
+  & > [data-main] {
+    order: 1;
+    border-color: var(--ws-dot);
+    background: var(--ws-fill);
+  }
+}
+
+.ws-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 23px 31px;
+
+  &:empty {
+    margin-block: 8px 0;
+  }
+
+  & > button {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+
+:is(.my-group, .m-group, .m-free):not([hidden], .my-pv-sticky, :has(> :is(.my-group, .my-pv-sticky))) {
+  margin-bottom: 28px;
+}
+
+:is(.my-group-title, .m-head > h4, :is(.ba-titled, .ba-screen-settings) > .ba-section-title) {
+  margin: 0;
+  padding: 3px 0 7px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+:is(.m-head > span, .my-note, .m-note, .m-intro, .ba-note) {
+  color: var(--ws-mute);
+  font-size: 14.5px;
+  line-height: 20px;
+}
+
+:is(.my-note, .m-note, .m-intro, .ba-note) {
+  margin: 0 0 16px;
+  max-width: 730px;
+}
+
+.m-head > span {
+  display: block;
+  margin: -4px 0 10px;
+}
+
+.m-foot {
+  display: flex;
+  gap: 10px;
+  padding: 0 0 24px var(--names);
+}
+
+/* A row: its name and what it does, then its control, under a dotted line. */
+:is(.my-row, .m-row, .ba-row, .ba-form-row, .my-icons, .my-box:has(> .my-skins)) {
+  background: radial-gradient(circle at 50% 50%, var(--ws-dot) .75px, transparent 1.15px) 0 0 / 6px 2px repeat-x;
+}
+
+:is(.my-row, .m-row, .ba-row, .ba-form-row):not([hidden]) {
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  align-items: start;
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: 24px 0;
+}
+
+/* A page in parts fits the window: closer rows, less room at its end. */
+.my-parts ~ .my-group .my-row {
+  min-height: 76px;
+  padding-block: 17px;
+}
+
+#ba-main:has(.my-parts) {
+  padding-bottom: 12px;
+}
+
+/* Its own drawing: under its name's column if it has a name, else the whole row. */
+.m-row-wide:not([hidden]) {
+  display: block;
+}
+
+.my-row-block:not([hidden]) {
+  display: block;
+  position: relative;
+}
+
+.my-row-block[data-name] {
+  padding-inline-start: var(--names);
+}
+
+/* The names of a block of cards and of the preview, over them or (wide) beside them. */
+.my-row-block[data-name]::before,
+.my-pv-sticky::before {
+  content: attr(data-name) / "";
+  display: block;
+  margin-bottom: 12px;
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 500;
+
+  @container main (min-width: 781px) {
+    position: absolute;
+    left: 0;
+  }
+}
+
+.my-pv-sticky::before {
+  content: "Preview";
+
+  @container main (min-width: 781px) {
+    left: 10px;
+  }
+}
+
+/* With room for it, the preview is on the right, tall, and stays there while
+   the settings scroll on the left (10.17 recording, 26 Dec). */
+@container main (min-width: 960px) {
+  #ba-content:has(.my-pv-sticky) {
+    --names: clamp(170px, 17cqi, 240px);
+    --m-preview-start: 0px;
+    --m-preview-width: none;
+    --m-preview-height: 460px;
+    --m-preview-short-height: 300px;
+    --m-preview-top: 0px;
+    --m-preview-margin: 0px;
+    --m-preview-padding: 0px;
+  }
+
+  :is(.my-page, #ba-content):has(> .my-pv-sticky, > .m-free > .my-pv-sticky) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 43%;
+    column-gap: 56px;
+    align-items: start;
+
+    & > * {
+      grid-column: 1;
+    }
+
+    & > :is(.my-pv-sticky, .m-free:has(> .my-pv-sticky)) {
+      grid-area: 1 / 2 / span 40;
+    }
+  }
+
+  #ba-content .my-pv-sticky::before,
+  #ba-content .my-pv-sticky::after {
+    content: none;
+  }
+}
+
+:is(.my-ic, .m-ic, .core-auto-icon, .ba-row > .ba-icon) {
+  display: none;
+}
+
+:is(.my-text, .m-text, .ba-row-text, .ba-form-group) {
+  display: block;
+  min-width: 0;
+  padding-inline-end: 28px;
+  font-size: 14.5px;
+  line-height: 20px;
+  text-align: start;
+}
+
+:is(.my-name, .m-text > b, .ba-row-label, .ba-form-group) {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+
+:is(.my-desc, .m-desc, .ba-row-description):not([hidden]) {
+  display: block;
+  margin-top: 4px;
+  color: var(--ws-mute);
+  font-weight: 400;
+}
+
+:is(.my-ctl, .m-ctl, .ba-form-control) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+}
+
+.my-row[my-locked] > .my-ctl,
+[my-skin-off],
+[ba-skin-locked] {
+  opacity: .45;
+}
+
+.m-click {
+  cursor: pointer;
+}
+
+/* Keyboard shortcuts: many short rows. */
+.my-key-row:not([hidden]) {
+  min-height: 56px;
+  padding-block: 10px;
+
+  & > .my-text {
+    padding-top: 10px;
+  }
+}
+
+/* An older row inside a row: the outer one has the room and the line. */
+:is(.m-row-wide, .my-legacy) > :is(.ba-row, .ba-form-row, .my-row):not([hidden]) {
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+
+:is(.ba-row, .ba-form-row) > .ba-button {
+  justify-self: start;
+}
+
+/* Every saved design has its button in the title's row; without one there is none. */
+.my-row:has(> .my-ctl > .my-saved:empty) {
+  display: none;
+}
+
+/* ---- Controls ---- */
+:is(.my-toggle, .ba-switch, .ba-tb-switch, .ba-check) {
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--ws-dot);
+  border-radius: 12px;
+  background: var(--ws-field);
+  transition: background .18s, border-color .18s;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--ws-icon);
+    transition: transform .18s, background .18s;
+  }
+
+  &:is(.on, :checked) {
+    border-color: var(--ws-accent);
+    background: var(--ws-accent);
+
+    &::before {
+      transform: translateX(16px);
+      background: var(--ws-accent-ink);
+    }
+  }
+}
+
+:is(.my-select, .ba-select, .my-input, .ba-text-input, .ba-search, .ws-value) {
+  appearance: none;
+  box-sizing: border-box;
+  width: 320px;
+  max-width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--ws-line);
+  border-radius: 10px;
+  background: var(--ws-field);
+  color: var(--ws-text);
+
+  &:hover {
+    border-color: var(--ws-dot);
+  }
+}
+
+/* Site search shortcuts: three fields side by side. */
+.my-key > .my-input {
+  width: 100%;
+}
+
+.my-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+}
+
+/* Firefox writes a menu's choice in semibold; the design does not. */
+.ba-select {
+  --font-weight-semibold: 400;
+}
+
+.my-select-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.my-chev {
+  width: 16px;
+  height: 16px;
+  background: var(--ws-mute);
+  mask: url("chrome://global/skin/icons/arrow-down.svg") center / contain no-repeat;
+}
+
+.my-menu {
+  position: fixed;
+  z-index: 100;
+  box-sizing: border-box;
+  max-height: 330px;
+  padding: 5px;
+  overflow: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--ws-line);
+  border-radius: 12px;
+  background: var(--ws-chip);
+  box-shadow: 0 16px 40px rgb(0 0 0 / .35);
+}
+
+.my-menu-search {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+.my-menu-item:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 15px;
+  text-align: start;
+
+  &:is(:hover, [aria-selected="true"]) {
+    background: var(--ws-row);
+  }
+}
+
+.my-menu-sample {
+  color: var(--ws-mute);
+}
+
+:is(.my-btn, .ba-button) {
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0 15px;
+  border: 1px solid var(--ws-line);
+  border-radius: 18px;
+  background: var(--ws-field);
+  color: var(--ws-text);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--ws-fill);
+  }
+
+  &:disabled {
+    opacity: .45;
+  }
+
+  &:is(.primary, .ba-button-primary, [on]) {
+    border-color: var(--ws-dot);
+    background: var(--ws-fill);
+  }
+}
+
+:is(.my-seg, .ba-seg) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+
+  & > button {
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-size: 15px;
+    white-space: nowrap;
+    color: var(--ws-nav);
+
+    &:hover {
+      color: var(--ws-text);
+    }
+
+    &:is([on], [selected], [aria-checked="true"], [aria-pressed="true"]) {
+      background: var(--ws-chip);
+      color: var(--ws-text);
+    }
+  }
+}
+
+.my-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A slider: a thin bar with a round knob, and its number in a box to type in. */
+:is(.my-slider, .core-range) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 452px;
+  max-width: 100%;
+  height: 40px;
+}
+
+.my-slider {
+  cursor: pointer;
+  touch-action: none;
+}
+
+.ws-value {
+  flex: none;
+  width: 116px;
+  text-overflow: ellipsis;
+}
+
+.ws-track {
+  position: relative;
+  flex: 1;
+  height: 100%;
+}
+
+.ws-track::before,
+.core-range > input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--ws-accent) calc(var(--f) * 100%), var(--ws-fill) calc(var(--f) * 100%));
+}
+
+.ws-track::before {
+  content: "";
+  position: absolute;
+  inset: 18px 0 auto;
+}
+
+.ws-thumb {
+  position: absolute;
+  top: 9px;
+  left: calc(var(--f) * (100% - 22px));
+}
+
+.ws-thumb,
+.core-range > input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--ws-bg);
+  border-radius: 50%;
+  background: #f3f4f6;
+  box-shadow: 0 0 0 1px var(--ws-dot);
+}
+
+.core-range > input[type="range"] {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  background: none;
+}
+
+/* The words at its ends say what the box says. */
+.ba-special-slider-row > .ba-special-end {
+  display: none;
+}
+
+/* Top Bar > Buttons: slim rows, so all of them fit on the page. */
+.ba-tbl-row:not([hidden]) {
+  min-height: 0;
+}
+
+/* Each slides to its place, the number means nothing. */
+.ba-tbl-slide > .core-range {
+  width: 100%;
+
+  & > .ws-value {
+    display: none;
+  }
+}
+
+/* New Tab > Text: its style and side. */
+.ws-tools {
+  display: flex;
+  align-items: center;
+  width: 100%;
+
+  & > button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--ws-mute);
+
+    &:hover {
+      color: var(--ws-text);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--ws-chip);
+      color: var(--ws-text);
+    }
+  }
+
+  & > i {
+    width: 1px;
+    height: 20px;
+    margin: 0 8px;
+    background: var(--ws-dot);
+  }
+}
+
+/* ---- What some pages draw themselves ---- */
+/* The Folders and Sidebar screen pages: their names and pictures. */
+.ba-scz > .ba-fcz-stage {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+
+.ba-pw-row > .ba-row-text {
+  flex: 1;
+}
+
+.ba-memory-bar {
+  margin-top: 10px;
+}
+
+/* ---- Plugins: cards; the open one's settings stand under its row ---- */
+.ws-plugins {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 16px;
+}
+
+/* The script keeps the scroll in step with the cards. */
+#ba-main:has(.ws-plugins) {
+  overflow-anchor: none;
+}
+
+.ws-plugin,
+.ws-plugin-drop {
+  border-radius: 12px;
+  background: var(--ws-field);
+  box-shadow: inset 0 0 0 1px var(--ws-line);
+}
+
+.ws-plugin {
+  position: relative;
+  z-index: 1;
+  transition: box-shadow 0.15s;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--ws-dot);
+  }
+
+  &:has(> [aria-expanded="true"]) {
+    box-shadow: inset 0 0 0 2px var(--ws-accent);
+  }
+
+  & > .my-toggle {
+    position: absolute;
+    inset: 18px 18px auto auto;
+  }
+}
+
+.ws-plugin-pick {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  border-radius: inherit;
+  text-align: start;
+
+  & > b {
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+
+  & > small {
+    color: var(--ws-mute);
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+.ws-plugin-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: var(--ws-chip);
+}
+
+/* As wide as the page's own rules look at: it stacks its rows by its own width. */
+.ws-plugin-drop {
+  container: main / inline-size;
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  padding: 22px 26px 4px;
+
+  & > * {
+    --m-plugin-first: 0px;
+    --names: 240px;
+  }
+
+  & > p {
+    margin: 0 0 20px;
+    color: var(--ws-mute);
+    font-size: 14.5px;
+    line-height: 20px;
+  }
+}
+
+/* A row brings its own space below it; a note does not. */
+.ws-plugin-drop .my-note {
+  padding-bottom: 24px;
+}
+
+.ws-plugin-drop.leaving {
+  position: fixed;
+  pointer-events: none;
+}
+
+/* Its groups side by side, with room for it. */
+@container main (min-width: 1080px) {
+  .ws-plugin-drop .my-pl-body {
+    columns: 2;
+    column-gap: 64px;
+
+    & > .my-group {
+      break-inside: avoid;
+    }
+  }
+}
+
+/* ---- Search results, and the note while a skin is on ---- */
+.ba-search-result {
+  width: 100%;
+  text-align: start;
+
+  &:hover .ba-row-label {
+    color: var(--accent-words);
+  }
+}
+
+.ba-search-go {
+  color: var(--ws-mute);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.ba-search-empty {
+  color: var(--ws-mute);
+}
+
+@keyframes ws-found {
+  from {
+    background-color: color-mix(in srgb, var(--ws-accent) 16%, transparent);
+  }
+}
+
+.ba-search-hit {
+  animation: ws-found 1.6s;
+}
+
+#ba-skin-lock:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+
+  & > .my-text {
+    flex: 1;
+  }
+}
+
+/* ---- Narrower: the control goes under its name ---- */
+@container main (max-width: 780px) {
+  .ws-plugins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #ba-content,
+  .ws-plugin-drop > * {
+    --names: 0px;
+  }
+
+  .ws-head {
+    flex-wrap: wrap;
+  }
+
+  :is(.my-row, .m-row, .ba-row, .ba-form-row):not([hidden], .my-key-row) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .my-key-row:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@container main (max-width: 560px) {
+  .ws-plugins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The side panel is icons only; the search opens over the page. */
+@media (max-width: 700px) {
+  #ba-settings {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  #ba-sidebar {
+    padding: 20px 10px;
+  }
+
+  #ba-main {
+    padding: 24px 20px 60px;
+  }
+
+  .ws-theme {
+    inset: 33px 20px auto auto;
+  }
+
+  :is(.ws-brand, .ws-sections > button) > span:not(.ws-mark) {
+    display: none;
+  }
+
+  .ba-search-wrap {
+    z-index: 10;
+    overflow: hidden;
+
+    &:is(:focus-within, :has(> :not(:placeholder-shown):read-write)) {
+      width: 260px;
+    }
+  }
+}
+
+/* From one page to the next (turn() in the JS). Clicks go through meanwhile. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-theme::before, .ws-theme > button, .ws-theme .core-i {
+    animation: none;
+    transition: none;
+  }
+
+  :is(.my-toggle, .ba-switch, .ba-tb-switch, .ba-check), :is(.my-toggle, .ba-switch, .ba-tb-switch, .ba-check)::before {
+    transition: none;
+  }
+}

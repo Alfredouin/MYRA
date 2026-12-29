@@ -1,0 +1,13 @@
+diff --git a/dom/base/nsAttrValue.cpp b/dom/base/nsAttrValue.cpp
+index 2e8ea494f29a2b3af85cf9c40b1b8125871d8d7f..87ebbe194be8103b295d98e9c9abddb993fa0b41 100644
+--- a/dom/base/nsAttrValue.cpp
++++ b/dom/base/nsAttrValue.cpp
+@@ -1883,7 +1883,7 @@ bool nsAttrValue::ParseColor(const nsAString& aString) {
+     const NS_ConvertUTF16toUTF8 colorNameU8(colorStr);
+     StyleAbsoluteColor result;
+     if (Servo_ColorNameToRgb(&colorNameU8, &result)) {
+-      return SetColorValue(result.ToColor(), aString);
++      return SetColorValue(result.ToColor(nullptr), aString);
+     }
+   }
+ 

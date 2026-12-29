@@ -1,0 +1,13 @@
+diff --git a/widget/cocoa/nsColorPicker.mm b/widget/cocoa/nsColorPicker.mm
+index cb54c1cc143536f8d8206b78d0ec529e0a9d09db..87b137fe856871060f1facf94167e196f13ac8d3 100644
+--- a/widget/cocoa/nsColorPicker.mm
++++ b/widget/cocoa/nsColorPicker.mm
+@@ -70,6 +70,8 @@ - (void)open:(NSColor*)aInitialColor title:(NSString*)aTitle {
+   [mColorPanel setTitle:aTitle];
+   [mColorPanel setColor:aInitialColor];
+   mColorPanel.showsAlpha = NO;
++  // never reopen this panel by itself at the next launch.
++  mColorPanel.restorable = NO;
+   [mColorPanel setFrameOrigin:[NSEvent mouseLocation]];
+   [mColorPanel makeKeyAndOrderFront:nil];
+ }

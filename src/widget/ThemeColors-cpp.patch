@@ -1,0 +1,13 @@
+diff --git a/widget/ThemeColors.cpp b/widget/ThemeColors.cpp
+index 445e59b31a6381b60d746003c006f51f63a8eeab..a58b146228cc7d10e4380d9143d034c7c1ddc815 100644
+--- a/widget/ThemeColors.cpp
++++ b/widget/ThemeColors.cpp
+@@ -113,7 +113,7 @@ ThemeAccentColor::ThemeAccentColor(const ComputedStyle& aStyle,
+   }
+   MOZ_ASSERT(color.IsColor());
+   nscolor accentColor =
+-      ColorPalette::EnsureOpaque(color.AsColor().CalcColor(aStyle));
++      ColorPalette::EnsureOpaque(color.AsColor().CalcColor(aStyle, nullptr));
+   if (sRGBColor::FromABGR(accentColor) == mDefaultPalette->mAccent) {
+     return;
+   }

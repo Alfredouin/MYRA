@@ -1,0 +1,1777 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* the sidebar screen (core-screen.js). Deep, dark scenes
+ * made of soft gradient layers. Every moving layer moves with transform or
+ * opacity only, so the graphics card draws it and it stays light. The same
+ * rules draw the previews in Settings. */
+
+:root {
+  --ba-screen-h: 128px;
+  /* Room between the screen and the pinned tiles / the tabs. */
+  --ba-screen-gap: 14px;
+}
+
+.ba-screen {
+  position: absolute;
+  z-index: 2;
+  height: var(--ba-screen-h);
+  border-radius: 12px;
+  overflow: hidden;
+  isolation: isolate;
+  contain: strict;
+  color: #fff;
+  cursor: default;
+
+  &[mode="off"] {
+    display: none;
+  }
+  & > i {
+    position: absolute;
+    display: block;
+    font-style: normal;
+    pointer-events: none;
+  }
+  & > i > b {
+    position: absolute;
+    display: block;
+  }
+  & .base,
+  & .vignette {
+    inset: 0;
+  }
+  & .stars {
+    inset: 0 -100% 0 0;
+    background:
+      radial-gradient(0.8px 0.8px at 6% 18%, #fff, transparent),
+      radial-gradient(0.6px 0.6px at 14% 62%, #cfd8ff, transparent),
+      radial-gradient(1px 1px at 23% 34%, #fff, transparent),
+      radial-gradient(0.6px 0.6px at 31% 80%, #fff, transparent),
+      radial-gradient(0.8px 0.8px at 39% 12%, #dfe6ff, transparent),
+      radial-gradient(0.6px 0.6px at 46% 52%, #fff, transparent),
+      radial-gradient(1px 1px at 55% 26%, #fff, transparent),
+      radial-gradient(0.6px 0.6px at 63% 70%, #c9d4ff, transparent),
+      radial-gradient(0.8px 0.8px at 71% 40%, #fff, transparent),
+      radial-gradient(0.6px 0.6px at 79% 9%, #fff, transparent),
+      radial-gradient(1px 1px at 87% 58%, #e6ecff, transparent),
+      radial-gradient(0.6px 0.6px at 94% 30%, #fff, transparent);
+    background-size: 50% 100%;
+    animation: bas-drift 120s linear infinite, bas-twinkle 5s ease-in-out infinite;
+  }
+  & .stars.near {
+    background-size: 37% 100%;
+    opacity: 0.8;
+    animation: bas-drift 60s linear infinite, bas-twinkle 3.5s ease-in-out infinite -1.5s;
+  }
+}
+
+/* In the sidebar: one screen in each space, so it slides with that space. */
+/* As wide as the tabs: the space is wider than the tab list by the sidebar
+ * padding on each side. Set here, not measured, so it never follows a
+ * space while it slides. */
+zen-workspace > .ba-screen {
+  left: calc(var(--zen-toolbox-padding, 6px) + 1px);
+  right: calc(var(--zen-toolbox-padding, 6px) + 1px);
+}
+/* Screens narrower than Landscape keep the date on one line. */
+.ba-screen:is([shape="portrait"], [shape="circle"], [shape="custom"]:is([custom-tall], [custom-narrow]))[mode="clock"] .date {
+  max-width: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  letter-spacing: 0.06em;
+}
+/* Portrait, Circle, tall and narrow Custom screens: the short date
+   ("Fri, Nov 13"), so it stays on one line. */
+.ba-screen:is([shape="portrait"], [shape="circle"], [shape="custom"]:is([custom-tall], [custom-narrow]))[mode="clock"] .date[data-short] {
+  font-size: 0 !important;
+  &::after {
+    content: attr(data-short);
+    font-size: 5.2cqw;
+  }
+}
+
+/* Custom width: narrower screens stay centred in the sidebar. */
+zen-workspace > .ba-screen[shape="custom"] {
+  --ba-screen-inset: calc(var(--zen-toolbox-padding, 6px) + 1px);
+  left: calc(var(--ba-screen-inset) + (100% - 2 * var(--ba-screen-inset)) * (100 - var(--ba-custom-width, 100)) / 200);
+  right: calc(var(--ba-screen-inset) + (100% - 2 * var(--ba-screen-inset)) * (100 - var(--ba-custom-width, 100)) / 200);
+}
+zen-workspace:not([active]) > .ba-screen * {
+  animation-play-state: paused !important;
+}
+:root:not([zen-sidebar-expanded="true"]) zen-workspace > .ba-screen {
+  display: none;
+}
+
+/* Room for the screen with the pinned tiles (the tab list follows it). */
+:root[ba-screen="bottom"][zen-sidebar-expanded="true"] #tabbrowser-tabs .zen-essentials-container {
+  padding-bottom: calc(var(--ba-screen-h) + var(--ba-screen-gap) * 2) !important;
+}
+/* (Also the spaces not shown: their tabs then already sit right while they
+ * slide in.) */
+:root[ba-screen="top"][zen-sidebar-expanded="true"] #tabbrowser-tabs .zen-essentials-container {
+  padding-top: calc(var(--ba-screen-h) + var(--ba-screen-gap) + 8px) !important;
+  padding-bottom: calc(var(--ba-screen-gap) - 4px) !important;
+}
+/* The tiles stay together at their usual place, not stretched to fill the
+ * taller box (the Zen look pushed them down under the screen). */
+:root[ba-screen] #tabbrowser-tabs .zen-essentials-container {
+  align-content: start;
+  align-items: start;
+}
+
+@keyframes bas-drift {
+  to { transform: translateX(-50%); }
+}
+@keyframes bas-twinkle {
+  50% { opacity: 0.55; }
+}
+
+/* 1. Nebula: deep space, slow glowing clouds ------------------------------ */
+.ba-screen[scene="nebula"] {
+  & .base { background: radial-gradient(130% 110% at 70% 35%, #15123a 0%, #080719 45%, #020207 100%); }
+  & .cloud {
+    width: 150%; height: 260%; left: -25%; top: -80%;
+    mix-blend-mode: screen;
+    animation: bas-swirl 48s linear infinite;
+  }
+  & .c1 {
+    background:
+      radial-gradient(30% 22% at 62% 48%, rgba(132, 74, 255, 0.55), transparent 70%),
+      radial-gradient(18% 16% at 44% 56%, rgba(255, 64, 170, 0.35), transparent 70%);
+  }
+  & .c2 {
+    background: radial-gradient(26% 18% at 36% 42%, rgba(40, 170, 255, 0.4), transparent 70%);
+    animation-duration: 64s;
+    animation-direction: reverse;
+  }
+  & .c3 {
+    background: radial-gradient(14% 10% at 70% 56%, rgba(255, 190, 240, 0.35), transparent 70%);
+    animation: bas-breathe 9s ease-in-out infinite alternate;
+  }
+  & .flare {
+    width: 22px; height: 22px; left: 72%; top: 28%;
+    background:
+      radial-gradient(circle, #fff 0 1.2px, rgba(200, 210, 255, 0.6) 2px, transparent 7px),
+      linear-gradient(90deg, transparent, rgba(220, 225, 255, 0.7), transparent) center / 100% 1px no-repeat,
+      linear-gradient(transparent, rgba(220, 225, 255, 0.7), transparent) center / 1px 100% no-repeat;
+    animation: bas-pulse 4s ease-in-out infinite;
+  }
+}
+@keyframes bas-swirl {
+  from { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.08); }
+  to { transform: rotate(360deg) scale(1); }
+}
+@keyframes bas-breathe {
+  from { transform: scale(0.9); opacity: 0.6; }
+  to { transform: scale(1.15); opacity: 1; }
+}
+@keyframes bas-pulse {
+  50% { transform: scale(0.75) rotate(45deg); opacity: 0.7; }
+}
+
+/* 2. Abyss: the deep ocean, light from far above -------------------------- */
+.ba-screen[scene="abyss"] {
+  & .base { background: linear-gradient(#063149 0%, #031a2b 45%, #01080f 100%); }
+  & .rays {
+    inset: -30% 0 10% 0;
+    background: repeating-linear-gradient(104deg, rgba(120, 220, 255, 0.1) 0 8px, transparent 8px 30px);
+    mask: linear-gradient(#000 10%, transparent 75%);
+    transform-origin: 50% 0;
+    animation: bas-rays 10s ease-in-out infinite alternate;
+  }
+  & .caustic {
+    left: -40%; right: -40%; top: 0; height: 45%;
+    background: radial-gradient(18px 6px at 50% 50%, rgba(140, 230, 255, 0.22), transparent 70%) 0 0 / 34px 16px;
+    mask: linear-gradient(#000, transparent);
+    mix-blend-mode: screen;
+    animation: bas-caustic 9s linear infinite;
+  }
+  & .k2 {
+    background-size: 26px 13px;
+    opacity: 0.7;
+    animation: bas-caustic2 13s linear infinite;
+  }
+  & .snow {
+    left: 0; right: 0; top: 0; height: 200%;
+    background:
+      radial-gradient(0.8px 0.8px at 12% 20%, rgba(200, 240, 255, 0.7), transparent),
+      radial-gradient(0.6px 0.6px at 38% 64%, rgba(200, 240, 255, 0.6), transparent),
+      radial-gradient(1px 1px at 61% 36%, rgba(200, 240, 255, 0.5), transparent),
+      radial-gradient(0.6px 0.6px at 83% 78%, rgba(200, 240, 255, 0.6), transparent);
+    background-size: 64px 52px;
+    animation: bas-rise 22s linear infinite;
+  }
+  & .jelly {
+    width: 30px; height: 30px; left: 62%; top: 30%;
+    border-radius: 50% 50% 46% 46%;
+    background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.85), rgba(150, 120, 255, 0.55) 35%, rgba(60, 200, 255, 0.15) 65%, transparent 72%);
+    box-shadow: 0 0 22px 6px rgba(110, 140, 255, 0.35);
+    animation: bas-jelly 9s ease-in-out infinite;
+  }
+  & .jelly > b {
+    left: 9px; right: 9px; top: 22px; height: 26px;
+    background: repeating-linear-gradient(90deg, rgba(160, 200, 255, 0.35) 0 1px, transparent 1px 4px);
+    mask: linear-gradient(#000, transparent);
+    transform-origin: top;
+    animation: bas-sway 2.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes bas-rays {
+  from { transform: skewX(-8deg); opacity: 0.6; }
+  to { transform: skewX(8deg); opacity: 1; }
+}
+@keyframes bas-caustic {
+  to { transform: translateX(34px); }
+}
+@keyframes bas-caustic2 {
+  to { transform: translateX(-26px); }
+}
+@keyframes bas-rise {
+  to { transform: translateY(-50%); }
+}
+@keyframes bas-jelly {
+  0%, 100% { transform: translate(0, 6px) scale(1, 0.92); }
+  25% { transform: translate(-6px, -4px) scale(0.94, 1.06); }
+  50% { transform: translate(-10px, -12px) scale(1, 0.94); }
+  75% { transform: translate(-4px, -2px) scale(0.95, 1.05); }
+}
+@keyframes bas-sway {
+  from { transform: skewX(-10deg); }
+  to { transform: skewX(10deg); }
+}
+
+/* 3. Aurora: northern lights over a still lake ---------------------------- */
+.ba-screen[scene="aurora"] {
+  & .base { background: linear-gradient(#01030b 0%, #04122a 55%, #061a33 66%, #02060f 100%); }
+  & .stars { bottom: 40%; }
+  & .ribbon {
+    left: -40%; width: 180%; top: -10%; height: 70%;
+    mix-blend-mode: screen;
+    mask: radial-gradient(50% 45% at 50% 60%, #000 30%, transparent 75%);
+    transform-origin: 50% 100%;
+    animation: bas-curtain 12s ease-in-out infinite alternate;
+  }
+  & .r1 { background: linear-gradient(transparent, rgba(40, 255, 170, 0.55) 55%, transparent); }
+  & .r2 { background: linear-gradient(transparent 10%, rgba(90, 120, 255, 0.45) 50%, transparent 85%); top: -18%; animation-duration: 16s; animation-delay: -6s; }
+  & .r3 { background: linear-gradient(transparent 20%, rgba(200, 80, 255, 0.3) 55%, transparent 90%); top: -4%; animation-duration: 19s; animation-delay: -11s; }
+  & .ridge {
+    left: 0; right: 0; top: 50%; height: 18%;
+    background: #01040b;
+    clip-path: polygon(0 100%, 0 70%, 9% 40%, 17% 62%, 28% 18%, 39% 58%, 49% 34%, 60% 66%, 71% 24%, 82% 60%, 91% 42%, 100% 64%, 100% 100%);
+  }
+  & .lake {
+    left: 0; right: 0; top: 66%; bottom: 0;
+    overflow: hidden;
+    background: linear-gradient(rgba(40, 255, 170, 0.16), rgba(80, 110, 255, 0.08) 50%, transparent);
+    animation: bas-reflect 6s ease-in-out infinite alternate;
+  }
+  & .lake > .glint {
+    left: 0; top: 0; bottom: 0; width: 200%;
+    background: repeating-linear-gradient(transparent 0 3px, rgba(160, 255, 220, 0.12) 3px 4px);
+    animation: bas-drift 14s linear infinite;
+  }
+}
+@keyframes bas-curtain {
+  from { transform: translateX(-10%) skewX(-12deg) scaleY(0.85); }
+  to { transform: translateX(10%) skewX(12deg) scaleY(1.1); }
+}
+@keyframes bas-reflect {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+/* 4. Eclipse: a black sun with a burning ring ----------------------------- */
+.ba-screen[scene="eclipse"] {
+  & .base { background: radial-gradient(90% 120% at 50% 50%, #120c08 0%, #050304 55%, #000 100%); }
+  & .stars { opacity: 0.6; }
+  & .halo,
+  & .corona,
+  & .disc,
+  & .orbit {
+    left: 50%; top: 50%;
+    border-radius: 50%;
+  }
+  & .halo {
+    width: 160px; height: 160px; margin: -80px 0 0 -80px;
+    background: radial-gradient(circle, rgba(255, 150, 60, 0.28) 0%, rgba(255, 90, 40, 0.1) 30%, transparent 62%);
+    animation: bas-breathe 7s ease-in-out infinite alternate;
+  }
+  & .corona {
+    width: 74px; height: 74px; margin: -37px 0 0 -37px;
+    background: conic-gradient(from 0deg, rgba(255, 210, 120, 0.9), rgba(255, 110, 40, 0.2), rgba(255, 230, 170, 0.85), rgba(255, 120, 50, 0.15), rgba(255, 200, 110, 0.9));
+    mask: radial-gradient(circle, transparent 0 22px, #000 23.5px, transparent 37px);
+    animation: bas-spin 16s linear infinite;
+  }
+  & .corona.inner {
+    width: 58px; height: 58px; margin: -29px 0 0 -29px;
+    mask: radial-gradient(circle, transparent 0 22.5px, #000 23.5px, transparent 29px);
+    animation-duration: 9s;
+    animation-direction: reverse;
+  }
+  & .disc {
+    width: 46px; height: 46px; margin: -23px 0 0 -23px;
+    background: radial-gradient(circle at 40% 35%, #120d0a, #000 70%);
+    box-shadow: 0 0 0 1px rgba(255, 220, 160, 0.85), 0 0 10px 2px rgba(255, 170, 80, 0.7);
+  }
+  /* A tilted ring with a spark of dust going round it. */
+  & .orbit {
+    width: 110px; height: 110px; margin: -55px 0 0 -55px;
+    border: 1px solid rgba(255, 200, 140, 0.16);
+    transform: rotate(-16deg) scaleY(0.36);
+  }
+  & .orbit > b {
+    inset: -4px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 3% 50%, #fff0d0 0 2px, rgba(255, 190, 110, 0.7) 3.5px, transparent 8px);
+    animation: bas-spin 10s linear infinite;
+  }
+  & .streak {
+    left: 0; right: 0; top: 50%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 210, 160, 0.5), transparent);
+    animation: bas-reflect 5s ease-in-out infinite alternate;
+  }
+}
+@keyframes bas-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 5. Liquid: dark, glossy colour slowly flowing --------------------------- */
+.ba-screen[scene="liquid"] {
+  & .base { background: #06050d; }
+  & .blob {
+    width: 140%; height: 300%;
+    mix-blend-mode: screen;
+    animation: bas-flow 16s ease-in-out infinite alternate;
+  }
+  & .p1 { left: -60%; top: -150%; background: radial-gradient(closest-side, rgba(102, 46, 255, 0.85), transparent); }
+  & .p2 { left: 10%; top: -40%; background: radial-gradient(closest-side, rgba(255, 40, 140, 0.6), transparent); animation-duration: 21s; animation-delay: -7s; }
+  & .p3 { left: -20%; top: -10%; background: radial-gradient(closest-side, rgba(0, 190, 255, 0.5), transparent); animation-duration: 18s; animation-delay: -12s; }
+  & .p4 { left: 30%; top: -170%; background: radial-gradient(closest-side, rgba(255, 150, 60, 0.32), transparent); animation-duration: 25s; animation-delay: -3s; }
+  & .sheen {
+    left: -100%; right: -100%; top: -50%; bottom: -50%;
+    background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.09) 50%, transparent 58%);
+    animation: bas-sheen 9s ease-in-out infinite;
+  }
+  & .grain {
+    inset: 0;
+    opacity: 0.18;
+    background:
+      repeating-radial-gradient(circle at 17% 23%, rgba(255, 255, 255, 0.07) 0 0.5px, transparent 0.5px 2px),
+      repeating-radial-gradient(circle at 71% 61%, rgba(0, 0, 0, 0.25) 0 0.5px, transparent 0.5px 3px);
+  }
+}
+@keyframes bas-flow {
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate(18%, 10%) scale(1.15) rotate(25deg); }
+  100% { transform: translate(-12%, 16%) scale(0.92) rotate(-15deg); }
+}
+@keyframes bas-sheen {
+  0%, 100% { transform: translateX(-30%); }
+  50% { transform: translateX(30%); }
+}
+
+/* The clock ------------------------------------------------------------- */
+.ba-screen[mode="clock"] {
+  --clock-a: #ffffff;
+  --clock-b: #c9b9ff;
+
+  &[scene="abyss"] { --clock-b: #8fe8ff; }
+  &[scene="aurora"] { --clock-b: #8dffd2; }
+  &[scene="eclipse"] { --clock-b: #ffbf6b; }
+  &[scene="liquid"] { --clock-b: #ff9fd6; }
+
+  & > .clock {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
+    pointer-events: none;
+  }
+  & .time {
+    display: flex;
+    align-items: baseline;
+    font-size: 42px;
+    font-weight: 200;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--clock-b) 45%, transparent));
+  }
+  /* The gradient is on the digits themselves, so the colon is its own
+     layer and blinks on the graphics card. */
+  & .time > :is(.h, .m, .ampm) {
+    background: linear-gradient(180deg, var(--clock-a) 20%, var(--clock-b));
+    background-clip: text;
+    color: transparent;
+  }
+  & .colon {
+    margin: 0 1px;
+    transform: translateY(-3px);
+    /* Steady (no blink); its own colour beside the digits' gradient. */
+    color: color-mix(in srgb, var(--clock-a) 45%, var(--clock-b));
+  }
+  /* A digit that just changed (a new minute or hour) comes in from below,
+     sharpening as it settles. Once, nothing in between. */
+  & .time > :is(.h, .m).tick-in {
+    display: inline-block;
+    animation: bas-digit-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  & .ampm {
+    margin-left: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  & .ampm:empty {
+    display: none;
+  }
+  & .date {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--clock-b) 70%, white);
+    opacity: 0.8;
+  }
+}
+@keyframes bas-digit-in {
+  from {
+    opacity: 0;
+    transform: translateY(35%);
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ba-screen * {
+    animation-play-state: paused !important;
+  }
+}
+
+/* Your video ----------------------------------------------------------- */
+.ba-screen[scene="video"] {
+  & > .vid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+}
+.ba-screen[scene="video"][mode="clock"] {
+  --clock-b: #e6ecff;
+}
+/* The time stays easy to read over any video. */
+.ba-screen[scene="video"][mode="clock"] > .vignette {
+  background: radial-gradient(120% 120% at 50% 50%, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* The video you left playing in a tab, mirrored over the scene: nothing on
+   it reacts to the pointer. */
+.ba-screen > .ba-mirror {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  background: #000;
+}
+
+.ba-screen[mirroring] > :not(.ba-mirror, .ba-mail) {
+  visibility: hidden;
+}
+
+/* Mail: a quiet line in the middle, or a new email coming in word by word
+   over the scene for a few seconds, then going away. */
+.ba-screen > .ba-mail {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  color: #fff;
+
+  & .mail-line {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    opacity: 0.72;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  }
+}
+
+.ba-screen[mail-notice] {
+  & > :not(.ba-mail, .ba-mirror, .ba-timer) {
+    filter: blur(6px) brightness(0.45);
+    transition: filter 0.4s ease;
+  }
+  & > .ba-mail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 14px;
+    text-align: center;
+    background: radial-gradient(120% 120% at 50% 50%, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5));
+    animation: ba-mail-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  & .w {
+    display: inline-block;
+    opacity: 0;
+    animation: ba-mail-word 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    animation-delay: calc(0.12s + var(--i) * 0.07s);
+  }
+  & .mail-kicker {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8fd0ff;
+  }
+  & .mail-from {
+    font-size: 14px;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  & .mail-subject {
+    font-size: 11.5px;
+    line-height: 1.25;
+    opacity: 0.85;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+/* Going away: the text drifts up and fades, the scene comes back. */
+.ba-screen[mail-leaving] {
+  & > .ba-mail {
+    animation: ba-mail-out 0.45s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  }
+  & > :not(.ba-mail, .ba-mirror, .ba-timer) {
+    filter: none;
+  }
+}
+
+@keyframes ba-mail-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes ba-mail-word {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes ba-mail-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    filter: blur(2px);
+  }
+}
+
+/* ---- Portrait: a tall screen (3:4), its clock and its mail notice --------- */
+/* Sizes are a share of the screen's width (cqw), so it looks the same in a
+   wide sidebar and in the small previews in Settings. 100cqw = 210px usually. */
+.ba-screen[shape="portrait"] {
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  container-type: inline-size;
+}
+
+/* The clock like a lock-screen card: the date at the top left, the time on
+   one line, big, at the bottom, over a soft dark fade so it reads on any
+   scene or video. */
+.ba-screen:is([shape="portrait"], [shape="custom"][custom-tall])[mode="clock"] {
+  & > .clock {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0;
+    padding: 9cqw 8cqw 7cqw;
+    background: linear-gradient(to top, rgb(0 0 0 / calc(0.5 * var(--ba-shade, 1))), transparent 46%),
+      linear-gradient(to bottom, rgb(0 0 0 / calc(0.32 * var(--ba-shade, 1))), transparent 30%);
+  }
+  & .date {
+    order: -1;
+    max-width: 80%;
+    font-size: 5.2cqw;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.45;
+    text-align: start;
+    opacity: 0.9;
+  }
+  & .time {
+    align-items: flex-start;
+    font-size: 30cqw;
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+  & .colon {
+    margin: 0 0.5cqw;
+    transform: translateY(-1.5cqw);
+  }
+  & .ampm {
+    margin: 2.5cqw 0 0 2cqw;
+    font-size: 6.2cqw;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* Mail: the quiet line sits low, like a hint; a new email fills the
+   screen: an envelope, then who it is from and more of the subject. */
+.ba-screen:is([shape="portrait"], [shape="custom"][custom-tall]) > .ba-mail .mail-line {
+  align-items: flex-end;
+  padding: 0 9.5cqw 12.5cqw;
+  font-size: 5.5cqw;
+}
+.ba-screen:is([shape="portrait"], [shape="custom"][custom-tall])[mail-notice] {
+  & > .ba-mail {
+    gap: 3.8cqw;
+    padding: 0 8.5cqw;
+
+    &::before {
+      content: "\2709\FE0E";
+      display: grid;
+      place-items: center;
+      width: 22cqw;
+      height: 22cqw;
+      margin-bottom: 2.8cqw;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(143, 208, 255, 0.35), rgba(143, 208, 255, 0.12));
+      box-shadow: 0 0 0 1px rgba(143, 208, 255, 0.35), 0 0 24px rgba(143, 208, 255, 0.35);
+      color: #cfe9ff;
+      font-size: 10.5cqw;
+      line-height: 1;
+      animation: ba-mail-word 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+  }
+  & .mail-kicker {
+    font-size: 4.8cqw;
+  }
+  & .mail-from {
+    font-size: 9cqw;
+    line-height: 1.2;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  & .mail-subject {
+    font-size: 6.2cqw;
+    line-height: 1.35;
+    -webkit-line-clamp: 4;
+  }
+}
+
+/* ---- Circle: a round screen, centred, 70% of the width -------------------- */
+.ba-screen[shape="circle"] {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* A true circle: Zen gives every corner a squircle shape, which turned
+     the circle into a rounded square. */
+  corner-shape: round;
+  container-type: inline-size;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 8px 24px -10px rgba(0, 0, 0, 0.7);
+}
+zen-workspace > .ba-screen[shape="circle"] {
+  width: 70%;
+  margin-inline: auto;
+}
+
+/* The clock like a watch face: the time in the middle, the date under it. */
+.ba-screen[shape="circle"][mode="clock"] {
+  & > .clock {
+    gap: 2cqw;
+    padding-top: 4cqw;
+  }
+  & .time {
+    font-size: 28cqw;
+    font-weight: 200;
+  }
+  & .ampm {
+    font-size: 7cqw;
+  }
+  & .date {
+    max-width: 70%;
+    font-size: 5.2cqw;
+    letter-spacing: 0.12em;
+    text-align: center;
+    line-height: 1.35;
+  }
+}
+
+/* Mail: the quiet line in the middle; a new email: an envelope, who it is
+   from and the subject, kept inside the circle. */
+.ba-screen[shape="circle"] > .ba-mail .mail-line {
+  padding: 0 16cqw;
+  font-size: 6.6cqw;
+}
+.ba-screen[shape="circle"][mail-notice] {
+  & > .ba-mail {
+    gap: 2.4cqw;
+    padding: 0 15cqw;
+
+    &::before {
+      content: "\2709\FE0E";
+      display: grid;
+      place-items: center;
+      width: 15cqw;
+      height: 15cqw;
+      border-radius: 50%;
+      background: rgba(143, 208, 255, 0.18);
+      box-shadow: 0 0 0 1px rgba(143, 208, 255, 0.35), 0 0 16px rgba(143, 208, 255, 0.35);
+      color: #cfe9ff;
+      font-size: 7.5cqw;
+      line-height: 1;
+      animation: ba-mail-word 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+  }
+  & .mail-kicker {
+    font-size: 5.4cqw;
+  }
+  & .mail-from {
+    font-size: 9.5cqw;
+    line-height: 1.15;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  & .mail-subject {
+    font-size: 6.8cqw;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* ---- Shade and transparency: only the scene or video, never the text.
+   (A filter, so the scenes' own fading animations are left alone.) ---- */
+.ba-screen {
+  background: rgb(0 0 0 / var(--ba-screen-alpha, 1));
+}
+.ba-screen > :not(.clock, .ba-mail, .ba-timer) {
+  filter: opacity(var(--ba-screen-alpha, 1));
+}
+.ba-screen[mail-notice] > :not(.ba-mail, .ba-mirror, .ba-timer) {
+  filter: blur(6px) brightness(0.45) opacity(var(--ba-screen-alpha, 1));
+}
+.ba-screen[mail-leaving] > :not(.ba-mail, .ba-mirror) {
+  filter: opacity(var(--ba-screen-alpha, 1));
+}
+/* Shade: the dark layer over the scene or video (the vignette, darker in
+   Clock mode) gets lighter, down to none, or stronger, up to twice. */
+.ba-screen > .vignette {
+  opacity: min(1, var(--ba-shade, 1));
+  box-shadow: inset 0 0 0 999px rgb(0 0 0 / calc(max(0, var(--ba-shade, 1) - 1) * 0.5));
+}
+/* See-through: the shadow under it fades too, so it sits lightly. */
+.ba-screen {
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, calc(0.08 * var(--ba-screen-alpha, 1))),
+    0 6px 18px -8px rgba(0, 0, 0, calc(0.6 * var(--ba-screen-alpha, 1)));
+}
+
+/* ---- No icon: a site with no icon of its own (ZenUIManager) gets a simple
+   globe in the sidebar's text colour. ------------------------------------ */
+#tabbrowser-tabs .tabbrowser-tab[ba-letter-icon]:not([image]) .tab-icon-stack > .tab-icon-image:is(:not([src]), :-moz-broken),
+#tabbrowser-tabs .tabbrowser-tab[ba-letter-icon]:not([image]) .tab-icon-stack > .tab-icon-image {
+  content: url("chrome://global/skin/icons/defaultFavicon.svg") !important;
+  background: none !important;
+  -moz-context-properties: fill, fill-opacity !important;
+  fill: currentColor !important;
+  fill-opacity: 0.85 !important;
+  border-radius: 0;
+}
+/* While the page is still loading (and has sent no icon yet), a small ring
+   turns where the icon goes, instead of a grey square or the globe. */
+#tabbrowser-tabs .tabbrowser-tab[ba-icon-loading]:not([image]) .tab-icon-stack > .tab-icon-image {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'/%3E") !important;
+  background: none !important;
+  box-sizing: border-box;
+  border: 1.75px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: color-mix(in srgb, currentColor 85%, transparent);
+  border-radius: 50%;
+  padding: 0 !important;
+  transform: scale(0.82);
+  animation: ba-icon-spin 0.75s linear infinite;
+}
+/* The site's icon (or the globe) fades in where the ring was. */
+#tabbrowser-tabs .tabbrowser-tab[ba-icon-arrived]:not([ba-icon-loading]) .tab-icon-stack > .tab-icon-image {
+  animation: ba-icon-in 0.22s ease-out;
+}
+@keyframes ba-icon-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes ba-icon-in {
+  from { opacity: 0; scale: 0.6; }
+  to { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tabbrowser-tabs .tabbrowser-tab[ba-icon-loading]:not([image]) .tab-icon-stack > .tab-icon-image {
+    animation: ba-icon-breathe 1.4s ease-in-out infinite alternate;
+  }
+  #tabbrowser-tabs .tabbrowser-tab[ba-icon-arrived]:not([ba-icon-loading]) .tab-icon-stack > .tab-icon-image {
+    animation-name: ba-icon-fade;
+  }
+}
+@keyframes ba-icon-breathe {
+  from { opacity: 0.35; }
+  to { opacity: 0.9; }
+}
+@keyframes ba-icon-fade {
+  from { opacity: 0; }
+}
+
+/* ---- Custom: your own height (a share of the width) and corners. The
+   corner size is set in pixels by the screen script (round at any height).
+   Tall custom screens use the Portrait clock and mail layout. ---------- */
+.ba-screen[shape="custom"] {
+  height: auto;
+  /* Width and height are both shares of the full sidebar width. */
+  aspect-ratio: var(--ba-custom-width, 100) / var(--ba-custom-height, 100);
+  border-radius: var(--ba-custom-radius, 16px);
+  corner-shape: round;
+  container-type: inline-size;
+}
+
+/* ---- Resting: the browser is behind another app or minimized. Looping
+   decorations hold still (and pick up where they were): the sidebar screen
+   and the Tab Studio effects. Nothing else is touched. ---- */
+/* (Pseudo-elements cannot go inside :is(), so they are listed apart.) */
+:root[ba-resting] :is(.ba-screen, .ba-screen *, .tabbrowser-tab *),
+:root[ba-resting] .ba-screen *::before,
+:root[ba-resting] .ba-screen *::after,
+:root[ba-resting] .tabbrowser-tab *::before,
+:root[ba-resting] .tabbrowser-tab *::after {
+  animation-play-state: paused !important;
+}
+
+/* The screen's own round parts (glows, orbs, dots, the round mail icon) are
+   meant as circles too, not Zen's squircles. */
+.ba-screen * {
+  corner-shape: round;
+}
+
+/* ==========================================================================
+   Glass: the screen looks like a real pane of glass, on any shape. A bright
+   rim catches the light, a gloss sits on the top, and every few seconds a
+   soft light passes over the middle. (Settings > Sidebar Screen > Glass.)
+   ========================================================================== */
+.ba-screen[glass]::before,
+.ba-screen[glass]::after {
+  content: "";
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  corner-shape: round;
+}
+/* The rim and the gloss. */
+.ba-screen[glass]::before {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14),
+    inset -1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 14px rgba(255, 255, 255, 0.12),
+    inset 0 0 2px 1px rgba(160, 200, 255, 0.12);
+  background:
+    linear-gradient(162deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 20%, transparent 38%),
+    radial-gradient(140% 55% at 50% -12%, rgba(255, 255, 255, 0.16), transparent 62%),
+    linear-gradient(to top, rgba(255, 255, 255, 0.06), transparent 22%);
+}
+/* The light passing over the middle. */
+.ba-screen[glass]:not([glass-sweep])::after {
+  content: none;
+}
+.ba-screen[glass]::after {
+  top: -30%;
+  bottom: -30%;
+  left: -100%;
+  width: 70%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.04) 30%,
+    rgba(255, 255, 255, 0.26) 48%,
+    rgba(255, 255, 255, 0.08) 56%,
+    transparent 72%
+  );
+  filter: blur(2px);
+  animation: ba-glass-sheen 8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes ba-glass-sheen {
+  0%, 58% { transform: translateX(0) skewX(-12deg); opacity: 0; }
+  62% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateX(330%) skewX(-12deg); opacity: 0; }
+}
+/* The Settings tiles are tiny: the light stays, the rim is finer. */
+.ba-screen-preview > .ba-screen[glass]::after {
+  animation-duration: 10s;
+}
+:root[ba-resting] .ba-screen::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ba-screen[glass]::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Clock designs (Settings > Sidebar Screen > Clock style). Each one is its
+   own clock: its own layout, sizes and parts. Sizes are a share of the
+   screen's shorter side (cqmin), so a design fits every shape. The tripled
+   class keeps a design above the shape rules (Portrait, Circle, Custom).
+   ========================================================================== */
+.ba-screen[mode="clock"] {
+  container-type: size;
+}
+.ba-screen > .clock > :is(.dial, .week, .cal, .words, .ring, .ed, .flip, .corner-line) {
+  display: none;
+}
+
+.ba-screen.ba-screen.ba-screen[mode="clock"] {
+  /* Every design but Classic places its parts itself. */
+  &:not([clock-style="classic"]) > .clock {
+    display: block;
+    padding: 0;
+    background: none;
+    font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
+  }
+  /* The short date (narrow shapes) takes each design's date size. */
+  &:not([clock-style="classic"]) .date[data-short]::after {
+    font-size: var(--ba-date-size, 5.2cqw);
+  }
+
+  /* ---- Lock Screen: a small date on top, a huge time at the bottom. ---- */
+  &[clock-style="lockscreen"] {
+    & > .clock {
+      background: linear-gradient(to top, rgb(0 0 0 / calc(0.55 * var(--ba-shade, 1))), transparent 55%),
+        linear-gradient(to bottom, rgb(0 0 0 / calc(0.35 * var(--ba-shade, 1))), transparent 35%);
+    }
+    & .date {
+      position: absolute;
+      top: 9%;
+      left: 8%;
+      right: 8%;
+      max-width: none;
+      --ba-date-size: 6.5cqmin;
+      font-size: var(--ba-date-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-align: start;
+      white-space: nowrap;
+      overflow: hidden;
+      color: rgba(255, 255, 255, 0.9);
+      opacity: 1;
+    }
+    & .time {
+      position: absolute;
+      left: 7%;
+      bottom: 6%;
+      align-items: flex-start;
+      font-size: min(40cqmin, 26cqw);
+      font-weight: 300;
+      line-height: 0.85;
+      letter-spacing: -0.04em;
+    }
+    & .time > :is(.h, .m) {
+      background: none;
+      color: #fff;
+    }
+    & .colon {
+      margin: 0 0.4cqmin;
+      transform: translateY(-1.5cqmin);
+      color: rgba(255, 255, 255, 0.85);
+    }
+    & .ampm {
+      margin: 1cqmin 0 0 1.5cqmin;
+      font-size: 0.24em;
+      font-weight: 600;
+    }
+  }
+  &[shape="circle"][clock-style="lockscreen"] {
+    & .date {
+      top: 20%;
+      text-align: center;
+    }
+    & .time {
+      left: 50%;
+      bottom: 16%;
+      translate: -50% 0;
+      font-size: 30cqmin;
+    }
+  }
+
+  /* ---- Editorial: a giant hour, a thin line, the minutes and the day. ---- */
+  &[clock-style="editorial"] {
+    & .time,
+    & .date {
+      display: none;
+    }
+    & .ed {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4.5cqmin;
+    }
+    & .ed-h {
+      font-size: min(56cqmin, 40cqw);
+      font-weight: 800;
+      line-height: 0.8;
+      letter-spacing: -0.06em;
+      background: linear-gradient(180deg, #fff 25%, var(--clock-b));
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.35));
+    }
+    & .ed-line {
+      display: block;
+      width: 1.5px;
+      height: min(46cqmin, 34cqw);
+      background: linear-gradient(transparent, rgba(255, 255, 255, 0.75), transparent);
+    }
+    & .ed-side {
+      display: flex;
+      flex-direction: column;
+      gap: 2cqmin;
+    }
+    & .ed-m {
+      font-size: min(24cqmin, 17cqw);
+      font-weight: 300;
+      line-height: 0.9;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    & .ed-day {
+      font-size: min(6.5cqmin, 5cqw);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--clock-b) 75%, white);
+    }
+  }
+
+  /* ---- Digital Panel: a display box, lit AM/PM and the week. ---- */
+  &[clock-style="panel"] {
+    --lcd: #8dffb1;
+    & > .clock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4cqmin;
+    }
+    & .date {
+      display: none;
+    }
+    & .time {
+      align-items: center;
+      padding: 3cqmin 5cqmin;
+      border-radius: 3.5cqmin;
+      background: rgba(0, 10, 4, 0.62);
+      box-shadow: inset 0 0 0 1px rgba(141, 255, 177, 0.18), inset 0 0 14px rgba(0, 0, 0, 0.7), 0 4px 14px rgba(0, 0, 0, 0.4);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: min(24cqmin, 15cqw);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      filter: none;
+    }
+    & .time > :is(.h, .m) {
+      background: none;
+      color: var(--lcd);
+      text-shadow: 0 0 6px color-mix(in srgb, var(--lcd) 70%, transparent), 0 0 18px color-mix(in srgb, var(--lcd) 35%, transparent);
+    }
+    & .colon {
+      color: var(--lcd);
+      transform: none;
+      animation: ba-clock-blink 2s steps(1) infinite;
+    }
+    & .ampm {
+      align-self: flex-start;
+      margin-left: 2cqmin;
+      font-size: 0.3em;
+      background: none;
+      color: var(--lcd);
+      text-shadow: 0 0 6px var(--lcd);
+    }
+    & .week {
+      display: flex;
+      gap: 1.8cqmin;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: min(7cqmin, 4.6cqw);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    & .week > i {
+      font-style: normal;
+      color: rgba(141, 255, 177, 0.22);
+    }
+    & .week > i[today] {
+      color: var(--lcd);
+      text-shadow: 0 0 6px var(--lcd);
+    }
+  }
+
+  /* ---- Flip: two flip cards, split in the middle. ---- */
+  &[clock-style="flip"] {
+    & > .clock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3.5cqmin;
+    }
+    & .time {
+      display: none;
+    }
+    & .flip {
+      display: flex;
+      gap: 2.5cqmin;
+    }
+    & .flip > b {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(36cqmin, 30cqw);
+      height: min(40cqmin, 34cqw);
+      border-radius: 3cqmin;
+      background: linear-gradient(#34343a, #26262b 50%, #1d1d21 50%, #16161a);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      color: #f4f4f6;
+      font-size: min(28cqmin, 22cqw);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+    }
+    /* The split across the middle. */
+    & .flip > b::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.7);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    & .date {
+      order: 3;
+      max-width: 90%;
+      --ba-date-size: min(5.5cqmin, 4.4cqw);
+      font-size: var(--ba-date-size);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+      overflow: hidden;
+      color: rgba(255, 255, 255, 0.82);
+      opacity: 1;
+    }
+  }
+
+  /* ---- Analog: numbers, minute marks, hands and a date window. ---- */
+  &[clock-style="analog"] {
+    & .time,
+    & .date {
+      display: none;
+    }
+    & > .clock > .dial {
+      display: block;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 84cqmin;
+      height: 84cqmin;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.34));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 0 18px color-mix(in srgb, var(--clock-b) 30%, transparent);
+    }
+    /* Sixty minute marks, the hours longer. */
+    & > .clock > .dial::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        repeating-conic-gradient(from -1.5deg, rgba(255, 255, 255, 0.95) 0 3deg, transparent 3deg 30deg),
+        repeating-conic-gradient(from -0.5deg, rgba(255, 255, 255, 0.35) 0 1deg, transparent 1deg 6deg);
+      mask: radial-gradient(circle closest-side, transparent 84%, #000 85%, #000 95%, transparent 96%);
+    }
+    & .num {
+      position: absolute;
+      font-size: 10cqmin;
+      font-weight: 600;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.92);
+      translate: -50% -50%;
+    }
+    & .n12 { left: 50%; top: 22%; }
+    & .n6 { left: 50%; top: 78%; }
+    & .n9 { left: 22%; top: 50%; }
+    & .dwin {
+      position: absolute;
+      left: 78%;
+      top: 50%;
+      translate: -50% -50%;
+      padding: 0.6cqmin 1.6cqmin;
+      border-radius: 1.5cqmin;
+      background: rgba(255, 255, 255, 0.9);
+      color: #1b1b1f;
+      font-size: 7cqmin;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    & > .clock > .dial > .hand,
+    & > .clock > .dial > .pin {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      border-radius: 99px;
+      transform-origin: 50% 100%;
+    }
+    & > .clock > .dial > .hour {
+      width: 5%;
+      height: 25%;
+      margin-left: -2.5%;
+      background: #fff;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+      transform: rotate(var(--hour-turn, 0deg));
+    }
+    & > .clock > .dial > .minute {
+      width: 3%;
+      height: 37%;
+      margin-left: -1.5%;
+      background: color-mix(in srgb, var(--clock-b) 45%, white);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+      transform: rotate(var(--minute-turn, 0deg));
+    }
+    & > .clock > .dial > .pin {
+      width: 7%;
+      height: 7%;
+      margin: 0 0 -3.5% -3.5%;
+      background: var(--clock-b);
+      box-shadow: 0 0 0 2px #fff;
+    }
+  }
+
+  /* ---- Ring: the hour filling a glowing ring, the time in the middle. ---- */
+  &[clock-style="ring"] {
+    & > .clock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5cqmin;
+    }
+    & .ring {
+      display: block;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 86cqmin;
+      height: 86cqmin;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: conic-gradient(var(--clock-b) var(--minute-turn, 0deg), rgba(255, 255, 255, 0.12) 0);
+      mask: radial-gradient(circle closest-side, transparent 88%, #000 89%, #000 99%, transparent 100%);
+      filter: drop-shadow(0 0 6px var(--clock-b));
+    }
+    & .time {
+      font-size: min(22cqmin, 15cqw);
+      font-weight: 300;
+      filter: none;
+    }
+    & .time > :is(.h, .m) {
+      background: none;
+      color: #fff;
+    }
+    & .ampm {
+      font-size: 0.3em;
+    }
+    & .date {
+      order: 3;
+      max-width: 62cqmin;
+      --ba-date-size: min(5.5cqmin, 4.4cqw);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-align: center;
+      opacity: 0.9;
+    }
+  }
+
+  /* Inside the ring the date is always the short one. */
+  &[clock-style="ring"] .date[data-short] {
+    font-size: 0 !important;
+    &::after {
+      content: attr(data-short);
+      font-size: var(--ba-date-size);
+    }
+  }
+
+  /* ---- Calendar: a calendar page, the time under it. ---- */
+  &[clock-style="calendar"] {
+    & > .clock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3cqmin;
+    }
+    & .date {
+      display: none;
+    }
+    & .cal {
+      display: flex;
+      flex-direction: column;
+      width: min(56cqmin, 46cqw);
+      height: min(60cqmin, 50cqw);
+      border-radius: 5cqmin;
+      overflow: hidden;
+      background: #fbfbfd;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    & .cal-top {
+      display: grid;
+      place-items: center;
+      height: 30%;
+      background: linear-gradient(#ff5a4f, #e5352b);
+      color: #fff;
+      font-size: min(6.5cqmin, 5.2cqw);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    & .cal-day {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      color: #1c1c1e;
+      font-size: min(30cqmin, 24cqw);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    & .time {
+      order: 2;
+      font-size: min(10cqmin, 8cqw);
+      font-weight: 600;
+      filter: none;
+    }
+    & .time > :is(.h, .m, .ampm) {
+      background: none;
+      color: #fff;
+    }
+    & .colon {
+      transform: none;
+      color: #fff;
+    }
+    & .ampm {
+      margin-left: 1cqmin;
+      font-size: 0.7em;
+    }
+  }
+
+  /* ---- Words: the time written out. ---- */
+  &[clock-style="words"] {
+    & .time,
+    & .date {
+      display: none;
+    }
+    & .words {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 0 0.3em;
+      padding: 0 9cqmin;
+      text-align: center;
+      font-size: min(11cqmin, 8.5cqw);
+      font-weight: 800;
+      line-height: 1.05;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    & .w-its {
+      flex-basis: 100%;
+      font-size: 0.45em;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      opacity: 0.7;
+    }
+    & .w-hour {
+      color: var(--clock-b);
+      text-shadow: 0 0 14px color-mix(in srgb, var(--clock-b) 60%, transparent);
+    }
+  }
+
+  /* ---- Corner: a small date top left, a small time bottom right. ---- */
+  &[clock-style="corner"] {
+    & > .vignette {
+      background: radial-gradient(130% 130% at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.45) 100%);
+    }
+    & .date {
+      position: absolute;
+      top: 9%;
+      left: 8%;
+      max-width: 60%;
+      --ba-date-size: min(6cqmin, 4.6cqw);
+      font-size: var(--ba-date-size);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-align: start;
+      color: rgba(255, 255, 255, 0.85);
+      opacity: 1;
+    }
+    & .time {
+      position: absolute;
+      right: 8%;
+      bottom: 8%;
+      font-size: min(15cqmin, 11cqw);
+      font-weight: 300;
+      filter: none;
+    }
+    & .time > :is(.h, .m, .ampm) {
+      background: none;
+      color: #fff;
+    }
+    & .colon {
+      transform: none;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    & .ampm {
+      font-size: 0.36em;
+    }
+    & .corner-line {
+      display: block;
+      position: absolute;
+      left: 8%;
+      right: 45%;
+      bottom: calc(8% + min(5cqmin, 3.6cqw));
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.6));
+    }
+  }
+  &[shape="circle"][clock-style="corner"] {
+    & .date {
+      top: 24%;
+      left: 22%;
+    }
+    & .time {
+      right: 20%;
+      bottom: 20%;
+    }
+    & .corner-line {
+      left: 20%;
+      right: 54%;
+      bottom: calc(20% + min(5cqmin, 3.6cqw));
+    }
+  }
+}
+@keyframes ba-clock-blink {
+  50% { opacity: 0.2; }
+}
+
+/* ---- Icon Colour (tab menu): the icon's own colours, turned to another
+   hue (ZenUIManager). A dark icon on a dark tab row turns light the same
+   way, keeping its hues ([core-icon-backing="flip"]). ------------------ */
+.tabbrowser-tab:is([ba-icon-hue], [core-icon-backing="flip"]) .tab-icon-stack > .tab-icon-image {
+  filter: invert(var(--ba-icon-flip, 0)) hue-rotate(calc(var(--ba-icon-hue, 0deg) + 180deg * var(--ba-icon-flip, 0)));
+}
+.tabbrowser-tab[core-icon-backing="flip"] {
+  --ba-icon-flip: 1;
+}
+#core-icon-hue-panel {
+  --arrowpanel-padding: 0;
+}
+.ba-hue-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 240px;
+  padding: 14px 16px;
+}
+.ba-hue-title {
+  font-weight: 600;
+}
+.ba-hue-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ba-hue-preview {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 5px;
+}
+.ba-hue-slider {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 14px;
+  margin: 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #f33, #fc3, #3f6, #3cf, #36f, #c3f, #f33);
+
+  &::-moz-range-track {
+    background: transparent;
+  }
+  &::-moz-range-progress {
+    background: transparent;
+  }
+  &::-moz-range-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 3px solid white;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+}
+.ba-hue-reset {
+  align-self: flex-end;
+}
+
+/* ---- Timer (Settings > Sidebar Screen > Timer; ZenUIManager) -----------
+ * A small pill in the corner next to the clock; big in the middle when the
+ * clock is off; amber for the warning; "Timer done" over everything. */
+.ba-screen[timer] {
+  cursor: pointer;
+  container-type: size;
+}
+.ba-screen > .ba-timer {
+  position: absolute;
+  z-index: 6;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  pointer-events: none;
+  animation: ba-timer-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  & .ba-timer-icon {
+    width: 11px;
+    height: 11px;
+    flex: none;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 0h4v1.5H6zM8 2.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm0 1.6a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8ZM7.25 6h1.5v3.6l2 1.2-.75 1.3-2.75-1.6Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  & .ba-timer-note:empty {
+    display: none;
+  }
+  & .ba-timer-note {
+    font-weight: 500;
+    opacity: 0.8;
+  }
+  & .ba-timer-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: calc(var(--ba-timer-progress, 0) * 100%);
+    background: rgba(255, 255, 255, 0.85);
+    transition: width 1s linear;
+  }
+}
+.ba-screen[shape="circle"] > .ba-timer {
+  top: auto;
+  right: auto;
+  bottom: 12%;
+  left: 50%;
+  translate: -50% 0;
+}
+.ba-screen[timer="paused"] > .ba-timer {
+  opacity: 0.75;
+}
+/* No clock: the countdown is the screen. */
+.ba-screen[timer-big]:not([timer-done]) > .ba-timer {
+  inset: 0;
+  translate: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.18);
+  backdrop-filter: none;
+  box-shadow: none;
+  font-size: clamp(20px, 18cqmin, 40px);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+
+  & .ba-timer-icon {
+    width: 14px;
+    height: 14px;
+    opacity: 0.8;
+  }
+  & .ba-timer-note {
+    font-size: 11px;
+  }
+  & .ba-timer-bar {
+    height: 3px;
+  }
+}
+/* The warning: an amber banner across the top for a few seconds (over the
+   clock's own text there), with a soft pulse. */
+.ba-screen[timer-warn]:not([timer-done], [timer-big]) > .ba-timer {
+  left: 8px;
+  right: 8px;
+  justify-content: center;
+  padding: 5px 10px;
+  background: rgb(255, 159, 10);
+  color: #1a1100;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  animation: ba-timer-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), ba-timer-pulse 1s ease-in-out 3;
+}
+.ba-screen[shape="circle"][timer-warn]:not([timer-done], [timer-big]) > .ba-timer {
+  left: 50%;
+  right: auto;
+}
+.ba-screen[timer-big][timer-warn]:not([timer-done]) > .ba-timer {
+  background: rgba(255, 159, 10, 0.55);
+  color: #fff;
+}
+/* Done: over everything, until clicked (or 30 seconds). */
+.ba-screen[timer-done] {
+  & > :not(.ba-timer, .ba-mirror) {
+    filter: blur(6px) brightness(0.45);
+    transition: filter 0.4s ease;
+  }
+  & > .ba-timer {
+    inset: 0;
+    translate: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+    border-radius: 0;
+    background: radial-gradient(120% 120% at 50% 50%, rgba(255, 159, 10, 0.25), rgba(0, 0, 0, 0.55));
+    backdrop-filter: none;
+    box-shadow: none;
+    font-size: clamp(16px, 13cqmin, 30px);
+    font-weight: 700;
+    animation: ba-mail-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), ba-timer-glow 1.4s ease-in-out infinite alternate;
+
+    & .ba-timer-icon {
+      width: 18px;
+      height: 18px;
+      animation: ba-timer-ring 0.5s ease-in-out 4;
+    }
+    & .ba-timer-note {
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+    & .ba-timer-bar {
+      display: none;
+    }
+  }
+}
+@keyframes ba-timer-in {
+  from { opacity: 0; scale: 0.8; }
+}
+@keyframes ba-timer-pulse {
+  50% { scale: 1.08; }
+}
+@keyframes ba-timer-glow {
+  from { text-shadow: 0 0 0 rgba(255, 180, 60, 0); }
+  to { text-shadow: 0 0 18px rgba(255, 180, 60, 0.9); }
+}
+@keyframes ba-timer-ring {
+  25% { rotate: -14deg; }
+  75% { rotate: 14deg; }
+}
+:root[ba-resting] .ba-screen > .ba-timer {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ba-screen > .ba-timer,
+  .ba-screen > .ba-timer .ba-timer-icon {
+    animation: none !important;
+  }
+}
+
+/* Clock, Mail and Timer together: an email covers the screen, but the
+   timer's warning banner stays on top and readable (no blur on it). */
+.ba-screen[mail-notice] > .ba-timer {
+  filter: none !important;
+}
+.ba-screen[mail-notice]:not([timer-warn]) > .ba-timer {
+  opacity: 0;
+}
+.ba-screen[mail-notice][timer-warn] > .ba-timer {
+  z-index: 8;
+}

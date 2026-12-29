@@ -1,0 +1,20 @@
+diff --git a/browser/components/asrouter/modules/FeatureCallout.sys.mjs b/browser/components/asrouter/modules/FeatureCallout.sys.mjs
+index bb0eba92ef596e1c30176f563863a04f81286f33..1e4f9eaea95b8dfa625e80250e1d733944672f36 100644
+--- a/browser/components/asrouter/modules/FeatureCallout.sys.mjs
++++ b/browser/components/asrouter/modules/FeatureCallout.sys.mjs
+@@ -812,6 +812,7 @@ export class FeatureCallout {
+     ) {
+       return false;
+     }
++    if (el?.id === "zen-site-data-icon-button") return true;
+ 
+     const style = this.win.getComputedStyle(el);
+     return style?.visibility === "visible" && style?.display !== "none";
+@@ -1115,7 +1116,6 @@ export class FeatureCallout {
+             type="arrow"
+             consumeoutsideclicks="never"
+             norolluponanchor="true"
+-            nonnative=""
+             position="${panel_position?.panel_position_string}"
+             ${hide_arrow ? "" : 'show-arrow=""'}
+             ${autohide ? "" : 'noautohide="true"'}

@@ -1,0 +1,1269 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Native Skins (4 Dec 2026). Loaded as a user sheet; every rule is
+   behind a root attribute, so with no skin on nothing here applies. */
+
+/* ---------- Sharp mode: crisp hairlines, no blur, no soft layers ---------- */
+:root[core-crisp] {
+  text-rendering: geometricPrecision;
+  -moz-osx-font-smoothing: auto;
+}
+:root[core-crisp] :is(#nav-bar, #TabsToolbar, #titlebar, #zen-appcontent-navbar-container, .urlbar-background, .tab-background, #zen-sidebar-top-buttons, toolbar, panel, menupopup) {
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+:root[core-crisp] :is(.urlbar-background, .tab-background, #nav-bar, #zen-appcontent-navbar-container) {
+  box-shadow: none !important;
+}
+:root[core-crisp] image, :root[core-crisp] .toolbarbutton-icon, :root[core-crisp] .tab-icon-image {
+  image-rendering: auto; /* smooth: crisp-edges made the stroked toolbar icons look eroded (5.35 recording) */
+  transform: none;
+}
+
+/* ---------- Kinesthetica ---------- */
+:root[core-skin="kinesthetica"] {
+  --k-white: #ffffff;
+  --k-soft: #6e707a;
+  --zen-main-browser-background: var(--k-row) !important;
+  --zen-themed-toolbar-bg: var(--k-row);
+  --toolbar-bg: var(--k-white);
+  --toolbar-color: var(--k-ink) !important;
+  --zen-element-separation: 0px !important;
+  --zen-border-radius: 0px !important;
+  --zen-native-inner-radius: 0px !important;
+  background: var(--k-row) !important;
+}
+/* page area and frames: flat, flush */
+:root[core-skin="kinesthetica"] :is(#browser, #tabbrowser-tabbox, #zen-tabbox-wrapper, #tabbrowser-tabpanels, #zen-main-app-wrapper, #zen-appcontent-wrapper) {
+  background: var(--k-white) !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+:root[core-skin="kinesthetica"] :is(.browserStack, .browserContainer, browser[type="content"]) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+/* top row: light grey */
+:root[core-skin="kinesthetica"] :is(#titlebar, #TabsToolbar, #navigator-toolbox) {
+  background: var(--k-row) !important;
+  backdrop-filter: none;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+/* folder tabs */
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-background {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+}
+:root[core-skin="kinesthetica"] #tabbrowser-tabs .tabbrowser-tab :is(.tab-label, .tab-text) {
+  color: var(--k-ink) !important;
+  text-shadow: none;
+}
+/* white toolbar, always visible, full width with a hairline */
+:root[core-skin="kinesthetica"] :is(#zen-appcontent-navbar-wrapper, #zen-appcontent-navbar-container) {
+  position: static !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  background: var(--k-white) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root[core-skin="kinesthetica"] #nav-bar {
+  position: static !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 46px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  background: var(--k-white) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--k-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+:root[core-skin="kinesthetica"] #nav-bar :is(toolbarbutton, .toolbarbutton-1) { --toolbarbutton-icon-fill: var(--k-ink) !important; color: var(--k-ink) !important; }
+/* grey URL pill */
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) {
+  --urlbar-height: 32px !important;
+  --urlbar-min-height: 32px;
+}
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) .urlbar-background {
+  border-radius: 999px !important;
+}
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"])[focused] .urlbar-background {
+  box-shadow: 0 0 0 1px var(--k-line) !important;
+  background: var(--k-white) !important;
+}
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) {text-align: center; }
+
+/* ---------- Kinesthetica, detail pass (4 Dec 2026) ---------- */
+:root[core-skin="kinesthetica"] {
+  --k-row: #ececee;
+  --k-pill: #efeff1;
+  --k-icon: #c8c8cc;
+  --k-icon-hover: #8e8e93;
+  --k-ink: #1d1d1f;
+  --k-line: #e3e3e6;
+  font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif !important;
+}
+/* the page fills the window edge to edge */
+:root[core-skin="kinesthetica"] :is(#browser, #tabbrowser-tabbox, #zen-tabbox-wrapper, #zen-main-app-wrapper, #zen-appcontent-wrapper, #tabbrowser-tabpanels, .browserSidebarContainer) {
+  padding: 0 !important; margin: 0 !important; inset-inline-start: 0 !important; border: 0 !important;
+}
+/* back / forward / reload: thick rounded light-grey strokes */
+:root[core-skin="kinesthetica"] #nav-bar :is(#back-button, #forward-button, #reload-button) {
+  --toolbarbutton-hover-background: transparent;
+  --toolbarbutton-active-background: transparent;
+}
+:root[core-skin="kinesthetica"] #nav-bar :is(#back-button, #forward-button, #reload-button) .toolbarbutton-icon {
+  fill: var(--k-icon) !important; -moz-context-properties: fill !important;
+}
+:root[core-skin="kinesthetica"] #nav-bar :is(#back-button, #forward-button, #reload-button)[disabled] { opacity: 1 !important; }
+:root[core-skin="kinesthetica"] #back-button { list-style-image: url("chrome://browser/content/zen-styles/skins/k-back.svg") !important; }
+:root[core-skin="kinesthetica"] #forward-button { list-style-image: url("chrome://browser/content/zen-styles/skins/k-forward.svg") !important; }
+:root[core-skin="kinesthetica"] #reload-button { list-style-image: url("chrome://browser/content/zen-styles/skins/k-reload.svg") !important; }
+:root[core-skin="kinesthetica"] #reload-button image { list-style-image: url("chrome://browser/content/zen-styles/skins/k-reload.svg") !important; animation: none !important; }
+/* the pill: flat grey, no border, lock + domain centred */
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) {
+  border: 0 !important; outline: none !important; box-shadow: none !important;
+}
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input-container) {
+  height: 36px !important; padding-inline: 14px !important; border: 0 !important;
+}
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) {
+  font: 500 14px/1 -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif !important;
+  letter-spacing: -.005em; 
+}
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) #identity-box {
+  position: absolute !important; inset-inline-start: calc(50% - var(--k-half, 60px) - 12px) !important;
+}
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) #identity-icon {
+  list-style-image: url("chrome://browser/content/zen-styles/skins/k-lock.svg") !important; fill: var(--k-soft) !important; -moz-context-properties: fill !important;
+  width: 14px !important; height: 14px !important;
+}
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) :is(#identity-icon-box, #identity-permission-box) { background: transparent !important; }
+/* The page buttons are hidden, but not Translate: it shows when the page is
+ * in another language (2.31 PM recording, 17 Dec 2026). */
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) :is(#identity-icon-label, #tracking-protection-icon-container, #page-action-buttons > :not(#translations-button), #zen-copy-url-button) { display: none !important; }
+/* other toolbar icons follow the same grey */
+:root[core-skin="kinesthetica"] #nav-bar toolbarbutton:not(#back-button, #forward-button, #reload-button) .toolbarbutton-icon { fill: var(--k-icon-hover) !important; }
+/* folder tabs: white selected tab with curved feet into the toolbar */
+:root[core-skin="kinesthetica"] #tabbrowser-tabs .tabbrowser-tab { overflow: visible !important; }
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-background {
+  margin-block: 7px 0 !important; border-radius: 10px 10px 0 0 !important; overflow: visible !important; position: relative !important;
+}
+/* ONE continuous shape (body + curved feet) drawn by a single mask on one element, no separate pieces */
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  background: var(--k-white) !important; box-shadow: none !important; clip-path: none !important;
+  margin-inline: -10px !important; border-radius: 0 !important;
+  mask-repeat: no-repeat; mask-size: calc(100% - 20px) calc(100% - 9px), calc(100% - 38px) 10px, 10px 10px, 10px 10px, 10px 10px, 10px 10px;
+  mask-position: 10px 9px, 19px 0, 10px 0, right 10px top 0, left 0 bottom 0, right 0 bottom 0;
+  mask-image: linear-gradient(#000,#000), linear-gradient(#000,#000),
+    radial-gradient(circle at 100% 100%, #000 9.5px, transparent 10px), radial-gradient(circle at 0 100%, #000 9.5px, transparent 10px),
+    radial-gradient(circle at 0 0, transparent 9.5px, #000 10px), radial-gradient(circle at 100% 0, transparent 9.5px, #000 10px);
+}
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::before,
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::after { display: none !important; }
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-label, .tab-text) {
+  font: 500 13px -apple-system, "SF Pro Text", system-ui, sans-serif !important;
+}
+/* no group / colour underlines from other looks */
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-group-line, .tab-context-line) { display: none; }
+:root[core-skin="kinesthetica"] #tabbrowser-tabs tab-group > .tab-group-label-container::after { display: none; }
+
+/* stronger than the window's own spacing rules */
+:root[core-skin="kinesthetica"] #zen-appcontent-wrapper#zen-appcontent-wrapper { margin: 0 !important; }
+:root[core-skin="kinesthetica"] #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-box#identity-box { display: flex !important; align-items: center; }
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) #identity-box > :not(#identity-icon-box) { display: none !important; }
+:root[core-skin="kinesthetica"] #urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon-box { display: flex !important;  }
+
+/* beats the top-bar looks (glass/outline) */
+:root[core-skin="kinesthetica"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) > .urlbar-background {
+  background: var(--k-pill) !important; box-shadow: none !important; border: 0 !important; outline: 0 !important; backdrop-filter: none !important;
+}
+
+/* ---------- Kinesthetica, dark (follows the browser's light / dark) ---------- */
+:root[core-skin="kinesthetica"] { --k-hover: rgba(0, 0, 0, .045); }
+@media (prefers-color-scheme: dark) {
+  :root[core-skin="kinesthetica"] {
+    /* 8.11 recording: deep ink-black, not grey */
+    --k-row: #08080b;
+    --k-white: #111116;
+    --k-line: #1f1f27;
+    --k-pill: #1a1a22;
+    --k-ink: #f2f2f6;
+    --k-soft: #9898a6;
+    --k-icon: #7c7c8a;
+    --k-icon-hover: #e4e4ec;
+    --k-hover: rgba(255, 255, 255, .07);
+  }
+}
+:root[core-skin="kinesthetica"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) { color: var(--k-ink) !important; }
+:root[core-skin="kinesthetica"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input)::placeholder { color: var(--k-soft) !important; }
+
+/* tab text always readable (beats the top-bar looks) */
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] :is(.tab-label, .tab-text) { color: var(--k-ink) !important; opacity: 1 !important; }
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([selected]) :is(.tab-label, .tab-text) { color: var(--k-soft) !important; opacity: 1 !important; }
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([selected]):hover :is(.tab-label, .tab-text) { color: var(--k-ink) !important; }
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-close-button { fill: var(--k-soft) !important; color: var(--k-soft) !important; }
+/* breathing room between the window buttons and the first tab, like the design */
+:root[core-skin="kinesthetica"] #TabsToolbar#TabsToolbar#TabsToolbar #TabsToolbar-customization-target { margin-inline-start: 14px !important; }
+:root[core-skin="kinesthetica"] #TabsToolbar#TabsToolbar#TabsToolbar { padding-block: 0 !important; min-height: 40px !important; }
+
+/* ---------- Essentials arrow: tabs on top, in every look ---------- */
+#TabsToolbar #core-pinned-arrow { flex: 0 0 auto !important; width: max-content !important; min-width: 0; padding: 0 !important; }
+#TabsToolbar #core-pinned-arrow > .toolbarbutton-icon, #TabsToolbar #core-pinned-arrow > .toolbarbutton-text { display: none !important; }
+#core-pinned-arrow .core-pa-glyph { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 3px; border-radius: 7px; color: currentColor; opacity: .75; transition: background-color .15s, opacity .15s; }
+#core-pinned-arrow:hover .core-pa-glyph { opacity: 1; background: color-mix(in srgb, currentColor 10%, transparent); }
+#core-pinned-arrow .core-pa-glyph svg { display: block; transition: transform .28s cubic-bezier(.2,.9,.25,1.12); }
+#core-pinned-arrow[open] .core-pa-glyph { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+/* a tab held over it: letting go pins the tab there */
+#core-pinned-arrow[ba-drop-into] .core-pa-glyph { opacity: 1; background: color-mix(in srgb, var(--ba-ui-accent) 22%, transparent); box-shadow: inset 0 0 0 1.5px var(--ba-ui-accent); }
+#core-pinned-arrow[open] .core-pa-glyph svg { transform: rotate(180deg); }
+/* the tab you are on in its place (core-pinned-seat.css), in the open tab's own colours */
+#core-pinned-arrow[seated] > .core-pa-glyph, #core-pinned-arrow:not([seated]) > .core-seat { display: none; }
+:root[core-top-tabs] #TabsToolbar #core-pinned-arrow[seated] { align-self: stretch; align-items: center; }
+#core-pinned-arrow[ba-drop-into] .core-seat { outline: 1.5px solid var(--ba-ui-accent); outline-offset: 2px; border-radius: 9px; }
+#core-pinned-arrow[open] .core-seat-arrow { transform: rotate(180deg); }
+#core-pinned-arrow { --seat-fill: var(--dk-tab-fill); --seat-ink: var(--dk-tab-ink); --seat-edge: var(--bt-tab-edge, none); }
+:root[core-skin="kinesthetica"] #core-pinned-arrow { --seat-fill: var(--k-white); --seat-ink: var(--k-ink); }
+:root[core-skin="wireframe"] #core-pinned-arrow { --seat-fill: transparent; --seat-ink: var(--w-ink); }
+:root[core-skin="paper"] #core-pinned-arrow { color: var(--p-icon); --seat-fill: var(--p-row); --seat-ink: var(--p-ink); }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #core-pinned-arrow { color: var(--c-strip-icon); --seat-fill: var(--c-row); --seat-ink: var(--c-ink); }
+:root[core-skin="heliumcompact"] #core-pinned-arrow { --seat-fill: var(--hc-pill); --seat-ink: var(--hc-ink); }
+:root[core-pinned-fold] #zen-essentials { display: none !important; }
+
+/* the list it opens (the merged tabs' card, core-top-tabs.css) and the app menu (zen-popup.css)
+   in each skin's own colours; Fern sets the list with its other pop-ups */
+:root[core-skin="kinesthetica"] :is(#core-stack-list, #appMenu-popup, #core-space-card[look], #core-group-ask) { --bsl-bg: var(--k-white); --bsl-ink: var(--k-ink); }
+:root[core-skin="wireframe"] :is(#core-stack-list, #appMenu-popup, #core-space-card[look], #core-group-ask) { --bsl-bg: color-mix(in srgb, var(--w-ink) 7%, var(--w-bg)); --bsl-ink: var(--w-ink); }
+:root[core-skin="paper"] :is(#core-stack-list, #appMenu-popup, #core-space-card[look], #core-group-ask) { --bsl-bg: var(--p-white); --bsl-ink: var(--p-ink); }
+:root[core-skin="chromedark"] :is(#core-stack-list, #appMenu-popup, #core-space-card[look], #core-group-ask) { --bsl-bg: var(--c-row); --bsl-ink: var(--c-ink); }
+:root[core-skin="fern"] :is(#appMenu-popup, #core-space-card[look], #core-group-ask) { --bsl-bg: var(--c-row); --bsl-ink: var(--c-ink); }
+:root[core-skin="heliumcompact"] :is(#core-stack-list, #appMenu-popup, #core-space-card[look], #core-group-ask) { --bsl-bg: var(--hc-bar); --bsl-ink: var(--hc-ink); }
+:root:is([core-skin="hive"], [core-skin="meadow"]) :is(#core-stack-list, #appMenu-popup, #core-space-card[look], #core-group-ask) { --bsl-bg: var(--s-bar); --bsl-ink: var(--s-ink); }
+
+/* ---------- Top shape, tabs on top (4 Dec 2026) ---------- */
+/* row heights (Settings > Tabs > Layout) */
+:root[core-top-tabs] #TabsToolbar#TabsToolbar#TabsToolbar { min-height: var(--dk-row-tabs, 40px) !important; height: var(--dk-row-tabs, 40px) !important; }
+:root[core-top-tabs] #nav-bar#nav-bar#nav-bar { min-height: var(--dk-row-bar, 46px) !important; height: var(--dk-row-bar, 46px) !important; }
+/* the page runs to the window's edges: no frame, margin or rounded border around it */
+:root[core-top-tabs][core-flush-page] { --zen-element-separation: 0px !important; --zen-native-inner-radius: 0px !important; }
+:root[core-top-tabs][core-flush-page] #zen-appcontent-wrapper { margin: 0 !important; }
+:root[core-top-tabs][core-flush-page] :is(#tabbrowser-tabbox, #zen-tabbox-wrapper, #tabbrowser-tabpanels, .browserSidebarContainer) { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: none !important; }
+:root[core-top-tabs][core-flush-page] :is(.browserStack, .browserContainer, browser[type="content"]) { border-radius: 0 !important; box-shadow: none !important; outline: none !important; clip-path: none !important; }
+:root[core-top-tabs][core-flush-page] #tabbrowser-tabpanels#tabbrowser-tabpanels#tabbrowser-tabpanels .browserSidebarContainer { border-radius: 0 !important; box-shadow: none !important; outline: 0 !important; margin: 0 !important; }
+
+/* ---------- Fixed address row, tabs on top (4 Dec 2026) ----------
+   A full-width see-through row docked under the tabs, back / forward /
+   reload on the left, a centred rounded pill with the lock and address,
+   tools on the right. Shape, colour and size are settings. */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) :is(#zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper, #zen-appcontent-navbar-container) {
+  position: static !important; transform: none !important; opacity: 1 !important; visibility: visible !important;
+  width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important;
+  border-radius: 0 !important; box-shadow: none !important;
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar {
+   transform: none !important; width: 100% !important; max-width: none !important; margin: 0 !important;
+  padding: 0 12px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent) !important;
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar#nav-bar #urlbar-container {
+     min-width: 220px !important;
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar #urlbar:not([zen-floating-urlbar="true"]) { --urlbar-height: var(--dk-pill-h, 32px) !important; --urlbar-min-height: var(--dk-pill-h, 32px); }
+/* 6.05 recording: the pill's paint is the "Original" address field look
+   (Settings > Customize > Tab Look > Address field); the other looks paint
+   their own (core-top-tabs.css). Its corners follow "Pill roundness" in
+   every look but Minimal (a line, no corners). */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) > .urlbar-background {
+  border: 0 !important; outline: 0 !important;
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]):not([ba-url-look="minimal"]) #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) > .urlbar-background {
+  border-radius: var(--dk-pill-r, 10px) !important;
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]):not([ba-url-look]:not([ba-url-look="original"])) #nav-bar #urlbar:not([zen-floating-urlbar="true"]) > .urlbar-background {
+  backdrop-filter: none !important;
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar #urlbar:not([zen-floating-urlbar="true"]) #identity-box > :not(#identity-icon-box) { display: none !important; }
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon { list-style-image: url("chrome://browser/content/zen-styles/skins/k-lock.svg") !important; fill: currentColor !important; fill-opacity: .6; -moz-context-properties: fill, fill-opacity; width: 13px !important; height: 13px !important; }
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar #urlbar :is(#identity-icon-label, #tracking-protection-icon-container) { display: none !important; }
+
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar #urlbar-container#urlbar-container#urlbar-container {
+  flex: 0 0 var(--dk-pill-w, 46%) !important; width: var(--dk-pill-w, 46%) !important; max-width: calc(100% - 380px) !important; margin-inline: auto !important;
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon-box { display: flex !important; visibility: visible !important; padding: 0 !important; background: none !important; }
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon { display: flex !important; }
+
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper { color: var(--dk-row-ink) !important; }
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar #urlbar#urlbar:not([ba-newtab-handoff], [zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) { color: var(--dk-row-ink) !important; }
+
+/* ---- Fixed address row, round 2: matched to the Punloka picture ---- */
+/* lock sits at the pill's left edge; on glass the address is centred, on a solid bar it follows the lock as in Brave */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-box { color: var(--dk-row-ink); position: static !important; display: flex !important; margin-inline: 4px 0 !important; }
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container { padding-inline: 12px !important; }
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar #urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) { padding-inline-end: 20px !important; font-size: 13.5px !important; }
+:root[core-top-tabs][core-docked-bar][core-glass-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar #urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) { text-align: center !important; }
+/* the pill: its tint is worked out with the row's colour (CorePaint), so it shows on every one */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]):not([ba-url-look]:not([ba-url-look="original"])) #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) > .urlbar-background {
+  background: color-mix(in srgb, var(--dk-field-tint) calc(var(--dk-pill-tint-n) * var(--dk-field-step)), transparent) !important;
+  box-shadow: none !important;
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar #urlbar #identity-box { order: -10; }
+
+/* ---- Fixed address row, round 3: only the row itself is painted (below) ---- */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) :is(#navigator-toolbox, #titlebar, #zen-appcontent-navbar-container, #zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper) { background: transparent !important; }
+
+/* round 4: the content wrapper painted a solid band behind the address row; keep glass there, paint only the page area */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #zen-appcontent-wrapper#zen-appcontent-wrapper {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #tabbrowser-tabbox#tabbrowser-tabbox {
+  background-color: var(--zen-colors-tertiary, rgb(32,32,32)) !important;
+}
+
+/* ── 7.00 recording: glass Space card, glass Library window, new Library icon (Fixed row) ── */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #core-space-card:not([look]) {
+  background: light-dark(rgba(250, 250, 252, 0.96), rgba(26, 26, 30, 0.95)) !important;
+  backdrop-filter: blur(28px) saturate(1.6);
+  border-radius: 16px !important;
+  box-shadow: inset 0 0 0 0.5px light-dark(rgba(0,0,0,.12), rgba(255,255,255,.16)), 0 18px 48px rgba(0,0,0,.38) !important;
+  --soft: light-dark(rgba(0,0,0,.05), rgba(255,255,255,.07));
+  --line: light-dark(rgba(0,0,0,.08), rgba(255,255,255,.09));
+  & .bsc-row, & .bsc-button, & .bsc-me { border-radius: 10px !important; }
+}
+
+/* The see-through window (Settings > Tabs > Colour): its colour, as strong as
+   its See-through leaves it (CorePaint). */
+:root[core-top-tabs][core-glass-bar]:not([core-skin]) :is(#titlebar, #zen-main-app-wrapper, #navigator-toolbox, #browser) .zen-browser-generic-background::after,
+:root[core-top-tabs][core-glass-bar]:not([core-skin]) :is(#titlebar, #zen-main-app-wrapper, #navigator-toolbox, #browser) .zen-browser-generic-background::before {
+  background: linear-gradient(var(--dk-window-fill), var(--dk-window-fill)) !important;
+}
+
+/* 8.11 recording: smaller back / forward / reload, and a clickable lock (the
+   address text sat on top of it) that opens the site's information panel. */
+:root[core-skin="kinesthetica"] #nav-bar#nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button, #reload-button) > .toolbarbutton-icon {
+  width: 28px !important; height: 28px !important; padding: 6px !important; border-radius: 8px !important;
+}
+:root[core-skin="kinesthetica"] #nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button, #reload-button) { padding: 0 3px !important; }
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) #identity-box { z-index: 5 !important; cursor: default; }
+:root[core-skin="kinesthetica"] #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon-box { border-radius: 6px !important; padding: 3px !important; }
+:root[core-skin="kinesthetica"] #urlbar:not([zen-floating-urlbar="true"]) #identity-icon-box:hover { background: var(--k-hover) !important; }
+
+/* 1.12 recording: the address pill sits in the true centre of the window, not
+   pushed right by the avatar and buttons on the left. */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar { position: relative !important; }
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar#nav-bar #urlbar-container#urlbar-container#urlbar-container {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  z-index: 2;
+}
+
+/* The tab you are on, as painted (Settings > Tabs > Colour, CorePaint). */
+:root[core-top-tabs]:not([core-skin]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  background: var(--bt-tab-paint, var(--dk-tab-fill)) !important;
+  /* 6.05 recording: its curved feet in the same colour (they kept the toolbar's). */
+  --bt-active: var(--dk-tab-fill);
+}
+:root[core-top-tabs]:is([core-tab-line], [core-tab-glass]):not([core-skin]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  box-shadow: var(--bt-tab-edge) !important;
+}
+
+:root[core-top-tabs]:not([core-skin]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] :is(.tab-content, .tab-label, .tab-close-button, .tab-icon-image, .tab-icon-overlay, .tab-icon-sound, .tab-icon-sound-label, .tab-secondary-label, .tab-throbber, .tab-reset-button, .tab-reset-pin-button, .tab-sharing-icon-overlay) {
+  color: var(--dk-tab-ink) !important;
+  fill: var(--dk-tab-ink) !important;
+  stroke: var(--dk-tab-ink);
+}
+/* One-colour icons in the active tab (the globe a site without a logo gets,
+   the browser's own page icons) are drawn in the tab's ink: white on a dark tab,
+   dark on a light one (6.12 recording). A site's own coloured logo stays as is. */
+:root[core-top-tabs]:not([core-skin]) #tabbrowser-tabs .tabbrowser-tab[selected] :is(.tab-icon-image, .tab-icon-overlay, .tab-icon-sound, .tab-throbber, .tab-reset-button, .tab-reset-pin-button, .tab-close-button) {
+  -moz-context-properties: fill, fill-opacity, stroke, stroke-opacity !important;
+}
+
+/* ---------- Wireframe (6 Dec 2026): dark ink, thin grey outlines ----------
+   Matches the "Goodmockups" reference: one dark colour everywhere, every
+   shape drawn as a hairline outline, outline icons, white text. */
+:root[core-skin="wireframe"] {
+  --w-bg: #0b131b;
+  --w-line: #4f5256;
+  --w-ink: #f4f5f6;
+  --w-soft: #8d9298;
+  --w-icon: #5b5f64;
+  --w-icon-hover: #c9cdd2;
+  --w-hover: rgba(255, 255, 255, .06);
+  --zen-main-browser-background: var(--w-bg) !important;
+  --zen-themed-toolbar-bg: var(--w-bg);
+  --toolbar-bg: var(--w-bg);
+  --toolbar-color: var(--w-ink) !important;
+  --zen-element-separation: 0px !important;
+  --zen-border-radius: 0px !important;
+  --zen-native-inner-radius: 0px !important;
+  background: var(--w-bg) !important;
+  color-scheme: dark;
+  font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif !important;
+}
+:root[core-skin="wireframe"] :is(#browser, #tabbrowser-tabbox, #zen-tabbox-wrapper, #tabbrowser-tabpanels, #zen-main-app-wrapper, #zen-appcontent-wrapper, #titlebar, #TabsToolbar, #navigator-toolbox, #zen-appcontent-navbar-wrapper, #zen-appcontent-navbar-container) {
+  background: var(--w-bg) !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+:root[core-skin="wireframe"] :is(#tabbrowser-tabbox, #zen-tabbox-wrapper, #tabbrowser-tabpanels, .browserSidebarContainer, .browserStack, .browserContainer, browser[type="content"]) {
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: none !important;
+}
+:root[core-skin="wireframe"] #zen-appcontent-wrapper#zen-appcontent-wrapper { margin: 0 !important; }
+:root[core-skin="wireframe"] .zen-browser-generic-background { display: none !important; }
+/* row 1: tabs, with a hairline under it */
+:root[core-skin="wireframe"] #TabsToolbar#TabsToolbar#TabsToolbar {
+  min-height: 42px !important; height: 42px !important; padding-block: 0 !important;
+  border: 0 !important; position: relative; z-index: 2; overflow: visible !important;
+}
+:root[core-skin="wireframe"] #TabsToolbar#TabsToolbar::after { content: ""; position: absolute; z-index: -1; inset-inline: -240px 0; bottom: 0; border-top: 1.5px solid var(--w-line); pointer-events: none; }
+:root[core-skin="wireframe"] #TabsToolbar#TabsToolbar#TabsToolbar #TabsToolbar-customization-target { margin-inline-start: 12px !important; align-items: flex-end; }
+/* the round-square chevron button (Essentials arrow) */
+:root[core-skin="wireframe"] #TabsToolbar #core-pinned-arrow { align-self: center; }
+:root[core-skin="wireframe"] #core-pinned-arrow .core-pa-glyph {
+  width: 26px; height: 26px; min-width: 26px; padding: 0; border-radius: 9px;
+  border: 1.5px solid var(--w-line); color: var(--w-icon-hover); opacity: 1; background: transparent;
+}
+:root[core-skin="wireframe"] #core-pinned-arrow:hover .core-pa-glyph, :root[core-skin="wireframe"] #core-pinned-arrow[open] .core-pa-glyph { background: var(--w-hover); }
+/* tabs: only the one you are on is drawn, as an outline with curved feet */
+:root[core-skin="wireframe"] #tabbrowser-tabs .tabbrowser-tab { overflow: visible !important; }
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-background {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none;
+  margin-block: 6px 0 !important; border-radius: 12px 12px 0 0 !important; overflow: visible !important; position: relative !important; clip-path: none !important;
+}
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  margin-bottom: -2px !important; 
+}
+/* ONE continuous outline (body + curved feet) drawn from a single image, no separate pieces */
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  background: transparent !important; border: solid transparent !important; border-width: 13px 24px 13px 24px !important; box-sizing: border-box;
+  margin: 6px -12px 0 !important; padding: 0 !important; /* outline bottom lands exactly on the toolbar line */
+  border-image: url("chrome://browser/content/zen-styles/skins/wf-tab.svg") 13 24 13 24 fill / 13px 24px 13px 24px stretch !important;
+}
+/* the same outline for a tab in the Essentials arrow's place */
+:root[core-skin="wireframe"] .core-seat[joined]::after { content: none; }
+:root[core-skin="wireframe"] .core-seat[joined]:is([data-look="tab"], [data-look="small"])::before {
+  inset: 0 -12px 0; background: none; border: solid transparent; border-width: 13px 24px;
+  border-image: url("chrome://browser/content/zen-styles/skins/wf-tab.svg") 13 24 13 24 fill / 13px 24px 13px 24px stretch;
+}
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::before,
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::after { display: none !important; }
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-label, .tab-text) { font: 500 13px -apple-system, "SF Pro Text", system-ui, sans-serif !important; letter-spacing: -.01em !important; text-shadow: none; }
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] :is(.tab-label, .tab-text) { color: var(--w-ink) !important; opacity: 1 !important; font-weight: 500 !important; }
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([selected]) :is(.tab-label, .tab-text) { color: var(--w-soft) !important; opacity: 1 !important; }
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([selected]):hover :is(.tab-label, .tab-text) { color: var(--w-ink) !important; }
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-close-button { fill: var(--w-soft) !important; color: var(--w-soft) !important; }
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-group-line, .tab-context-line) { display: none; }
+/* row 2: back / forward / reload, address pill */
+:root[core-skin="wireframe"] :is(#zen-appcontent-navbar-wrapper, #zen-appcontent-navbar-container) {
+  position: static !important; transform: none !important; opacity: 1 !important; visibility: visible !important;
+  width: auto !important; max-width: none !important; padding: 0 !important;
+}
+:root[core-skin="wireframe"] #nav-bar#nav-bar#nav-bar {
+  position: static !important; transform: none !important; opacity: 1 !important; visibility: visible !important;
+  width: 100% !important; max-width: none !important; min-height: 46px !important; height: 46px !important; margin: 0 !important; padding: 0 14px !important;
+  background: var(--w-bg) !important; border: 0 !important; border-bottom: 1.5px solid var(--w-line) !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none;
+}
+:root[core-skin="wireframe"] #nav-bar#nav-bar#nav-bar :is(toolbarbutton, .toolbarbutton-1) { color: var(--w-ink) !important; }
+:root[core-skin="wireframe"] #nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button, #reload-button, #stop-reload-button) {
+  --toolbarbutton-hover-background: transparent; --toolbarbutton-active-background: transparent; padding: 0 6px !important;
+}
+:root[core-skin="wireframe"] #nav-bar :is(#back-button, #forward-button, #reload-button) > .toolbarbutton-icon {
+  fill: var(--w-icon) !important; -moz-context-properties: fill !important;
+}
+:root[core-skin="wireframe"] #nav-bar :is(#back-button, #forward-button, #reload-button)[disabled] { opacity: 1 !important; }
+:root[core-skin="wireframe"] #back-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-back.svg") !important; }
+:root[core-skin="wireframe"] #forward-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-forward.svg") !important; }
+:root[core-skin="wireframe"] #reload-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-reload.svg") !important; }
+:root[core-skin="wireframe"] #reload-button image { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-reload.svg") !important; animation: none !important; }
+:root[core-skin="wireframe"] #nav-bar toolbarbutton:not(#back-button, #forward-button, #reload-button, #stop-reload-button) .toolbarbutton-icon { fill: var(--w-icon-hover) !important; }
+/* the pill: outline only, lock then the address on the left */
+:root[core-skin="wireframe"] #nav-bar #urlbar:not([zen-floating-urlbar="true"]):not([breakout-extend]) { --urlbar-height: 32px !important; --urlbar-min-height: 32px; border: 0 !important; outline: 0; box-shadow: none !important; }
+:root[core-skin="wireframe"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]):not([breakout-extend]) > .urlbar-background {
+  background: transparent !important; border: 1.5px solid var(--w-line) !important; border-radius: 999px !important; box-shadow: none !important; outline: 0 !important; backdrop-filter: none;
+}
+:root[core-skin="wireframe"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]):not([breakout-extend])[focused] > .urlbar-background { border-color: var(--w-icon-hover) !important; box-sizing: border-box; /* 6 Dec 2026: the border was added below the 32px, so the clicked box grew 3px downward and the text sat above centre */ }
+:root[core-skin="wireframe"] #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]):not([breakout-extend]) .urlbar-input-container { height: 32px !important; padding-inline: 14px 12px !important; border: 0 !important; }
+:root[core-skin="wireframe"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) {
+  font: 400 13.5px -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif !important; letter-spacing: -.01em; color: var(--w-ink) !important; text-align: start !important;
+}
+:root[core-skin="wireframe"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input)::placeholder { color: var(--w-soft) !important; }
+:root[core-skin="wireframe"] #urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-box { position: static !important; display: flex !important; align-items: center; margin-inline-end: 12px !important; }
+:root[core-skin="wireframe"] #urlbar:not([zen-floating-urlbar="true"]) #identity-box > :not(#identity-icon-box) { display: none !important; }
+:root[core-skin="wireframe"] #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon-box { display: flex !important; padding: 0 !important; background: transparent !important; }
+:root[core-skin="wireframe"] #urlbar:not([zen-floating-urlbar="true"]) #identity-icon { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-lock.svg") !important; fill: var(--w-icon-hover) !important; -moz-context-properties: fill !important; width: 15px !important; height: 15px !important; }
+:root[core-skin="wireframe"] #urlbar:not([zen-floating-urlbar="true"]) :is(#identity-icon-label, #tracking-protection-icon-container, #page-action-buttons > :not(#translations-button), #zen-copy-url-button) { display: none !important; }
+:root[core-skin="wireframe"] #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-box#identity-box { order: -1; margin-inline: 0 12px !important; }
+:root[core-skin="wireframe"] #urlbar#urlbar:not([zen-floating-urlbar="true"]) #remote-control-box { order: -2; margin-inline-end: 8px !important; }
+
+/* ---------- Paper (6 Dec 2026): light Chrome-style window ----------
+   Matches the "Marginal" mockups: a grey tab strip, one lighter tab, a light
+   toolbar with small dark icons and a wide white address field. */
+:root[core-skin="paper"] {
+  --p-strip: #dee1e6;
+  --p-row: #f1f3f6;
+  --p-white: #ffffff;
+  --p-line: #d5d8de;
+  --p-ink: #202124;
+  --p-soft: #5f6368;
+  --p-icon: #474a4f;
+  --p-hover: rgba(60, 64, 67, .10);
+  --zen-main-browser-background: var(--p-strip) !important;
+  --zen-themed-toolbar-bg: var(--p-row);
+  --toolbar-bg: var(--p-row);
+  --toolbar-color: var(--p-ink) !important;
+  --zen-element-separation: 0px !important;
+  --zen-border-radius: 0px !important;
+  --zen-native-inner-radius: 0px !important;
+  background: var(--p-strip) !important;
+  color-scheme: light;
+  font-family: "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif !important;
+}
+:root[core-skin="paper"] :is(#browser, #tabbrowser-tabbox, #zen-tabbox-wrapper, #tabbrowser-tabpanels, #zen-main-app-wrapper, #zen-appcontent-wrapper) {
+  background: var(--p-white) !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+:root[core-skin="paper"] :is(#titlebar, #TabsToolbar, #navigator-toolbox) { background: var(--p-strip) !important; backdrop-filter: none; box-shadow: none !important; border: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+:root[core-skin="paper"] :is(#tabbrowser-tabbox, #zen-tabbox-wrapper, #tabbrowser-tabpanels, .browserSidebarContainer, .browserStack, .browserContainer, browser[type="content"]) {
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: none !important;
+}
+:root[core-skin="paper"] #zen-appcontent-wrapper#zen-appcontent-wrapper { margin: 0 !important; }
+:root[core-skin="paper"] .zen-browser-generic-background { display: none !important; }
+/* tab strip */
+:root[core-skin="paper"] #TabsToolbar#TabsToolbar#TabsToolbar { min-height: 42px !important; height: 42px !important; padding-block: 0 !important; }
+:root[core-skin="paper"] #TabsToolbar#TabsToolbar#TabsToolbar #TabsToolbar-customization-target { margin-inline-start: 10px !important; align-items: flex-end; }
+:root[core-skin="paper"] #core-pinned-arrow .core-pa-glyph { opacity: .9; }
+:root[core-skin="paper"] #TabsToolbar #core-pinned-arrow { align-self: center; }
+:root[core-skin="paper"] #tabbrowser-tabs .tabbrowser-tab { overflow: visible !important; }
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-background {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none;
+  margin-block: 8px 0 !important; border-radius: 10px 10px 0 0 !important; clip-path: none !important;
+}
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:hover:not([selected], [multiselected]) .tab-background { background: var(--p-hover) !important; }
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background { background: var(--p-row) !important; margin-bottom: -1px !important; }
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-label, .tab-text) { font: 500 12.5px "Inter", -apple-system, system-ui, sans-serif !important; text-shadow: none; }
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] :is(.tab-label, .tab-text) { color: var(--p-ink) !important; opacity: 1 !important; }
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([selected]) :is(.tab-label, .tab-text) { color: var(--p-soft) !important; opacity: 1 !important; }
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-close-button { fill: var(--p-soft) !important; color: var(--p-soft) !important; }
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-group-line, .tab-context-line) { display: none; }
+/* toolbar row */
+:root[core-skin="paper"] :is(#zen-appcontent-navbar-wrapper, #zen-appcontent-navbar-container) {
+  position: static !important; transform: none !important; opacity: 1 !important; visibility: visible !important;
+  width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: var(--p-row) !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+:root[core-skin="paper"] #nav-bar#nav-bar#nav-bar {
+  position: static !important; transform: none !important; opacity: 1 !important; visibility: visible !important;
+  width: 100% !important; max-width: none !important; min-height: 44px !important; height: 44px !important; margin: 0 !important; padding: 0 12px !important;
+  background: var(--p-row) !important; border: 0 !important; border-bottom: 1px solid var(--p-line) !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none;
+}
+:root[core-skin="paper"] #nav-bar#nav-bar#nav-bar :is(toolbarbutton, .toolbarbutton-1) { color: var(--p-ink) !important; }
+:root[core-skin="paper"] #nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button, #reload-button, #stop-reload-button) {
+  --toolbarbutton-hover-background: transparent; --toolbarbutton-active-background: transparent; padding: 0 3px !important;
+}
+:root[core-skin="paper"] #nav-bar :is(#back-button, #forward-button, #reload-button) > .toolbarbutton-icon {
+  fill: var(--p-icon) !important; -moz-context-properties: fill !important;
+}
+:root[core-skin="paper"] #nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button, #reload-button)[disabled] > .toolbarbutton-icon { opacity: .4 !important; }
+:root[core-skin="paper"] #back-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-back.svg") !important; }
+:root[core-skin="paper"] #forward-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-forward.svg") !important; }
+:root[core-skin="paper"] #reload-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-reload.svg") !important; }
+:root[core-skin="paper"] #reload-button image { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-reload.svg") !important; animation: none !important; }
+:root[core-skin="paper"] #nav-bar toolbarbutton:not(#back-button, #forward-button, #reload-button, #stop-reload-button) .toolbarbutton-icon { fill: var(--p-icon) !important; }
+/* the address field: wide, white, rounded, text on the left */
+:root[core-skin="paper"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) { --urlbar-height: 32px !important; --urlbar-min-height: 32px; border: 0 !important; outline: 0; box-shadow: none !important; }
+:root[core-skin="paper"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) > .urlbar-background {
+  background: var(--p-white) !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; outline: 0 !important; backdrop-filter: none !important;
+}
+:root[core-skin="paper"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"])[focused] > .urlbar-background { box-shadow: 0 0 0 2px oklch(from var(--my-master) min(l, 0.6) c h) !important; }
+:root[core-skin="paper"] #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container { height: 32px !important; padding-inline: 14px !important; border: 0 !important; }
+:root[core-skin="paper"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) { font: 400 13px "Inter", -apple-system, system-ui, sans-serif !important; color: var(--p-ink) !important; text-align: start !important; }
+:root[core-skin="paper"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input)::placeholder { color: var(--p-soft) !important; }
+:root[core-skin="paper"] #urlbar:not([zen-floating-urlbar="true"]) #identity-box { display: none; }
+:root[core-skin="paper"] #urlbar:not([zen-floating-urlbar="true"]) :is(#identity-icon-label, #tracking-protection-icon-container, #page-action-buttons > :not(#translations-button), #zen-copy-url-button) { display: none !important; }
+:root[core-skin="paper"] #urlbar#urlbar:not([zen-floating-urlbar="true"]) #remote-control-box { order: -2; margin-inline-end: 8px !important; }
+
+/* ---------- Chrome Dark (6 Dec 2026): dark Chrome-style window ----------
+   Matches the "Marginal" mockups: a grey tab strip, one lighter tab, a light
+   toolbar with small dark icons and a wide white address field. */
+:root[core-skin="chromedark"] {
+  /* 6 Dec 2026 (5.06 recording): the top bar and the toolbar colours can be
+     chosen on Settings > Skins (Graphite). The --dk-gr-* values are set by
+     ZenUIManager from core.skin.graphite.strip / .toolbar; without
+     them Graphite keeps its own colours. Text turns dark on a light colour. */
+  --c-strip: var(--dk-gr-strip, #202124);
+  --c-row: var(--dk-gr-row, #35363a);
+  --c-white: var(--dk-gr-strip, #202124);
+  --c-ink: var(--dk-gr-ink, #e8eaed);
+  --c-soft: var(--dk-gr-soft, #9aa0a6);
+  --c-icon: var(--dk-gr-icon, #c4c7cc);
+  --c-field-ink: var(--dk-gr-field-ink, #e8eaed);
+  --c-strip-icon: var(--dk-gr-strip-icon, #c4c7cc);
+  --c-hover: rgba(255, 255, 255, .10);
+  --zen-main-browser-background: var(--c-strip) !important;
+  --zen-themed-toolbar-bg: var(--c-row);
+  --toolbar-bg: var(--c-row);
+  --toolbar-color: var(--c-ink) !important;
+  --zen-element-separation: 0px !important;
+  --zen-border-radius: 0px !important;
+  --zen-native-inner-radius: 0px !important;
+  background: var(--c-strip) !important;
+  color-scheme: dark;
+  font-family: "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif !important;
+}
+:root:is([core-skin="chromedark"], [core-skin="fern"]) :is(#browser, #tabbrowser-tabbox, #zen-tabbox-wrapper, #tabbrowser-tabpanels, #zen-main-app-wrapper, #zen-appcontent-wrapper) {
+  background: var(--c-white) !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+:root:is([core-skin="chromedark"], [core-skin="fern"]) :is(#titlebar, #TabsToolbar, #navigator-toolbox) { background: var(--c-strip) !important; backdrop-filter: none; box-shadow: none !important; border: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) :is(#tabbrowser-tabbox, #zen-tabbox-wrapper, #tabbrowser-tabpanels, .browserSidebarContainer, .browserStack, .browserContainer, browser[type="content"]) {
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: none !important;
+}
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #zen-appcontent-wrapper#zen-appcontent-wrapper { margin: 0 !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) .zen-browser-generic-background { display: none !important; }
+/* tab strip */
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #TabsToolbar#TabsToolbar#TabsToolbar { min-height: 42px !important; height: 42px !important; padding-block: 0 !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #TabsToolbar#TabsToolbar#TabsToolbar #TabsToolbar-customization-target { margin-inline-start: 10px !important; align-items: flex-end; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #core-pinned-arrow .core-pa-glyph { opacity: .9; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #TabsToolbar #core-pinned-arrow { align-self: center; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs .tabbrowser-tab { overflow: visible !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-background {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none;
+  margin-block: 8px 0 !important; border-radius: 10px 10px 0 0 !important; clip-path: none !important;
+}
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {margin-bottom: -1px !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-label, .tab-text) { font: 500 12.5px "Inter", -apple-system, system-ui, sans-serif !important; text-shadow: none; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] :is(.tab-label, .tab-text) { color: var(--c-ink) !important; opacity: 1 !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([selected]) :is(.tab-label, .tab-text) { color: var(--c-soft) !important; opacity: 1 !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-close-button { fill: var(--c-soft) !important; color: var(--c-soft) !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-group-line, .tab-context-line) { display: none; }
+/* toolbar row */
+:root:is([core-skin="chromedark"], [core-skin="fern"]) :is(#zen-appcontent-navbar-wrapper, #zen-appcontent-navbar-container) {
+  position: static !important; transform: none !important; opacity: 1 !important; visibility: visible !important;
+  width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: var(--c-row) !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar#nav-bar {
+  position: static !important; transform: none !important; opacity: 1 !important; visibility: visible !important;
+  width: 100% !important; max-width: none !important; min-height: 44px !important; height: 44px !important; margin: 0 !important; padding: 0 12px !important;
+  background: var(--c-row) !important; border: 0 !important; border-bottom: 0 !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none;
+}
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar#nav-bar :is(toolbarbutton, .toolbarbutton-1) { color: var(--c-ink) !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button, #reload-button, #stop-reload-button) {
+  --toolbarbutton-hover-background: transparent; --toolbarbutton-active-background: transparent; padding: 0 3px !important;
+}
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar :is(#back-button, #forward-button, #reload-button) > .toolbarbutton-icon {
+  fill: var(--c-icon) !important; -moz-context-properties: fill !important;
+}
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button, #reload-button)[disabled] > .toolbarbutton-icon { opacity: .4 !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #back-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-back.svg") !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #forward-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-forward.svg") !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #reload-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-reload.svg") !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #reload-button image { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-reload.svg") !important; animation: none !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar toolbarbutton:not(#back-button, #forward-button, #reload-button, #stop-reload-button) .toolbarbutton-icon { fill: var(--c-icon) !important; }
+/* the address field: wide, white, rounded, text on the left */
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) { --urlbar-height: 32px !important; --urlbar-min-height: 32px; border: 0 !important; outline: 0; box-shadow: none !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) > .urlbar-background {
+  background: var(--c-strip) !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; outline: 0 !important; backdrop-filter: none !important;
+}
+:root:is([core-skin="chromedark"]) #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"])[focused] > .urlbar-background { box-shadow: 0 0 0 2px var(--my-master) !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container { height: 32px !important; padding-inline: 14px !important; border: 0 !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) { font: 400 13px "Inter", -apple-system, system-ui, sans-serif !important; color: var(--c-field-ink) !important; text-align: start !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input)::placeholder { color: var(--c-soft) !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #urlbar:not([zen-floating-urlbar="true"]) #identity-box { display: none; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #urlbar:not([zen-floating-urlbar="true"]) :is(#identity-icon-label, #tracking-protection-icon-container, #page-action-buttons > :not(#translations-button), #zen-copy-url-button) { display: none !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #urlbar#urlbar:not([zen-floating-urlbar="true"]) #remote-control-box { order: -2; margin-inline-end: 8px !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #TabsToolbar :is(#tabs-newtab-button, .tabs-newtab-button, #new-tab-button) { color: var(--c-strip-icon) !important; fill: var(--c-strip-icon) !important; opacity: 1 !important; --toolbarbutton-icon-fill: var(--c-strip-icon) !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #TabsToolbar :is(#tabs-newtab-button, .tabs-newtab-button, #new-tab-button) :is(.toolbarbutton-icon, image) { fill: var(--c-strip-icon) !important; opacity: 1 !important; }
+
+/* Chrome-style tab: ONE continuous shape (body + curved feet) drawn by a single mask on one element, no separate pieces */
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #TabsToolbar#TabsToolbar { position: relative; z-index: 2; overflow: visible !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  background: var(--c-row) !important; margin-block: 6px -1px !important; margin-inline: -10px !important; border-radius: 0 !important; overflow: visible !important;
+  mask-repeat: no-repeat; mask-size: calc(100% - 20px) calc(100% - 9px), calc(100% - 38px) 10px, 10px 10px, 10px 10px, 10px 10px, 10px 10px;
+  mask-position: 10px 9px, 19px 0, 10px 0, right 10px top 0, left 0 bottom 0, right 0 bottom 0;
+  mask-image: linear-gradient(#000,#000), linear-gradient(#000,#000),
+    radial-gradient(circle at 100% 100%, #000 9.5px, transparent 10px), radial-gradient(circle at 0 100%, #000 9.5px, transparent 10px),
+    radial-gradient(circle at 0 0, transparent 9.5px, #000 10px), radial-gradient(circle at 100% 0, transparent 9.5px, #000 10px);
+}
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::before,
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::after { display: none !important; }
+
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-content { color: var(--w-ink) !important; }
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([selected]) .tab-content { color: var(--w-soft) !important; }
+
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-content { color: var(--p-ink) !important; }
+:root[core-skin="paper"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([selected]) .tab-content { color: var(--p-soft) !important; }
+
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-content { color: var(--c-ink) !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([selected]) .tab-content { color: var(--c-soft) !important; }
+/* icon + text sit in the middle of the tab, not near its top */
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs .tabbrowser-tab .tab-content,
+:root[core-skin="wireframe"] #tabbrowser-tabs .tabbrowser-tab .tab-content { position: relative !important; top: 4px !important; }
+:root[core-skin="paper"] #tabbrowser-tabs .tabbrowser-tab .tab-content { position: relative !important; top: 5px !important; }
+
+/* address bar while open (typing, results showing): it follows the skin's own colours and
+   light/dark mode, so text never ends up light-on-white or dark-on-black */
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]), :root[core-skin="wireframe"] #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) { color-scheme: dark !important; }
+:root[core-skin="paper"] #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) { color-scheme: light !important; }
+/* results card colour */
+:root[core-skin="chromedark"] #urlbar:not([zen-floating-urlbar="true"]) { --core-urlbar-card: var(--dk-gr-card, #292a2d); }
+:root[core-skin="wireframe"] #urlbar:not([zen-floating-urlbar="true"]) { --core-urlbar-card: var(--w-bg); }
+:root[core-skin="paper"] #urlbar:not([zen-floating-urlbar="true"]) { --core-urlbar-card: #fff; }
+/* the field itself keeps the skin's field colour while you type */
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]):is([focused], [breakout-extend]) > .urlbar-background { background: var(--c-strip) !important; }
+:root[core-skin="paper"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]):is([focused], [breakout-extend]) > .urlbar-background { background: var(--p-white) !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #urlbar:not([zen-floating-urlbar="true"])[breakout-extend] :is(.urlbarView-title, .urlbarView-row, .urlbar-input) { color: var(--c-field-ink) !important; }
+:root[core-skin="wireframe"] #urlbar:not([zen-floating-urlbar="true"])[breakout-extend] :is(.urlbarView-title, .urlbarView-row, .urlbar-input) { color: var(--w-ink) !important; }
+:root[core-skin="paper"] #urlbar:not([zen-floating-urlbar="true"])[breakout-extend] :is(.urlbarView-title, .urlbarView-row, .urlbar-input) { color: var(--p-ink) !important; }
+
+/* room before the first tab, so its left foot is not cut off by the tab strip's edge */
+:root:is([core-skin="kinesthetica"], [core-skin="chromedark"], [core-skin="fern"], [core-skin="wireframe"]) #tabbrowser-tabs .workspace-arrowscrollbox::part(scrollbox) { padding-inline-start: 12px !important; }
+
+/* Hover on a tab you are not on: the SAME single shape as the active tab (body + curved feet), only in a softer colour.
+   Blueprint: a clean fill only, no outline. */
+:root:is([core-skin="chromedark"], [core-skin="fern"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:hover:not([selected], [multiselected]) .tab-background {
+  background: color-mix(in srgb, var(--c-strip) 55%, var(--c-row)) !important; margin-block: 6px -1px !important;
+  margin-inline: -10px !important; border-radius: 0 !important;
+  mask-repeat: no-repeat; mask-size: calc(100% - 20px) calc(100% - 9px), calc(100% - 38px) 10px, 10px 10px, 10px 10px, 10px 10px, 10px 10px;
+  mask-position: 10px 9px, 19px 0, 10px 0, right 10px top 0, left 0 bottom 0, right 0 bottom 0;
+  mask-image: linear-gradient(#000,#000), linear-gradient(#000,#000),
+    radial-gradient(circle at 100% 100%, #000 9.5px, transparent 10px), radial-gradient(circle at 0 100%, #000 9.5px, transparent 10px),
+    radial-gradient(circle at 0 0, transparent 9.5px, #000 10px), radial-gradient(circle at 100% 0, transparent 9.5px, #000 10px);
+}
+:root[core-skin="kinesthetica"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:hover:not([selected], [multiselected]) .tab-background {
+  background: color-mix(in srgb, var(--k-row) 50%, var(--k-white)) !important; box-shadow: none !important; clip-path: none !important;
+  margin-inline: -10px !important; border-radius: 0 !important;
+  mask-repeat: no-repeat; mask-size: calc(100% - 20px) calc(100% - 9px), calc(100% - 38px) 10px, 10px 10px, 10px 10px, 10px 10px, 10px 10px;
+  mask-position: 10px 9px, 19px 0, 10px 0, right 10px top 0, left 0 bottom 0, right 0 bottom 0;
+  mask-image: linear-gradient(#000,#000), linear-gradient(#000,#000),
+    radial-gradient(circle at 100% 100%, #000 9.5px, transparent 10px), radial-gradient(circle at 0 100%, #000 9.5px, transparent 10px),
+    radial-gradient(circle at 0 0, transparent 9.5px, #000 10px), radial-gradient(circle at 100% 0, transparent 9.5px, #000 10px);
+}
+:root[core-skin="wireframe"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:hover:not([selected], [multiselected]) .tab-background {
+  background: transparent !important; border: solid transparent !important; border-width: 13px 24px 13px 24px !important; box-sizing: border-box;
+  margin: 6px -12px 1.5px !important; padding: 0 !important; /* stops just above the toolbar line, never covers it */
+  border-image: url("chrome://browser/content/zen-styles/skins/wf-tab-hover.svg") 13 24 13 24 fill / 13px 24px 13px 24px stretch !important;
+}
+
+/* layers: the active tab always sits above its neighbours, so a hovered tab's feet go UNDER the active tab's outline, never over it */
+:root:is([core-skin="chromedark"], [core-skin="fern"], [core-skin="kinesthetica"], [core-skin="wireframe"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab { position: relative !important; z-index: 1 !important; }
+:root:is([core-skin="chromedark"], [core-skin="fern"], [core-skin="kinesthetica"], [core-skin="wireframe"]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] { z-index: 3 !important; }
+
+/* The floating search box keeps YOUR Search Box design (Settings > Customize > Search Box) in every skin:
+   no skin rule touches it (every skin #urlbar rule above skips [zen-floating-urlbar]), and it does not
+   inherit a skin's toolbar font either. */
+:root[core-skin] #urlbar[zen-floating-urlbar="true"] { font-family: -apple-system !important; }
+/* Its left icon is the same one No skin shows there (the small lock, 6.12 recording): the same rules as
+   the No skin address row above, for the floating box only. */
+:root[core-top-tabs][core-skin] #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar[zen-floating-urlbar="true"] #identity-icon { list-style-image: url("chrome://browser/content/zen-styles/skins/k-lock.svg") !important; fill: var(--dk-text, currentColor) !important; fill-opacity: .6; -moz-context-properties: fill, fill-opacity; width: 13px !important; height: 13px !important; display: flex !important; }
+:root[core-top-tabs][core-skin] #nav-bar #urlbar[zen-floating-urlbar="true"] :is(#identity-icon-label, #tracking-protection-icon-container) { display: none !important; }
+:root[core-top-tabs][core-skin] #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar[zen-floating-urlbar="true"] #identity-icon-box { display: flex !important; visibility: visible !important; padding: 0 !important; background: none !important; }
+:root[core-top-tabs][core-skin] #nav-bar #urlbar[zen-floating-urlbar="true"] #identity-box { order: -10; }
+
+/* ---------- 11.30 recording: tabs closer to the window buttons ----------
+ * The owner: too much empty room between the window buttons, the tab-list
+ * arrow and the first tab, with every skin and with none. Each gap is
+ * tightened (skins measured: 22 px → 12 px before the arrow, 30 px → 14 px
+ * from the arrow to the first tab's icon). The tab's feet keep 6 px. */
+:root[core-top-tabs] #TabsToolbar#TabsToolbar#TabsToolbar#TabsToolbar #TabsToolbar-customization-target { margin-inline-start: 2px !important; }
+/* 11px on both sides, from the window's buttons and to the group or tab after it (1.42 recording, 28 Dec) */
+:root[core-top-tabs] #TabsToolbar#TabsToolbar #core-pinned-arrow { margin-inline: -1px 15px !important; }
+:root[core-top-tabs][core-skin="heliumcompact"] #TabsToolbar#TabsToolbar #core-pinned-arrow { margin-inline: 1px 13px !important; }
+
+
+/* 6 Dec 2026 (11.47 recording): in Wireframe the icon, title, count badge, sound
+   icon and close button sat 1px low inside the tab outline. The outline's inside
+   runs from its top line (7.5px) to the row's hairline (38.5px), so its middle is
+   23px; the contents now sit there (was 24px), equal space above and below. */
+:root[core-skin="wireframe"] #tabbrowser-tabs .tabbrowser-tab .tab-content { top: 3px !important; }
+
+/* 7 Dec 2026 (12.00 recording): in Wireframe the address field keeps one design in every
+   state: clicked, emptied, typing. It used to switch to the open-bar look once emptied or
+   typed in (36px tall, a thick blue ring, lock and text moved). Now it stays the 32px pill
+   with its thin line, and the line takes the skin's accent while you are in it,
+   instead of the pale grey it was. Results still open below it. */
+:root[core-skin="wireframe"] #nav-bar #urlbar:not([zen-floating-urlbar="true"]):is([focused], [breakout-extend]) {
+  --urlbar-height: 32px !important; --urlbar-min-height: 32px; border: 0 !important; outline: 0; box-shadow: none !important;
+}
+:root[core-skin="wireframe"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]):is([focused], [breakout-extend]) > .urlbar-background {
+  top: 0 !important; bottom: auto !important; inset-inline: 0 !important; margin: 1px !important; height: 30px !important; box-sizing: border-box;
+  background: var(--w-bg) !important; border: 1.5px solid var(--my-master) !important; border-radius: 999px !important;
+  box-shadow: none !important; outline: 0 !important; backdrop-filter: none !important; transition: border-color .12s ease !important;
+}
+:root[core-skin="wireframe"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]):is([focused], [breakout-extend]) > .urlbar-input-container {
+  height: 32px !important; min-height: 32px !important; padding-inline: 14px 12px !important; padding-block: 0 !important; border: 0 !important;
+  column-gap: 2px; /* the open bar set 0, so the lock and text slid left */
+}
+/* the lock keeps its 26px place when the field is empty (it shrank to 15px, moving the text) */
+:root[core-skin="wireframe"] #nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon-box { min-width: 26px !important; justify-content: flex-start; }
+
+/* 7 Dec 2026 (5.35 recording):
+   1. Several tabs picked (Cmd/Shift-click): hovering one of them swapped its
+      compact tinted box for the big feet-shaped hover shape, wider than its
+      neighbours. The feet hover now skips picked tabs in every skin (rules
+      above say :not([selected], [multiselected])); a picked tab keeps its box
+      and hover only deepens the tint a little.
+   2. The first tab's left foot was cut by the tab strip's edge (6px of room,
+      the foot needs 12px), so the row line under it had a step. The strip
+      gets its 12px back and the arrow's end margin gives the 6px back, so the
+      arrow-to-icon gap stays as measured on 6 Dec. */
+:root[core-top-tabs][core-skin] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[multiselected]:not([selected], [visuallyselected], [zen-essential]):hover .tab-background {
+  background: color-mix(in srgb, var(--ba-ui-accent, #4f6fb8) 28%, transparent) !important;
+}
+:root[core-top-tabs]:is([core-skin="kinesthetica"], [core-skin="chromedark"], [core-skin="fern"], [core-skin="wireframe"]) #tabbrowser-tabs .workspace-arrowscrollbox::part(scrollbox) { padding-inline-start: 12px !important; }
+:root[core-top-tabs]:is([core-skin="kinesthetica"], [core-skin="chromedark"], [core-skin="fern"], [core-skin="wireframe"]) #TabsToolbar#TabsToolbar#TabsToolbar#TabsToolbar #core-pinned-arrow { margin-inline: -1px 3px !important; }
+
+/* ---------- Fern (7 Dec 2026, from the owner's picture) ----------
+   Built like Graphite (all Graphite's tab and toolbar rules above also say
+   fern): one solid tab that flows into the toolbar. What is its own: the
+   colours, a rounded toolbar card with a small gap around it, the page as a
+   rounded card under it, a solid lock in the address field, a home button and
+   a rounded font (SF Pro Rounded).
+   Deep teal row and window edge, pale mint toolbar and tab, teal field with
+   mint text. Both colours can be changed on Settings > Skins, one by one or
+   as a ready pair (White and orange): ZenUIManager sets --dk-fern-* (text
+   colours worked out for contrast, the light or dark side of each part). */
+:root[core-skin="fern"] {
+  --c-strip: var(--dk-fern-strip, #1a4f50);
+  --c-row: var(--dk-fern-row, #dff3e3);
+  --c-ink: var(--dk-fern-ink, #1a4f50);
+  --c-icon: var(--dk-fern-ink, #1a4f50);
+  --c-field-ink: var(--dk-fern-field-ink, #dff3e3);
+  --c-strip-ink: var(--dk-fern-strip-ink, #dff3e3);
+  --dk-sk-font: "SF Pro Rounded", ui-rounded, -apple-system, system-ui, sans-serif;
+  --dk-sk-field-r: 10px;
+}
+:root[core-skin="fern"] {
+  --c-white: var(--c-strip);
+  --c-soft: color-mix(in srgb, var(--c-strip-ink) 68%, var(--c-strip));
+  --c-strip-icon: color-mix(in srgb, var(--c-strip-ink) 85%, var(--c-strip));
+  --c-hover: color-mix(in srgb, var(--c-ink) 13%, transparent);
+  --zen-main-browser-background: var(--c-strip) !important;
+  --zen-themed-toolbar-bg: var(--c-row);
+  --toolbar-bg: var(--c-row);
+  --toolbar-color: var(--c-ink) !important;
+  --zen-element-separation: 0px !important;
+  --zen-border-radius: 0px !important;
+  --zen-native-inner-radius: 0px !important;
+  background: var(--c-strip) !important;
+  font-family: var(--dk-sk-font) !important;
+}
+/* the toolbar is a rounded card with a small gap at both sides */
+:root[core-skin="fern"] :is(#zen-appcontent-navbar-wrapper, #zen-appcontent-navbar-container) { background: var(--c-strip) !important; }
+:root[core-skin="fern"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar {
+   margin: 0 8px !important; padding: 0 10px !important; border-radius: 14px !important;
+  min-height: 48px !important; height: 48px !important; background: var(--c-row) !important;
+}
+/* the page is a rounded card under it, with the same gap */
+:root[core-skin="fern"] #tabbrowser-tabpanels#tabbrowser-tabpanels#tabbrowser-tabpanels {
+  margin: 8px 8px 8px !important; border-radius: 12px !important; overflow: hidden !important; background: var(--c-strip) !important;
+}
+:root[core-skin="fern"] #tabbrowser-tabpanels .browserStack > browser { border-radius: 12px !important; }
+/* tab titles in the skin's font */
+:root[core-skin="fern"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-label, .tab-text) { font: 500 13px var(--dk-sk-font) !important; }
+:root[core-skin="fern"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-close-button { fill: var(--c-ink) !important; color: var(--c-ink) !important; }
+/* the home button, same line icon set */
+:root[core-skin="fern"] #home-button { list-style-image: url("chrome://browser/content/zen-styles/skins/sk-home.svg") !important; padding: 0 3px !important; }
+:root[core-skin="fern"] #nav-bar :is(#back-button, #forward-button, #reload-button, #home-button) > .toolbarbutton-icon {
+  fill: var(--c-icon) !important; -moz-context-properties: fill !important;
+}
+:root[core-skin="fern"] #nav-bar#nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button, #reload-button)[disabled] > .toolbarbutton-icon { opacity: .45 !important; }
+/* the address field: the row's colour, the skin's corners, a solid lock */
+:root[core-skin="fern"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) { --urlbar-height: 34px !important; --urlbar-min-height: 34px; }
+:root[core-skin="fern"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) > .urlbar-background { background: var(--c-strip) !important; border-radius: var(--dk-sk-field-r) !important; }
+/* 12 Dec 2026 (7.57 recording): Fern has no ring when clicked */
+:root[core-skin="fern"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"])[focused] > .urlbar-background { box-shadow: none !important; }
+:root[core-skin="fern"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container { height: 34px !important; padding-inline: 14px 12px !important; column-gap: 2px; }
+:root[core-skin="fern"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) { font: 500 14px var(--dk-sk-font) !important; color: var(--c-field-ink) !important; }
+:root[core-skin="fern"] #nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input)::placeholder { color: color-mix(in srgb, var(--c-field-ink) 60%, var(--c-strip)) !important; }
+:root[core-skin="fern"] #urlbar#urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-box { display: flex !important; }
+:root[core-skin="fern"] #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon {
+  list-style-image: url("chrome://browser/content/zen-styles/skins/sk-lock-solid.svg") !important; fill: var(--c-field-ink) !important; fill-opacity: 1 !important;
+  -moz-context-properties: fill, fill-opacity; width: 14px !important; height: 14px !important; display: flex !important;
+}
+:root[core-skin="fern"] #urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon-box#identity-icon-box { display: flex !important; visibility: visible !important; padding: 0 !important; margin-inline-end: 8px !important; background: none !important; min-width: 0 !important; }
+:root[core-skin="fern"] #urlbar:not([zen-floating-urlbar="true"]) :is(#identity-icon-label, #identity-permission-box, #notification-popup-box) { display: none !important; }
+/* the open address bar and its results follow the field's colours */
+:root[core-skin="fern"] #urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) { color-scheme: var(--dk-fern-strip-scheme, dark) !important; }
+:root[core-skin="fern"] #urlbar:not([zen-floating-urlbar="true"]) { --core-urlbar-card: var(--c-strip); }
+/* the tabs you are not on: hover is a soft tint of the toolbar colour on the row */
+:root[core-skin="fern"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:hover:not([selected], [multiselected]) .tab-background {
+  background: color-mix(in srgb, var(--c-row) 22%, var(--c-strip)) !important;
+}
+:root[core-skin="fern"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:hover:not([selected], [multiselected]) :is(.tab-label, .tab-text) { color: var(--c-strip-ink) !important; }
+/* the lock comes first in the field (Zen puts the site box at the end); its
+   extra site-data button is hidden as in Graphite (the lock still opens the site panel) */
+:root[core-skin="fern"] #urlbar#urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-box { order: -1; margin: 0 !important; padding: 0 !important; }
+:root[core-skin="fern"] #urlbar:not([zen-floating-urlbar="true"]) #zen-site-data-icon-button { display: none !important; }
+/* the card is the window's width less its two gaps */
+:root[core-skin="fern"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar { width: calc(100% - 16px) !important; box-sizing: border-box; }
+/* the suggestion list under the field is the field's colour */
+:root[core-skin="fern"] #nav-bar #urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"])[breakout-extend] .urlbarView { background-color: var(--c-strip) !important; }
+:root[core-skin="fern"] #nav-bar #urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"])[breakout-extend] .urlbarView-row:is([selected], :hover) { background-color: color-mix(in srgb, var(--c-row) 14%, transparent) !important; }
+/* tabs picked with Cmd/Shift-click: a tint of the toolbar colour, not blue */
+:root[core-top-tabs][core-skin="fern"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[multiselected]:not([selected], [visuallyselected], [zen-essential]) .tab-background {
+  background: color-mix(in srgb, var(--c-row) 20%, var(--c-strip)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-row) 55%, var(--c-strip)) !important;
+}
+:root[core-top-tabs][core-skin="fern"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[multiselected]:not([selected], [visuallyselected], [zen-essential]):hover .tab-background {
+  background: color-mix(in srgb, var(--c-row) 30%, var(--c-strip)) !important;
+}
+
+/* 7 Dec 2026 (9.27 recording): Fern's pop-ups match the skin.
+   The merge / site-stack list, the card shown when you rest on a tab,
+   right-click menus (drawn menus) and the toolbar's panels (☰ menu,
+   extensions, site info) take the toolbar card's colours: mint with
+   teal text. Highlights use the row colour with the field's text colour on it.
+   --dk-pop-scheme (light / dark, from the card colour) makes Firefox's own
+   light-dark() colours inside panels pick the readable side. */
+:root[core-skin="fern"]  { --dk-pop-scheme: var(--dk-fern-scheme, light); }
+:root[core-skin="fern"] {
+  --dk-pop-bg: var(--c-row);
+  --dk-pop-ink: var(--c-ink);
+  --dk-pop-soft: color-mix(in srgb, var(--c-ink) 62%, var(--c-row));
+  --dk-pop-line: color-mix(in srgb, var(--c-ink) 14%, transparent);
+  --dk-pop-hover: color-mix(in srgb, var(--c-ink) 10%, transparent);
+  --dk-pop-fill: color-mix(in srgb, var(--c-ink) 8%, transparent);
+  --dk-pop-hi: var(--c-strip);
+  --dk-pop-hi-ink: var(--c-field-ink);
+  --arrowpanel-background: var(--dk-pop-bg) !important;
+  --arrowpanel-color: var(--dk-pop-ink);
+  --arrowpanel-border-color: var(--dk-pop-line);
+  --arrowpanel-dimmed: var(--dk-pop-hover);
+  --arrowpanel-dimmed-further: color-mix(in srgb, var(--c-ink) 16%, transparent);
+  --panel-separator-color: var(--dk-pop-line) !important;
+}
+:root[core-skin="fern"] :is(panel, menupopup, #core-stack-list, #core-tab-card) { color-scheme: var(--dk-pop-scheme) !important; }
+
+/* the merge list */
+:root[core-skin="fern"] #core-stack-list#core-stack-list {
+  background: var(--dk-pop-bg) !important; color: var(--dk-pop-ink) !important;
+  & .bsl-head { border-bottom-color: var(--dk-pop-line) !important; }
+  & .bsl-sub, & .bsl-host, & .bsl-empty { color: var(--dk-pop-soft) !important; }
+  & .bsl-face { background: var(--dk-pop-bg) !important; box-shadow: 0 0 0 2px var(--dk-pop-bg), 0 1px 3px rgba(0, 0, 0, 0.2) !important; }
+  & .bsl-headbtn { background: var(--dk-pop-fill) !important; color: var(--dk-pop-ink) !important; }
+  & .bsl-headbtn:hover { background: var(--dk-pop-hi) !important; color: var(--dk-pop-hi-ink) !important; }
+  & .bsl-search { background: var(--dk-pop-fill) !important; }
+  & .bsl-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--dk-pop-hi) !important; }
+  & .bsl-search input::placeholder { color: var(--dk-pop-soft) !important; }
+  & .bsl-tile { background: var(--dk-pop-fill) !important; }
+  & .bsl-row:is(:hover, [focused]) { background: var(--dk-pop-hover) !important; }
+  & .bsl-row[selected] { background: color-mix(in srgb, var(--c-strip) 16%, transparent) !important; }
+  & .bsl-row[selected]::before { background: var(--dk-pop-hi) !important; }
+  & .bsl-now { background: var(--dk-pop-hi) !important; color: var(--dk-pop-hi-ink) !important; }
+}
+/* the card when you rest on a tab */
+:root[core-skin="fern"] #core-tab-card#core-tab-card > .core-tab-card-box {
+  background: var(--dk-pop-bg) !important; color: var(--dk-pop-ink) !important;
+  & .core-tab-card-host { color: var(--dk-pop-soft) !important; }
+  & .core-tab-card-shot { background: var(--dk-pop-fill) !important; }
+  & .core-tab-card-button { fill: var(--dk-pop-ink) !important; fill-opacity: .8; }
+  & .core-tab-card-button:hover { background-color: var(--dk-pop-hover) !important; fill-opacity: 1; }
+}
+/* right-click menus the browser draws (Easel / your own menu design): only the colours change */
+:root[core-skin="fern"] menupopup:not(#ContentSelectDropdown menupopup, .autocomplete-richlistbox) {
+  --bam-bg-base: var(--dk-pop-bg);
+  --bam-opacity: 100%;
+  --bam-ink: var(--dk-pop-ink);
+  --bam-border: var(--dk-pop-line);
+  --bam-hover: var(--dk-pop-hi);
+  --bam-hover-ink: var(--dk-pop-hi-ink);
+  --panel-background-color: var(--dk-pop-bg) !important;
+  --panel-color: var(--dk-pop-ink);
+  --menu-background-color: var(--dk-pop-bg);
+  --menu-color: var(--dk-pop-ink);
+  --menuitem-hover-background-color: var(--dk-pop-hi);
+  --menuitem-hover-color: var(--dk-pop-hi-ink);
+}
+/* the toolbar's panels (☰ menu, extensions, site info, downloads...) */
+:root[core-skin="fern"] panel:not(#core-stack-list) {
+  --panel-background: var(--dk-pop-bg);
+  --panel-background-color: var(--dk-pop-bg) !important;
+  --panel-color: var(--dk-pop-ink);
+  --panel-border-color: var(--dk-pop-line) !important;
+  --panel-description-color: var(--dk-pop-soft);
+  --panel-item-hover-bgcolor: var(--dk-pop-hover);
+  --panel-item-active-bgcolor: color-mix(in srgb, var(--c-ink) 16%, transparent);
+  --button-background-color: var(--dk-pop-fill) !important;
+  --button-text-color: var(--dk-pop-ink);
+}
+/* the count on a merged tab: the toolbar colour with its text colour (was the blue accent) */
+:root[core-top-tabs][core-skin="fern"] #tabbrowser-tabs .tabbrowser-tab[ba-merge-head] .tab-content::after {
+  background: var(--c-row); color: var(--c-ink);
+  box-shadow: none;
+}
+:root[core-top-tabs][core-skin="fern"] #tabbrowser-tabs .tabbrowser-tab[ba-merge-head][selected] .tab-content::after {
+  background: var(--c-strip); color: var(--c-field-ink);
+}
+/* sleeping tabs in the list stay readable on the coloured card (55% was too faint on mint) */
+:root[core-skin="fern"] #core-stack-list#core-stack-list .bsl-row[asleep] :is(.bsl-tile, .bsl-label) { opacity: .78 !important; }
+:root[core-skin="fern"] panel:not(#core-stack-list) { color: var(--dk-pop-ink) !important; }
+:root[core-skin="fern"] panel:not(#core-stack-list) :is(.subviewbutton, .panel-header, .panel-subview-body > label, toolbarbutton.subviewbutton > .toolbarbutton-text) { color: var(--dk-pop-ink) !important; }
+
+/* 7 Dec 2026 (9.54 recording): on macOS Zen leaves the toolbar's panels
+   (☰ menu, extensions, downloads...) see-through, showing macOS's own menu
+   material, so the colours above never showed: Fern's menu was unreadable.
+   Fern paints them solid: the mint card with teal text.
+   macOS rounds the panel's window and draws its edge, by itself and not the
+   same in every version: no corners or border of our own (27 Dec: a darker
+   wedge stuck out at each corner). */
+:root[core-skin="fern"] panel[type="arrow"]:not(#feature-callout, #core-stack-list) {
+  background-color: var(--dk-pop-bg);
+  &::part(content) {
+    border: none;
+  }
+}
+
+/* 10 Dec 2026 (address row recording), narrowed 12 Dec (7.28 and 7.57
+   recordings): Blueprint, Daylight and Graphite: while you type the text starts at the left after the lock, with a
+   clear gap, instead of staying centred with the lock stuck in the middle. */
+:root:is([core-skin="wireframe"], [core-skin="paper"], [core-skin="chromedark"]) #nav-bar #urlbar:not([zen-floating-urlbar="true"]):is([focused], [breakout-extend]) :is(.urlbar-input, #urlbar-input),
+:root[core-skin="kinesthetica"] #nav-bar #urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) {
+  text-align: start !important; padding-inline: 0 8px !important;
+}
+:root:is([core-skin="wireframe"], [core-skin="paper"], [core-skin="chromedark"]) #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]):is([focused], [breakout-extend]) #identity-box#identity-box,
+:root[core-skin="kinesthetica"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-box#identity-box {
+  position: static !important; inset-inline-start: auto !important; order: -10; margin-inline: 0 8px !important;
+}
+/* the empty field: "Search or enter address" sits after the lock with the same gap */
+:root:is([core-skin="wireframe"], [core-skin="paper"], [core-skin="chromedark"], [core-skin="kinesthetica"]) #nav-bar #urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input):placeholder-shown {
+  text-align: start !important;
+}
+:root:is([core-skin="wireframe"], [core-skin="paper"], [core-skin="chromedark"], [core-skin="kinesthetica"]) #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]):has(:is(.urlbar-input, #urlbar-input):placeholder-shown) #identity-box {
+  position: static !important; inset-inline-start: auto !important; order: -10; margin-inline: 0 8px !important;
+}
+
+/* The address row, as painted. */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar#nav-bar#nav-bar {
+  backdrop-filter: none;
+  background: var(--dk-row-fill) !important;
+  color: var(--dk-row-ink) !important;
+  --toolbarbutton-icon-fill: var(--dk-row-ink) !important;
+  --toolbar-color: var(--dk-row-ink) !important;
+}
+/* Chrome's tab and the row are one piece: no edge, and it does not overlap the row. */
+:root[core-top-tabs][core-docked-bar][ba-top-look="chrome"]:not([core-skin], [ba-hide-toolbar]) #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not([zen-essential], [pinned]:not(zen-folder .tabbrowser-tab)):is([selected], [visuallyselected]) .tab-background {
+  box-shadow: none !important;
+  margin-bottom: 0 !important;
+}
+
+/* The field and its icons follow the row's ink. */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #urlbar#urlbar#urlbar#urlbar:not([focused], [open]) {
+  color: var(--dk-row-ink) !important;
+  --toolbarbutton-icon-fill: var(--dk-row-ink) !important;
+  --urlbar-box-text-color: var(--dk-row-ink);
+}
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) #urlbar#urlbar#urlbar:not([focused], [open]) :is(#identity-icon, #tracking-protection-icon, .urlbar-icon, #urlbar-input) {
+  fill: var(--dk-row-ink) !important;
+  color: var(--dk-row-ink) !important;
+}
+/* For the other looks of the field (core-top-tabs.css). */
+:root[core-top-tabs][core-docked-bar]:not([core-skin], [ba-hide-toolbar]) {
+  --ba-row: var(--dk-row-fill);
+  --ba-raised: color-mix(in srgb, var(--dk-row-ink) 12%, var(--dk-row-fill));
+}
+/* ---------- Helium (12 Dec 2026, 7.28 recording; light and dark 7.57) ----------
+   Measured from Helium's compact mode ("helium browser compact skin.mov",
+   2 px per pt): ONE top row, 34 pt tall: window buttons, back / forward /
+   reload, a 348 pt address pill, then the tabs, then the toolbar icons on
+   the right. Bar #e9eeff, the pill and the tab you are on #d1daf1, the page
+   set in 4 pt with a hairline edge and rounded corners. */
+:root[core-skin="heliumcompact"] {
+  --hc-bar: #e9eeff;
+  --hc-pill: #d1daf1;
+  --hc-hover: rgb(31 35 60 / .07);
+  --hc-line: #d9deef;
+  --hc-sep: #d9e4ff;
+  --hc-ink: #1f2125;
+  --hc-soft: #4a4e57;
+  --hc-icon: #3b3f47;
+  --hc-field: #ffffff;
+  --hc-page: #ffffff;
+  --hc-h: 34px;
+  --dk-row-tabs: 34px !important;
+  --ba-top-height: 34px !important;
+  --hc-lights: 78px;
+  --hc-pill-w: 348px;
+  --hc-right: 132px; /* both set exactly by ZenUIManager (fitHeliumRow) */
+  --zen-main-browser-background: var(--hc-bar) !important;
+  --zen-themed-toolbar-bg: var(--hc-bar);
+  --toolbar-bg: var(--hc-bar);
+  --toolbar-color: var(--hc-ink) !important;
+  --zen-element-separation: 0px !important;
+  --zen-border-radius: 0px !important;
+  --zen-native-inner-radius: 0px !important;
+  background: var(--hc-bar) !important;
+  color-scheme: light;
+  font-family: -apple-system, "SF Pro Text", system-ui, sans-serif !important;
+}
+/* dark: follows the browser's light / dark setting */
+@media (prefers-color-scheme: dark) {
+  :root[core-skin="heliumcompact"] {
+    --hc-bar: #17181d;
+    --hc-pill: #2a2c35;
+    --hc-hover: rgb(255 255 255 / .07);
+    --hc-line: #2b2d37;
+    --hc-sep: rgb(255 255 255 / .1);
+    --hc-ink: #e9eaf0;
+    --hc-soft: #a2a5b3;
+    --hc-icon: #c4c7d3;
+    --hc-field: #22242c;
+    --hc-page: #111216;
+    color-scheme: dark;
+  }
+}
+:root[core-skin="heliumcompact"] :is(#browser, #zen-main-app-wrapper, #zen-appcontent-wrapper, #navigator-toolbox, #titlebar, #TabsToolbar) {
+  background: var(--hc-bar) !important; backdrop-filter: none; box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
+}
+:root[core-skin="heliumcompact"] .zen-browser-generic-background { display: none !important; }
+/* the page: set in 4 pt, hairline edge, rounded */
+:root[core-skin="heliumcompact"] #zen-appcontent-wrapper#zen-appcontent-wrapper { margin: 0 !important; position: relative !important; overflow: visible !important; z-index: 6 !important; }
+:root[core-skin="heliumcompact"] #zen-tabbox-wrapper#zen-tabbox-wrapper#zen-tabbox-wrapper#zen-tabbox-wrapper#zen-tabbox-wrapper { margin: 0 4px 4px !important; padding: 0 !important; background: transparent !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabbox#tabbrowser-tabbox#tabbrowser-tabbox#tabbrowser-tabbox#tabbrowser-tabbox {
+  margin: 0 !important; padding: 0 !important; border-radius: 9px !important; overflow: clip !important;
+  box-shadow: 0 0 0 1px var(--hc-line) !important; background: var(--hc-page) !important;
+}
+:root[core-skin="heliumcompact"] :is(#tabbrowser-tabpanels, .browserSidebarContainer, .browserStack, .browserContainer, browser[type="content"]) {
+  border: 0 !important; outline: none !important; box-shadow: none !important;
+}
+
+/* ---- one row: the tab row is the whole top bar ---- */
+:root[core-skin="heliumcompact"] #TabsToolbar#TabsToolbar#TabsToolbar#TabsToolbar#TabsToolbar { min-height: var(--hc-h) !important; height: var(--hc-h) !important; padding-block: 0 !important; }
+:root[core-skin="heliumcompact"] #navigator-toolbox#navigator-toolbox#navigator-toolbox#navigator-toolbox#navigator-toolbox { min-height: var(--hc-h) !important; height: var(--hc-h) !important; padding-top: 0 !important; }
+:root[core-skin="heliumcompact"] :is(#titlebar#titlebar#titlebar#titlebar#titlebar, #TabsToolbar#TabsToolbar#TabsToolbar#TabsToolbar#TabsToolbar > .toolbar-items, #TabsToolbar-customization-target#TabsToolbar-customization-target#TabsToolbar-customization-target) { height: var(--hc-h) !important; min-height: 0 !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs { height: var(--hc-h) !important; }
+:root[core-skin="heliumcompact"] #TabsToolbar#TabsToolbar#TabsToolbar #TabsToolbar-customization-target {
+  padding-inline: var(--hc-tabs-pad, 448px) var(--hc-right) !important; align-items: center; margin: 0 !important;
+}
+/* the address row is lifted into that same row */
+:root[core-skin="heliumcompact"] #zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper#zen-appcontent-navbar-wrapper {
+  position: absolute !important; top: calc(var(--hc-h) * -1) !important; inset-inline: 0 !important; height: var(--hc-h) !important;
+  z-index: 3 !important; pointer-events: none !important; background: transparent !important;
+  margin: 0 !important; padding: 0 !important; transform: none !important; opacity: 1 !important; visibility: visible !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+:root[core-skin="heliumcompact"] #zen-appcontent-navbar-container#zen-appcontent-navbar-container {
+  position: static !important; width: 100% !important; height: var(--hc-h) !important; background: transparent !important; margin: 0 !important; padding: 0 !important;
+  transform: none !important; box-shadow: none; backdrop-filter: none; border: 0 !important; pointer-events: none !important;
+}
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar {
+  position: static !important; width: 100% !important; max-width: none !important; min-height: var(--hc-h) !important; height: var(--hc-h) !important;
+  margin: 0 !important; padding: 0 6px 0 var(--hc-lights) !important; background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; backdrop-filter: none; pointer-events: none !important; transform: none !important; opacity: 1 !important; visibility: visible !important;
+}
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar #nav-bar-customization-target { pointer-events: none !important; gap: 0; }
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar :is(toolbarbutton, toolbaritem, #urlbar-container, #urlbar) { pointer-events: auto !important; }
+:root[core-skin="heliumcompact"] #nav-bar #nav-bar-customization-target > #vertical-spacer { display: none; }
+/* back / forward / reload: 31 pt apart, as in Helium */
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button, #reload-button, #stop-button) {
+  padding: 0 !important; margin: 0 !important; width: 31px !important; min-width: 31px !important; justify-content: center;
+}
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar #stop-reload-button { margin: 0 !important; padding: 0 !important; }
+:root[core-skin="heliumcompact"] #nav-bar :is(#back-button, #forward-button, #reload-button, #stop-button) > .toolbarbutton-icon {
+  fill: var(--hc-icon) !important; -moz-context-properties: fill !important;
+}
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar :is(#back-button, #forward-button)[disabled] > .toolbarbutton-icon { opacity: .38 !important; }
+:root[core-skin="heliumcompact"] #back-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-back.svg") !important; }
+:root[core-skin="heliumcompact"] #forward-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-forward.svg") !important; }
+:root[core-skin="heliumcompact"] #reload-button { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-reload.svg") !important; }
+:root[core-skin="heliumcompact"] #reload-button image { list-style-image: url("chrome://browser/content/zen-styles/skins/wf-reload.svg") !important; animation: none !important; }
+/* the address pill: 348 pt, 27 pt tall, soft lavender, text on the left */
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar#nav-bar #urlbar-container {
+  flex: 0 0 var(--hc-pill-w) !important; width: var(--hc-pill-w) !important; min-width: 0 !important; max-width: var(--hc-pill-w) !important;
+  margin-inline: 6px auto !important; padding: 0 !important; height: var(--hc-h) !important;
+}
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar #urlbar#urlbar:not([zen-floating-urlbar="true"]) {
+  --urlbar-height: 27px !important; --urlbar-min-height: 27px; border: 0 !important; outline: 0; box-shadow: none !important;
+}
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) > .urlbar-background {
+  background: var(--hc-pill) !important; border: 0 !important; border-radius: 9px !important; box-shadow: none !important; outline: 0 !important; backdrop-filter: none !important;
+}
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"])[focused] > .urlbar-background { background: var(--hc-field) !important; box-shadow: 0 0 0 2px var(--core-strong) !important; }
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container { height: 27px !important; padding-inline: 8px 10px !important; border: 0 !important; }
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar #urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input) {
+  font: 400 13px -apple-system, "SF Pro Text", system-ui, sans-serif !important; color: var(--hc-ink) !important; text-align: start !important; padding-inline: 0 !important;
+}
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar #urlbar:not([zen-floating-urlbar="true"]) :is(.urlbar-input, #urlbar-input)::placeholder { color: var(--hc-soft) !important; }
+:root[core-skin="heliumcompact"] #urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-box {
+  position: static !important; order: -10; margin-inline: 0 7px !important; display: flex !important; align-items: center;
+}
+:root[core-skin="heliumcompact"] #urlbar:not([zen-floating-urlbar="true"]) #identity-box > :not(#identity-icon-box) { display: none !important; }
+:root[core-skin="heliumcompact"] #urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon-box { padding: 0 !important; margin: 0 !important; background: none !important; }
+:root[core-skin="heliumcompact"] #urlbar#urlbar#urlbar#urlbar#urlbar:not([zen-floating-urlbar="true"]) #identity-icon { fill: var(--hc-icon) !important; -moz-context-properties: fill !important; width: 14px !important; height: 14px !important; }
+:root[core-skin="heliumcompact"] #urlbar:not([zen-floating-urlbar="true"]) :is(#identity-icon-label, #tracking-protection-icon-container, #page-action-buttons > :not(#star-button-box, #translations-button), #zen-copy-url-button) { display: none !important; }
+/* the toolbar icons on the right of the row */
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar #nav-bar-customization-target > toolbarbutton:not(#back-button, #forward-button),
+:root[core-skin="heliumcompact"] #nav-bar#nav-bar#nav-bar#nav-bar#nav-bar #PanelUI-button { margin: 0 !important; padding: 0 1px !important; }
+:root[core-skin="heliumcompact"] #nav-bar :is(#nav-bar-customization-target > toolbarbutton, #PanelUI-menu-button) > .toolbarbutton-icon { fill: var(--hc-icon) !important; }
+/* 1.15 recording: the hover circle as strong as Folio's (13% of the ink;
+   Helium's buttons have a see-through ink, so it came out at 10%). */
+:root[core-skin="heliumcompact"] toolbarbutton { --core-hover-bg: color-mix(in srgb, var(--hc-ink) 13%, transparent); }
+
+/* ---- tabs: soft rounded chips on the bar, the one you are on lavender ---- */
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs zen-workspace[active] .tabbrowser-tab[fadein]:not([zen-essential], [zen-empty-tab], [ba-w-anim], [ba-stacked], [hidden]):not([pinned]:not(zen-folder .tabbrowser-tab)):not(zen-folder[collapsed] .tabbrowser-tab) {
+  width: auto !important; min-width: 48px !important; max-width: 220px !important; flex: 0 1 220px !important;
+  min-height: var(--hc-h) !important; height: var(--hc-h) !important; margin-block: 0 !important;
+}
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs zen-workspace[active] zen-folder > .tab-group-container > .tabbrowser-tab:is([selected], [visuallyselected]) { min-width: 120px !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs :is(.workspace-arrowscrollbox, #tabbrowser-arrowscrollbox, #zen-tabs-wrapper, zen-workspace) { height: var(--hc-h) !important; margin-block: 0 !important; top: 0 !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-background {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none; backdrop-filter: none;
+  margin: 3px 2px 4px !important; border-radius: 9px !important; clip-path: none !important; min-height: 0 !important;
+}
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:hover:not([selected], [visuallyselected], [multiselected]) .tab-background { background: var(--hc-hover) !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:is([selected], [visuallyselected], [multiselected]) .tab-background { background: var(--hc-pill) !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-label, .tab-text) {
+  font: 400 13px -apple-system, "SF Pro Text", system-ui, sans-serif !important; color: var(--hc-ink) !important; opacity: 1 !important; text-shadow: none;
+}
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-close-button { fill: var(--hc-icon) !important; color: var(--hc-icon) !important; }
+/* 9.42 recording: as in Helium, only the tab you are on and the one under
+   the mouse show their ×; the others are plain words with a thin line
+   between them (1 pt, 16 pt tall, hidden next to a tab that is lit). */
+:root[core-skin="heliumcompact"] #tabbrowser-tabs .tabbrowser-tab .tab-close-button { visibility: visible !important; opacity: 1 !important; }
+/* 9.52 recording: the × fades in and out in its own place, so titles
+   never jump. */
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-close-button { transition: opacity 0.12s ease !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs .tabbrowser-tab:not([selected], [visuallyselected], [multiselected], :hover) .tab-close-button { opacity: 0 !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-background { transition: background-color 0.12s ease !important; }
+/* 9.52 recording: no Chrome-style curved feet under the lit tab (they came
+   from the Tab look); Helium's tabs are plain rounded shapes. */
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-background::before,
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-background::after { display: none !important; }
+/* 9.52 recording: the tab row was 40 px tall inside the 34 px bar, which
+   lifted every tab 3 px (the lit tab touched the top). Now 3 pt above and
+   4 pt below, as in Helium. */
+:root[core-skin="heliumcompact"] #tabbrowser-tabs :is(.workspace-arrowscrollbox, #tabbrowser-arrowscrollbox)::part(scrollbox),
+:root[core-skin="heliumcompact"] #tabbrowser-tabs :is(.workspace-arrowscrollbox, #tabbrowser-arrowscrollbox)::part(items-wrapper) { height: var(--hc-h) !important; min-height: 0 !important; max-height: var(--hc-h) !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs .tabbrowser-tab .tab-stack { position: relative !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab .tab-stack::after {
+  content: "" !important; display: block !important; position: absolute !important;
+  inset: 9px -0.5px 9px auto !important; width: 1px !important; height: auto !important;
+  background: var(--hc-sep); border: 0; opacity: 1 !important; pointer-events: none !important;
+}
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:is([selected], [visuallyselected], [multiselected], :hover, :has(+ .tabbrowser-tab:is([selected], [visuallyselected], [multiselected], :hover))) .tab-stack::after,
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab:not(:has(~ .tabbrowser-tab)) .tab-stack::after { display: none !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab :is(.tab-group-line, .tab-context-line) { display: none; }
+:root[core-skin="heliumcompact"] #tabbrowser-arrowscrollbox-periphery :is(toolbarbutton, .toolbarbutton-1) .toolbarbutton-icon { fill: var(--hc-icon) !important; }
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab { color: var(--hc-ink) !important; }
+:root[core-skin="heliumcompact"] #TabsToolbar :is(#tabs-newtab-button, #new-tab-button, #core-pinned-arrow) { color: var(--hc-icon) !important; fill: var(--hc-icon) !important; }
+/* groups, as in Helium: a coloured name chip and a line of that colour under the group's tabs */
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs zen-workspace[active] zen-folder > .tab-group-label-container > .tab-group-label {
+  background: var(--ba-group, #3d6fe0) !important;height: 20px !important; line-height: 16px; color: #fff !important; border-radius: 6px !important; padding: 2px 7px !important;
+  font: 500 12px -apple-system, "SF Pro Text", system-ui, sans-serif !important; min-height: 0 !important; box-shadow: none !important;
+}
+:root[core-skin="heliumcompact"] #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs zen-workspace[active] zen-folder > .tab-group-label-container { height: var(--hc-h) !important; min-height: 0 !important; align-self: center !important; }

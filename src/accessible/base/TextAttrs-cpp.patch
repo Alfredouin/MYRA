@@ -1,0 +1,18 @@
+diff --git a/accessible/base/TextAttrs.cpp b/accessible/base/TextAttrs.cpp
+index c824ab61729f450bcc7694f2efcd71b2374c4438..e902b982add497788e7bef9fddfe75c30209d808 100644
+--- a/accessible/base/TextAttrs.cpp
++++ b/accessible/base/TextAttrs.cpp
+@@ -237,11 +237,11 @@ bool TextAttrsMgr::BGColorTextAttr::GetColor(nsIFrame* aFrame,
+ TextAttrsMgr::ColorTextAttr::ColorTextAttr(nsIFrame* aRootFrame,
+                                            nsIFrame* aFrame)
+     : TTextAttr<nscolor>(!aFrame) {
+-  mRootNativeValue = aRootFrame->StyleText()->mColor.ToColor();
++  mRootNativeValue = aRootFrame->StyleText()->mColor.ToColor(aRootFrame);
+   mIsRootDefined = true;
+ 
+   if (aFrame) {
+-    mNativeValue = aFrame->StyleText()->mColor.ToColor();
++    mNativeValue = aFrame->StyleText()->mColor.ToColor(aFrame);
+     mIsDefined = true;
+   }
+ }

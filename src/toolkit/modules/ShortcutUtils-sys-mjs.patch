@@ -1,0 +1,18 @@
+diff --git a/toolkit/modules/ShortcutUtils.sys.mjs b/toolkit/modules/ShortcutUtils.sys.mjs
+index bbbb439506fffb5de50ddb05d0e072e9b0304206..78cd646618569e12922939852d0adb25a68f41f0 100644
+--- a/toolkit/modules/ShortcutUtils.sys.mjs
++++ b/toolkit/modules/ShortcutUtils.sys.mjs
+@@ -423,13 +423,11 @@ export var ShortcutUtils = {
+         }
+         break;
+       case event.DOM_VK_UP: // fall through
+-      case event.DOM_VK_LEFT:
+         if (metaAltAccel) {
+           return ShortcutUtils.PREVIOUS_TAB;
+         }
+         break;
+       case event.DOM_VK_DOWN: // fall through
+-      case event.DOM_VK_RIGHT:
+         if (metaAltAccel) {
+           return ShortcutUtils.NEXT_TAB;
+         }

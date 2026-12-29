@@ -1,0 +1,80 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Give the whole window a translucent, blurred backdrop, using the material
+# below. See ZenWindowMaterialView in nsCocoaWindow.mm.
+- name: zen.widget.macos.window-vibrancy
+  value: true
+  condition: "defined(XP_MACOSX)"
+  cpptype: bool
+  mirror: always
+  type: static
+
+# when macOS's Reduce transparency (or Increase contrast) is on,
+# the material above is painted solid. With this on, the window uses the
+# window server's own blur instead, so it stays see-through.
+- name: zen.widget.macos.glass-over-reduce-transparency
+  value: true
+  condition: "defined(XP_MACOSX)"
+  cpptype: bool
+  mirror: always
+  type: static
+
+# Blur strength of that window-server blur.
+- name: zen.widget.macos.glass-blur-radius
+  value: 40
+  condition: "defined(XP_MACOSX)"
+  cpptype: uint32_t
+  mirror: always
+  type: static
+
+# Settings > Top Bar > Glass > "Blur power" turns this on, so the blur
+# above is used (and adjustable) even when macOS Reduce transparency is off.
+- name: zen.widget.macos.glass-custom-blur
+  value: false
+  condition: "defined(XP_MACOSX)"
+  cpptype: bool
+  mirror: always
+  type: static
+
+# 1. hudWindow
+# 2. fullScreenUI
+# 3. popover
+# 4. menu
+# 5. toolTip
+# 6. headerView
+# 7. underlay
+- name: zen.widget.macos.window-material
+  value: 1
+  condition: "defined(XP_MACOSX)"
+  cpptype: uint32_t
+  mirror: always
+  type: static
+
+# Enable native popovers on macOS, we've sent this patch to upstream
+# but we enable it by default anyways in case they decide to not use it,
+# or to disable it by default.
+- name: widget.macos.native-popovers
+  value: true
+  condition: "defined(XP_MACOSX)"
+
+- name: zen.widget.macos.override-system-swipe-gestures
+  value: true
+  condition: "defined(XP_MACOSX)"
+
+# 10 Dec 2026, "fix scrolling bugs": trackpad scrolling sometimes
+# stopped until the pointer moved. A wheel "transaction" kept sending the
+# scroll to the place it began (1.5 s by default); a short one lets the next
+# swipe find the page under the pointer at once.
+- name: mousewheel.transaction.timeout
+  value: 300
+  condition: "defined(XP_MACOSX)"
+
+# 10 Dec 2026, "increase smoothness": smoother maximise/minimise and
+# window resizing: macOS's own native window layers and no repaint delay.
+- name: gfx.core-animation.enabled
+  value: true
+  condition: "defined(XP_MACOSX)"
+- name: nglayout.initialpaint.delay
+  value: 0

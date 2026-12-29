@@ -1,0 +1,13 @@
+diff --git a/layout/svg/FilterInstance.cpp b/layout/svg/FilterInstance.cpp
+index b372240066d2836e21f6f56643e2eda73f8737ca..419fcdffa80c63544cb86945b709b8f6a173504f 100644
+--- a/layout/svg/FilterInstance.cpp
++++ b/layout/svg/FilterInstance.cpp
+@@ -1696,7 +1696,7 @@ nsresult FilterInstance::BuildPrimitivesForFilter(
+   // If we don't have a frame, use opaque black for shadows with unspecified
+   // shadow colors.
+   nscolor shadowFallbackColor =
+-      mTargetFrame ? mTargetFrame->StyleText()->mColor.ToColor()
++      mTargetFrame ? mTargetFrame->StyleText()->mColor.ToColor(mTargetFrame)
+                    : NS_RGB(0, 0, 0);
+ 
+   CSSFilterInstance cssFilterInstance(aFilter, shadowFallbackColor,

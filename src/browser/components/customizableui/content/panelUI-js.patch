@@ -1,0 +1,54 @@
+diff --git a/browser/components/customizableui/content/panelUI.js b/browser/components/customizableui/content/panelUI.js
+index fb77346559b4c285a40418e5ec2bf83db64564fd..9a45567e3f82aa49ceefbf79548be7ffefb979c1 100644
+--- a/browser/components/customizableui/content/panelUI.js
++++ b/browser/components/customizableui/content/panelUI.js
+@@ -273,8 +273,11 @@ const PanelUI = {
+       document,
+       "appMenu-libraryView"
+     ).addEventListener("command", this._onLibraryCommand);
+-    this.mainView.addEventListener("command", this);
+-    this.mainView.addEventListener("click", this);
++    // The sign-in row is in More Tools.
++    for (const view of [this.mainView, PanelMultiView.getViewNode(document, "appmenu-moreTools")]) {
++      view.addEventListener("command", this);
++      view.addEventListener("click", this);
++    }
+     this.mainView.addEventListener("ViewShowing", this._onMainViewShow);
+     this._eventListenersAdded = true;
+   },
+@@ -290,8 +293,11 @@ const PanelUI = {
+       document,
+       "appMenu-libraryView"
+     ).removeEventListener("command", this._onLibraryCommand);
+-    this.mainView.removeEventListener("command", this);
+-    this.mainView.removeEventListener("click", this);
++    // The sign-in row is in More Tools.
++    for (const view of [this.mainView, PanelMultiView.getViewNode(document, "appmenu-moreTools")]) {
++      view.removeEventListener("command", this);
++      view.removeEventListener("click", this);
++    }
+     this._eventListenersAdded = false;
+   },
+ 
+@@ -765,10 +771,12 @@ const PanelUI = {
+     if (hasKids && !this.navbar.hasAttribute("nonemptyoverflow")) {
+       this.navbar.setAttribute("nonemptyoverflow", "true");
+       this.overflowPanel.setAttribute("hasfixeditems", "true");
++      window.document.getElementById("zen-sidebar-top-buttons").setAttribute("nonemptyoverflow", "true");
+     } else if (!hasKids && this.navbar.hasAttribute("nonemptyoverflow")) {
+       PanelMultiView.hidePopup(this.overflowPanel);
+       this.overflowPanel.removeAttribute("hasfixeditems");
+       this.navbar.removeAttribute("nonemptyoverflow");
++      window.document.getElementById("zen-sidebar-top-buttons").removeAttribute("nonemptyoverflow");
+     }
+   },
+ 
+@@ -1136,7 +1144,7 @@ const PanelUI = {
+         el.removeAttribute("data-lazy-l10n-id");
+       });
+ 
+-    this.notificationPanel.openPopup(anchor, "bottomright topright");
++    this.notificationPanel.openPopup(anchor, gZenUIManager.panelUIPosition(this.notificationPanel, anchor));
+   },
+ 
+   _clearNotificationPanel() {

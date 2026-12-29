@@ -1,0 +1,13 @@
+diff --git a/browser/components/customizableui/content/panelUI.inc.xhtml b/browser/components/customizableui/content/panelUI.inc.xhtml
+index 304404a013f1af139a9abd36f77703ed9ea041c6..d7e7a32dfe27acf0c017fe61268c5e43ddeb9f9a 100644
+--- a/browser/components/customizableui/content/panelUI.inc.xhtml
++++ b/browser/components/customizableui/content/panelUI.inc.xhtml
+@@ -139,7 +139,7 @@
+   <panel id="appMenu-notification-popup"
+          class="popup-notification-panel panel-no-padding"
+          type="arrow"
+-         position="after_start"
++         position="after_end"
+          flip="slide"
+          orient="vertical"
+          noautofocus="true"

@@ -1,0 +1,3289 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* What the settings pages draw inside their rows, for both looks of Settings
+ * (the window and the tab): previews, pickers, designers, plugin parts. Their
+ * colours are the --ba-* and --m-* variables each look sets. */
+
+@import url("chrome://browser/content/zen-styles/core-brand.css");
+
+/* The colour of Settings itself, in both looks: always this green ("Leaf"), one
+ * shade for light and one for dark, never the Master colour or a skin's (owner,
+ * 26 Dec 2026). The second is what is drawn on it. */
+:root {
+  --settings-accent: light-dark(#55851f, #a6d75b);
+  --settings-accent-ink: light-dark(#fff, #1a231c);
+}
+
+@keyframes ba-enter {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+/* ---- Tab layout picker ---- */
+.ba-layout-picker {
+  display: flex;
+  gap: 18px;
+}
+
+.ba-layout-choice {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--ba-text);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.ba-layout-preview {
+  width: 112px;
+  height: 84px;
+  border-radius: 8px;
+  background: light-dark(white, rgb(58, 58, 60));
+  border: 1px solid var(--ba-card-line);
+  box-shadow: 0 0 0 3px transparent;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease
+}
+
+.ba-layout-dots {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: 20px;
+  height: 5px;
+  background: radial-gradient(circle at 2.5px 2.5px, rgb(255, 95, 87) 2px, transparent 2.5px),
+    radial-gradient(circle at 9.5px 2.5px, rgb(254, 188, 46) 2px, transparent 2.5px),
+    radial-gradient(circle at 16.5px 2.5px, rgb(40, 200, 64) 2px, transparent 2.5px);
+}
+
+.ba-layout-tabs {
+  position: absolute;
+}
+
+.ba-layout-top .ba-layout-tabs {
+  top: 4px;
+  left: 30px;
+  right: 6px;
+  height: 8px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg,
+    light-dark(rgb(206, 206, 210), rgb(90, 90, 94)) 0 22px, transparent 22px 25px);
+}
+
+.ba-layout-side .ba-layout-tabs {
+  top: 14px;
+  left: 6px;
+  width: 26px;
+  bottom: 6px;
+  background: repeating-linear-gradient(180deg,
+    light-dark(rgb(206, 206, 210), rgb(90, 90, 94)) 0 6px, transparent 6px 9px);
+}
+
+/* ---- Shield ---- */
+
+.ba-shield-badge {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgb(70, 110, 255), rgb(150, 70, 255));
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    background-color: white;
+    mask: url("chrome://browser/skin/zen-icons/mask/security-fill.svg") center / contain no-repeat;
+  }
+}
+
+/* ---- Native Plugins list ---- */
+.ba-plugin-row {
+  min-height: 64px;
+  cursor: default;
+  border-radius: 10px;
+  transition: background-color 0.12s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.05));
+  }
+
+  & .ba-shield-badge {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.ba-plugin-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-inline-start: 4px;
+  background-color: currentColor;
+  opacity: 0.4;
+  mask: url("chrome://global/skin/icons/arrow-right.svg") center / contain no-repeat;
+}
+
+/* ---- Native Plugins: cards that open in place ---- */
+
+.ba-plugin-chevron {
+  transition: rotate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s
+}
+
+/* ---- Dark Mode plugin ---- */
+.ba-darkmode-badge {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgb(60, 66, 92), rgb(22, 24, 34));
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    background-color: white;
+    mask: url("chrome://browser/content/zen-components/core-darkmode-icon.svg") center / contain no-repeat;
+  }
+}
+
+.ba-dm-preview {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 12px;
+  margin: 4px 0 18px;
+}
+
+.ba-dm-cap {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ba-muted, light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.5)));
+}
+
+.ba-dm-arrow {
+  width: 14px;
+  height: 14px;
+  margin-bottom: 52px;
+  background-color: currentColor;
+  opacity: 0.45;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 3 5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The sketched website (light), and the same page with Dark Mode. */
+.ba-dm-page {
+  --dm-bg: #ffffff;
+  --dm-fg: #1d1f24;
+  --dm-line: rgba(0, 0, 0, 0.1);
+  --dm-soft: #f1f2f5;
+  --dm-link: #2f6be6;
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: var(--dm-bg);
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.25s ease, filter 0.2s ease;
+
+  &.dark {
+    --dm-line: color-mix(in srgb, var(--dm-fg) 14%, transparent);
+    --dm-soft: color-mix(in srgb, var(--dm-fg) 8%, var(--dm-bg));
+    --dm-link: #6b9bff;
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  & i,
+  & s,
+  & b,
+  & u {
+    display: block;
+    border-radius: 3px;
+    text-decoration: none;
+  }
+}
+
+.ba-dm-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--dm-line);
+
+  & i {
+    width: 22px;
+    height: 4px;
+    background: color-mix(in srgb, var(--dm-fg) 30%, transparent);
+  }
+
+  & i.dot {
+    width: 9px;
+    height: 9px;
+    background: var(--dm-link);
+  }
+}
+
+.ba-dm-body {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 10px;
+}
+
+.ba-dm-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  & b,
+  & s {
+    box-shadow: 0 0 0 var(--dm-weight, 0) currentColor;
+  }
+
+  & b {
+    height: 7px;
+    width: 92%;
+    background: var(--dm-fg);
+  }
+
+  & s {
+    height: 4px;
+    background: color-mix(in srgb, var(--dm-fg) 40%, transparent);
+  }
+
+  & s.short {
+    width: 60%;
+  }
+
+  & u {
+    margin-top: 4px;
+    width: 42%;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--dm-link);
+  }
+}
+
+.ba-dm-image {
+  border-radius: 6px;
+  min-height: 52px;
+  background: linear-gradient(160deg, #78b7ff 0%, #a9d2ff 40%, #f2d39c 62%, #e7a25b 100%);
+  filter: brightness(var(--dm-image, 100%));
+}
+
+.ba-dm-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+
+  & span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 5px;
+    background: var(--dm-soft);
+  }
+
+  & s {
+    height: 3px;
+    background: color-mix(in srgb, var(--dm-fg) 35%, transparent);
+  }
+
+  & s.short {
+    width: 55%;
+  }
+}
+
+.ba-dm-colors {
+  margin-bottom: 14px;
+}
+
+.ba-dm-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ba-dm-theme {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+
+  & .ba-dm-chip {
+    width: 66px;
+    height: 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 0.5px solid rgba(0, 0, 0, 0.2);
+    transition: outline-color 0.18s ease, transform 0.15s ease;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+
+    & i {
+      display: block;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    & i.short {
+      width: 60%;
+      opacity: 0.6;
+    }
+  }
+
+  &:hover .ba-dm-chip {
+    transform: translateY(-1px);
+  }
+
+  &[selected] {
+    font-weight: 600;
+
+    & .ba-dm-chip {
+      outline-color: var(--ba-accent);
+    }
+  }
+}
+
+.ba-dm-sliders {
+  display: grid;
+  grid-template-columns: var(--m-dm-columns, repeat(auto-fill, minmax(max(210px, (100% - 28px) / 2), 1fr)));
+  gap: 10px 28px;
+}
+
+.ba-dm-slider {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.ba-dm-value {
+  display: var(--m-number, inline);
+  text-align: end;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.ba-dm-reset {
+  margin-top: 12px;
+}
+
+.ba-dm-sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  & .my-input {
+    width: 230px;
+  }
+}
+
+.ba-dm-seg {
+  display: flex;
+  flex-shrink: 0;
+  padding: 3px;
+  border-radius: 9px;
+  background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+
+  & button {
+    appearance: none;
+    height: 26px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12.5px;
+    opacity: 0.7;
+    transition: background-color 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+
+    &[selected] {
+      opacity: 1;
+      font-weight: 600;
+      background: light-dark(white, rgba(255, 255, 255, 0.14));
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+  }
+}
+
+/* ---- App icon picker ---- */
+
+.ba-appicon {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  /* Five icons share the row; they shrink a little in a narrow window. */
+  flex: 0 1 96px;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline-offset: -2px;
+
+  & :is(img, canvas) {
+    width: min(76px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &:hover :is(img, canvas) {
+    transform: scale(1.05);
+  }
+
+  /* A long name ("Teal Stroke") goes onto two lines when the window is
+   * narrow, rather than being cut. */
+  & > span {
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.25;
+  }
+}
+
+/* Custom icon colours: they slide open under the row while Custom is
+ * picked, and slide away again. */
+.ba-appicon-colors {
+  display: flex;
+  gap: 10px;
+  max-height: 0;
+  margin: -10px 0 0;
+  overflow: hidden;
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &[open] {
+    max-height: 60px;
+    margin: -6px 0 18px;
+    opacity: 1;
+    translate: 0 0;
+    animation: ba-colors-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes ba-colors-in {
+  from {
+    max-height: 0;
+    margin: -10px 0 0;
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+.ba-appicon-color {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border: none;
+  border-radius: 10px;
+  background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  transition: background-color 0.15s ease;
+
+}
+.ba-appicon-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2));
+}
+
+
+/* ---- New Tab colour: Dia's dots ---- */
+.ba-dots {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  /* Room for the ring, so it is never cut at the row's edge. */
+  padding: 4px;
+}
+.ba-dot {
+  appearance: none;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--dot, light-dark(rgb(200, 200, 206), rgb(74, 75, 81)));
+  /* The ring: a gap in the window's colour, then the accent. */
+  box-shadow:
+    0 0 0 0 var(--ba-card),
+    0 0 0 0 var(--ba-accent);
+  transition: box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: default;
+  &:hover {
+    transform: scale(1.08);
+  }
+  &:active {
+    transform: scale(0.94);
+  }
+  /* The pencil on the chosen colour. */
+}
+
+/* ---- Side Panels plugin ---- */
+.ba-sidepanels-badge {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgb(90, 104, 130), rgb(46, 54, 72));
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    background-color: white;
+    mask: url("chrome://browser/skin/zen-icons/mask/sidebars-right.svg") center / contain no-repeat;
+  }
+}
+
+.ba-sp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 12px;
+}
+
+.ba-sp-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ba-sp-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+/* ---- YouTube Enhanced plugin ---- */
+.ba-youtube-badge {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgb(52, 74, 182), rgb(28, 38, 110));
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    background-color: white;
+    mask: url("chrome://browser/content/zen-components/core-youtube-icon.svg") center / contain no-repeat;
+  }
+}
+.ba-yt-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+.ba-yt-swatch {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px 5px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.15;
+  text-align: center;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color 0.15s, background-color 0.15s;
+
+  &:hover {
+    background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.05));
+  }
+  &[selected] {
+    outline-color: var(--ba-accent);
+    font-weight: 600;
+  }
+}
+.ba-yt-mesh {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.ba-yt-mesh-board {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12));
+}
+.ba-yt-mesh-dot {
+  appearance: none;
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  padding: 0;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  cursor: grab;
+  touch-action: none;
+}
+.ba-yt-mesh-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ba-yt-swatch-chip {
+  width: 44px;
+  height: 30px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12));
+}
+
+/* ---- Tab Studio ---- */
+
+#ba-studio-preview {
+  width: 260px;
+  padding: 8px;
+  border-radius: 12px;
+  background: light-dark(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05));
+  outline: 0.5px solid light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+  color: light-dark(rgba(22, 22, 28, 0.92), rgba(240, 240, 245, 0.92));
+}
+
+.ba-studio-tab {
+  display: flex;
+  align-items: center;
+  & > .ba-studio-tab-content {
+    flex: 1;
+    min-width: 0;
+  }
+  & .tab-icon-image {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  & .tab-label {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .tab-close-button {
+    font-size: 11px;
+    opacity: 0.7;
+  }
+}
+
+.ba-studio-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Tab Studio's colours: round dots like Appearance's, which open MYRA's
+ * colour picker. A light hairline keeps white and black visible. */
+
+/* ---- Sidebar screen ---- */
+.ba-screen-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 16px 16px;
+}
+
+.ba-screen-group-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ba-screen-group > .ba-note {
+  margin: -4px 0 10px;
+}
+
+/* Horizontal mode: why the screen cannot be turned on. */
+.ba-screen-blocked {
+  margin: 2px 0 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #ff9f0a 14%, transparent);
+  color: inherit;
+  line-height: 1.35;
+
+  &[pulse] {
+    animation: ba-screen-blocked-pulse 0.5s ease;
+  }
+}
+
+@keyframes ba-screen-blocked-pulse {
+  0%, 100% { transform: none; background-color: color-mix(in srgb, #ff9f0a 14%, transparent); }
+  30% { transform: scale(1.02); background-color: color-mix(in srgb, #ff9f0a 38%, transparent); }
+}
+
+/* With the screen off, the scene and position choices step back. */
+.ba-screen-settings[screen-off] .ba-screen-group:not(:first-child) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.ba-screen-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ba-screen-tile {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ba-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+
+  &:hover .ba-screen-preview {
+    transform: translateY(-2px);
+  }
+}
+
+/* A real screen drawn at half its size (228 x 128). */
+.ba-screen-preview {
+  position: relative;
+  display: block;
+  width: 114px;
+  height: 64px;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.5px var(--ba-card-line);
+  transition: transform 0.2s ease, box-shadow 0.18s ease;
+
+  & > .ba-screen {
+    left: 0;
+    top: 0;
+    width: 228px;
+    transform: scale(0.5);
+    transform-origin: 0 0;
+    box-shadow: none;
+  }
+}
+
+/* A tall screen drawn at half its size (210 x 280). */
+.ba-screen-preview.portrait {
+  width: 105px;
+  height: 140px;
+  border-radius: 10px;
+
+  & > .ba-screen {
+    width: 210px;
+  }
+}
+
+.ba-screen-preview-off {
+  display: grid;
+  place-items: center;
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06));
+  color: var(--ba-muted);
+  font-size: 12px;
+}
+
+/* Position: a tiny sidebar with the tiles, the screen and the tabs. */
+
+.ba-screen-group[hidden] {
+  display: none;
+}
+
+.ba-screen-video-note {
+  margin: 10px 0 0;
+}
+
+/* ---- Tabs > Look: two big layout pictures ---- */
+.ba-look-picker {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  /* As wide as the dropdowns under it, so the column lines up. */
+  width: 280px;
+  gap: 12px;
+
+  & > .ba-look-choice {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.ba-look-choice {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ba-text);
+  font: inherit;
+  cursor: default;
+
+  &:hover .ba-look-preview {
+    transform: translateY(-2px);
+  }
+}
+
+.ba-look-label {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ba-look-text {
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.3;
+  color: var(--ba-muted);
+}
+
+/* A little window: the sidebar on the left, the page on the right. */
+.ba-look-preview {
+  --line: light-dark(rgb(196, 198, 206), rgb(84, 86, 94));
+  --soft: light-dark(rgb(226, 228, 234), rgb(62, 63, 70));
+  display: flex;
+  gap: 5px;
+  width: 100%;
+  aspect-ratio: 210 / 132;
+  height: auto;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: light-dark(linear-gradient(160deg, rgb(214, 220, 238), rgb(234, 228, 240)), linear-gradient(160deg, rgb(34, 36, 52), rgb(26, 24, 34)));
+  box-shadow: 0 0 0 0.5px var(--ba-card-line);
+  transition: transform 0.2s ease, box-shadow 0.18s ease;
+
+  & i {
+    display: block;
+    border-radius: 3px;
+  }
+}
+
+.ba-look-side {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 40px;
+  flex: none;
+}
+
+.ba-look-dots {
+  height: 6px;
+  background:
+    radial-gradient(circle at 3px 3px, rgb(255, 95, 87) 2px, transparent 2.5px),
+    radial-gradient(circle at 10px 3px, rgb(254, 188, 46) 2px, transparent 2.5px),
+    radial-gradient(circle at 17px 3px, rgb(40, 200, 64) 2px, transparent 2.5px);
+  border-radius: 0 !important;
+}
+
+.ba-look-url {
+  height: 10px;
+  background: var(--soft);
+  border-radius: 5px !important;
+}
+
+.ba-look-tiles {
+  height: 12px;
+  background: radial-gradient(circle, var(--line) 3.8px, transparent 4.3px) 0 0 / 13.5px 10px repeat-x;
+}
+
+.ba-look-tabs {
+  flex: 1;
+  background: repeating-linear-gradient(var(--line) 0 6px, transparent 6px 11px);
+  opacity: 0.8;
+}
+
+.ba-look-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border-radius: 7px;
+  overflow: hidden;
+  background: light-dark(rgb(255, 255, 255), rgb(40, 40, 44));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+/* the bar with the buttons and the address on top of the page. */
+.ba-look-bar {
+  display: flex !important;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 0 !important;
+  border-bottom: 0.5px solid var(--soft);
+
+  & > b {
+    width: 22px;
+    height: 5px;
+    background: radial-gradient(circle, var(--line) 2px, transparent 2.5px) 0 0 / 7px 5px repeat-x;
+  }
+  & > .ba-look-url {
+    flex: 1;
+    height: 9px;
+  }
+}
+
+.ba-look-body {
+  flex: 1;
+  margin: 8px;
+  background:
+    linear-gradient(var(--soft), var(--soft)) 0 0 / 70% 8px no-repeat,
+    linear-gradient(var(--soft), var(--soft)) 0 16px / 90% 5px no-repeat,
+    linear-gradient(var(--soft), var(--soft)) 0 26px / 80% 5px no-repeat,
+    linear-gradient(var(--soft), var(--soft)) 0 36px / 85% 5px no-repeat;
+}
+
+/* The email panel: first the Gmail open in the browser (no password). */
+.ba-mail-auto {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--ba-card-line);
+}
+.ba-mail-auto-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ea4335, #c5221f);
+  color: white;
+  font-size: 16px;
+  line-height: 1;
+
+  &::after {
+    content: "\2709\FE0E";
+  }
+}
+.ba-mail-auto-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+
+  & strong {
+    font-weight: 600;
+  }
+  & span {
+    color: var(--ba-muted);
+  }
+  & > [hidden] {
+    display: none;
+  }
+}
+.ba-mail-auto-row {
+  display: flex;
+  align-items: center;
+  gap: 12px
+}
+
+/* The email panel: fields, a Gmail tip, then the status and the buttons. */
+.ba-mail-card {
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--ba-card-line);
+}
+.ba-mail-form {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 400px);
+  row-gap: 12px;
+  column-gap: 14px;
+  align-items: start;
+}
+.ba-mail-field {
+  display: contents
+}
+.ba-mail-label {
+  justify-self: end;
+  padding-top: 7px;
+  font-size: 12.5px;
+  color: var(--ba-muted);
+}
+.ba-mail-control {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ba-mail-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--ba-card-line);
+  border-radius: 8px;
+  background: light-dark(rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0.18));
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus {
+    border-color: var(--ba-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ba-accent) 25%, transparent);
+  }
+}
+.ba-mail-provider,
+.ba-mail-hint {
+  font-size: 11.5px;
+  color: var(--ba-muted)
+}
+.ba-mail-help {
+  flex-direction: column;
+  gap: 3px;
+  grid-column: 2;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--ba-accent) 10%, transparent);
+  font-size: 12px;
+  line-height: 1.4;
+
+  & strong {
+    font-weight: 600;
+  }
+  & > span {
+    color: var(--ba-muted);
+  }
+}
+.ba-mail-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--ba-card-line);
+}
+.ba-mail-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ba-muted)
+}
+.ba-mail-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--dot, color-mix(in srgb, currentColor 40%, transparent));
+}
+.ba-mail-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+
+  & > .ba-mail-connect {
+    min-width: 92px;
+    height: 28px;
+    margin: 0;
+  }
+}
+
+/* ---- Settings > Sidebar screen: a live preview beside the main choices ---- */
+.ba-screen-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 6px;
+}
+.ba-screen-live {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* As tall as the choices beside it: the screen at its real size. */
+  align-self: stretch;
+  width: 240px;
+  min-height: 310px;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--ba-card-line);
+
+  /* The real screen, at its real size (210 wide). */
+  & > .ba-screen {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 210px;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.25s ease;
+  }
+  /* Custom width: a share of the full width, like in the sidebar. */
+  &[off] > .ba-screen {
+    opacity: 0.25;
+    filter: grayscale(1);
+  }
+}
+.ba-screen-rows {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ba-screen-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  border-bottom: 0.5px solid var(--ba-card-line)
+}
+.ba-screen-more > .ba-screen-row:last-child,
+.ba-screen-more > .ba-screen-row:has(+ .ba-screen-row[hidden]) {
+  border-bottom: none;
+}
+.ba-screen-row-label {
+  flex: none;
+  width: auto;
+  min-width: 78px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+/* The two sliders start at the same place. */
+.ba-screen-row:has(.ba-screen-bright-box) > .ba-screen-row-label {
+  min-width: 96px;
+}
+.ba-screen-row-control {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ba-screen-seg {
+
+  & button {
+    padding: 0 9px;
+    white-space: nowrap;
+  }
+}
+.ba-screen-bright-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 280px;
+
+  & > .ba-screen-bright {
+    flex: 1;
+  }
+}
+.ba-screen-bright-value {
+  flex: none;
+  min-width: 40px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ba-muted);
+  text-align: end;
+}
+/* With the screen off, only the choice to turn it on stays. */
+.ba-screen-settings[screen-off] .ba-screen-more {
+  display: none;
+}
+
+/* Memory limit: how much is used now, against the limit. */
+.ba-memory-row .ba-row-text {
+  gap: 7px;
+}
+.ba-memory-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  overflow: hidden;
+}
+.ba-memory-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  transition: width 0.6s ease, background-color 0.3s ease;
+}
+.ba-memory-row[over] .ba-memory-fill {
+  background: #e5484d;
+}
+/* The setting a search result opened, highlighted for a moment. */
+@keyframes ba-search-hit {
+  0%, 30% { background: color-mix(in srgb, var(--ba-accent) 22%, transparent); }
+  100% { background: transparent; }
+}
+
+/* Sidebar Screen: a switch hidden while it does not apply (Light sweep). */
+.ba-screen-follow > .ba-row[hidden] {
+  display: none;
+}
+
+/* Main Google account: a soft placeholder while a space is looked at for
+   the first time, and rows that fade in when their accounts arrive. */
+
+/* ---- Search > Floating search look: small drawings ----------------- */
+.ba-search-looks {
+  display: grid;
+  gap: 10px;
+}
+.ba-search-look {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 6px 7px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color 0.15s, background-color 0.15s;
+
+  &:hover {
+    background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.05));
+  }
+}
+
+/* ---- Sidebar & Tabs > Folder look: drawings of the panel ---------------- */
+
+/* ---- Sidebar & Tabs > Folder icon: the designs, as in the sidebar ------- */
+.ba-folder-icon-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 66px;
+  border-radius: 10px;
+  background: light-dark(rgb(255, 255, 255), rgb(30, 30, 34));
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45), inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  /* Plain colours: SVG paint does not take light-dark(). */
+  --zen-folder-behind-bgcolor: rgb(206, 214, 255);
+  --zen-folder-front-bgcolor: rgb(176, 188, 255);
+  --zen-folder-stroke: rgb(52, 62, 140);
+
+  @media (prefers-color-scheme: dark) {
+    --zen-folder-behind-bgcolor: rgb(58, 64, 110);
+    --zen-folder-front-bgcolor: rgb(84, 94, 168);
+    --zen-folder-stroke: rgb(214, 220, 255);
+  }
+
+  & svg {
+    width: 44px;
+    height: 44px;
+    overflow: visible;
+  }
+  & svg :is(path, rect, g, circle) {
+    transition:
+      transform 0.32s cubic-bezier(0.42, 0, 0, 1),
+      opacity 0.32s cubic-bezier(0.42, 0, 0, 1),
+      stroke-dashoffset 0.4s cubic-bezier(0.42, 0, 0, 1);
+    transform-box: view-box;
+  }
+  & svg .ba-style {
+    display: none;
+  }
+  &:not([data-icon="classic"]) svg > :is(.back, .front, .dots) {
+    display: none;
+  }
+  &[data-icon="solid"] svg .ba-solid,
+  &[data-icon="paper"] svg .ba-paper,
+  &[data-icon="stack"] svg .ba-stack,
+  &[data-icon="box"] svg .ba-box,
+  &[data-icon="badge"] svg .ba-badge,
+  &[data-icon="arrow"] svg .ba-arrow {
+    display: inline;
+  }
+  /* Classic, as Zen draws it. */
+  & svg[state="open"] .back {
+    transform: skewX(16deg) translate(-4px, 2px) scale(0.85);
+  }
+  & svg[state="open"] :is(.front, .dots) {
+    transform: skewX(-16deg) translate(8px, 2px) scale(0.85);
+  }
+}
+
+/* Solid: the front swings down to show the inside. */
+.ba-folder-icon-art svg .ba-s-front {
+  transform-origin: 14px 22.4px;
+}
+.ba-folder-icon-art svg[state="open"] .ba-s-front {
+  transform: scaleY(0.58) skewX(-10deg);
+}
+
+/* Paper: a sheet slides up out of the folder. */
+.ba-folder-icon-art svg[state="open"] .ba-p-sheet {
+  transform: translateY(-4.5px);
+}
+
+/* Stack: the cards fan out. */
+.ba-folder-icon-art svg :is(.ba-k-1, .ba-k-2, .ba-k-3) {
+  transform-origin: 14px 21.5px;
+}
+.ba-folder-icon-art svg .ba-k-1 {
+  transform: translate(2.6px, -2.6px);
+}
+.ba-folder-icon-art svg .ba-k-2 {
+  transform: translate(1.3px, -1.3px);
+}
+.ba-folder-icon-art svg[state="open"] .ba-k-1 {
+  transform: rotate(-16deg) scale(0.88);
+}
+.ba-folder-icon-art svg[state="open"] .ba-k-2 {
+  transform: rotate(14deg) scale(0.88);
+}
+.ba-folder-icon-art svg[state="open"] .ba-k-3 {
+  transform: scale(0.88);
+}
+
+/* Box: the lid lifts and tilts. */
+.ba-folder-icon-art svg .ba-b-lid {
+  transform-origin: 6px 11px;
+}
+.ba-folder-icon-art svg[state="open"] .ba-b-lid {
+  transform: translate(-0.5px, -2.5px) rotate(-20deg);
+}
+
+/* Badge: a ring fills around it. */
+.ba-folder-icon-art svg .ba-g-ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform-origin: 14px 14px;
+  transform: rotate(-90deg);
+}
+.ba-folder-icon-art svg[state="open"] .ba-g-ring {
+  stroke-dashoffset: 0;
+}
+
+/* Arrow: turns down when open. */
+.ba-folder-icon-art svg .ba-a-chevron {
+  transform-origin: 14px 14px;
+}
+.ba-folder-icon-art svg[state="open"] .ba-a-chevron {
+  transform: rotate(90deg);
+}
+
+.ba-downloader-badge {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgb(46, 196, 132), rgb(18, 120, 86));
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    background-color: white;
+    mask: url("chrome://browser/content/zen-components/core-downloader-icon.svg") center / contain no-repeat;
+  }
+}
+
+/* ---- The native plugins' app-style icons (2026-11-14) ------------------- */
+.ba-shield-badge,
+.ba-cinema-badge,
+.ba-sidepanels-badge,
+.ba-darkmode-badge,
+.ba-youtube-badge,
+.ba-downloader-badge {
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+
+  &::after,
+  &::before {
+    display: none !important;
+  }
+}
+.ba-shield-badge { background-image: url("chrome://browser/content/zen-components/line-icons/plugins/shield.svg") !important; background-color: transparent !important; }
+.ba-cinema-badge { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background-image: url("chrome://browser/content/zen-components/line-icons/plugins/cinema.svg") !important; background-color: transparent !important; }
+.ba-sidepanels-badge { background-image: url("chrome://browser/content/zen-components/line-icons/plugins/sidepanels.svg") !important; background-color: transparent !important; }
+.ba-darkmode-badge { background-image: url("chrome://browser/content/zen-components/line-icons/plugins/darkmode.svg") !important; background-color: transparent !important; }
+.ba-youtube-badge { background-image: url("chrome://browser/content/zen-components/line-icons/plugins/youtube.svg") !important; background-color: transparent !important; }
+.ba-later-badge { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background-image: url("chrome://browser/content/zen-components/line-icons/plugins/later.svg") !important; background-color: transparent !important; background-size: cover !important; }
+.ba-downloader-badge { background-image: url("chrome://browser/content/zen-components/line-icons/plugins/downloader.svg") !important; background-color: transparent !important; }
+
+/* Sidebar Screen > Functions: a line between Clock, Mail and Timer, and the
+   options under each slightly set in. */
+.ba-screen-functions > .ba-row:not(:first-child) {
+  border-top: 1px solid var(--ba-card-line);
+  margin-top: 8px;
+  padding-top: 10px;
+}
+.ba-screen-functions > .ba-reveal .ba-screen-group {
+  padding: 2px 0 8px;
+}
+/* ===========================================================================
+   Settings v3 (17 Nov): same classic style, clearer presentation.
+   =========================================================================== */
+
+/* Section headings: a touch larger, with room to breathe. */
+/* Segmented choices (Fast/Normal/Relaxed and the like): clearer selection. */
+
+/* Room between the tiles and the settings under them in the same card. */
+
+/* Tabs > Bar under the tabs > Address field: each tile is the bar with the
+ * field drawn in that look (8.49 recording). */
+
+/* Original: the browser's own field, a darker rounded box with the address centred. */
+
+/* Passwords page: the saved passwords (9.01 recording). */
+.ba-pw-card {
+  padding: 10px 0 6px;
+}
+.ba-pw-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 10px;
+  border-bottom: 0.5px solid var(--ba-card-line);
+}
+.ba-pw-count {
+  font-size: 12px;
+  opacity: 0.6;
+  white-space: nowrap;
+}
+.ba-pw-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.ba-pw-item + .ba-pw-item {
+  border-top: 0.5px solid var(--ba-card-line);
+}
+.ba-pw-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  &:hover {
+    background: color-mix(in srgb, currentColor 5%, transparent);
+  }
+}
+.ba-pw-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 4px;
+}
+.ba-pw-chevron {
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.45;
+  transform: rotate(-45deg);
+  transition: transform 0.18s ease;
+}
+.ba-pw-open .ba-pw-chevron {
+  transform: rotate(45deg);
+}
+.ba-pw-open {
+  background: color-mix(in srgb, currentColor 3%, transparent);
+}
+.ba-pw-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 14px 12px 42px;
+  animation: ba-pw-in 0.18s ease;
+}
+@keyframes ba-pw-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.ba-pw-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+}
+.ba-pw-key {
+  width: 76px;
+  flex: none;
+  font-size: 12px;
+  opacity: 0.6;
+}
+.ba-pw-value,
+.ba-pw-secret {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+.ba-pw-secret {
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.ba-pw-secret.ba-pw-shown {
+  letter-spacing: 0;
+  font-family: var(--brand-font-mono);
+}
+.ba-pw-link {
+  color: var(--accent-words, var(--ba-accent, AccentColor));
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+.ba-pw-meta {
+  font-size: 12px;
+  opacity: 0.85;
+  & > span:first-child {
+    opacity: 0.6;
+  }
+}
+.ba-pw-spacer {
+  flex: 1;
+}
+.ba-pw-empty {
+  margin: 0;
+  padding: 18px 14px 12px;
+  text-align: center;
+  opacity: 0.6;
+  &[hidden] {
+    display: none;
+  }
+}
+.ba-pw-form:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 14px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: color-mix(in srgb, currentColor 5%, transparent)
+}
+.ba-pw-form-title {
+  font-weight: 600;
+}
+.ba-pw-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  & > span {
+    width: 76px;
+    font-size: 12px;
+    opacity: 0.7;
+  }
+  & > input {
+    flex: 1;
+    max-width: 340px;
+    height: var(--m-field-height, 26px);
+  }
+}
+.ba-pw-error {
+  margin: 0;
+  color: rgb(255, 69, 58);
+  font-size: 12px;
+  &[hidden] {
+    display: none;
+  }
+}
+.ba-pw-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Appearance > Browser look. */
+@keyframes ba-tab-line {
+  from { transform: scaleX(0.3); opacity: 0; }
+}
+/* Colour dots keep their size; they wrap when the row is narrow. */
+:root[ba-command] .ba-dots {
+  flex-wrap: wrap;
+}
+:root[ba-command] .ba-dot {
+  flex-shrink: 0;
+}
+
+/* ===========================================================================
+   Command layout, the pieces inside the pages (21 Nov recording: "you only
+   moved them"): every picker, preview and list drawn in the Command design.
+   =========================================================================== */
+/* Picture choices: a framed tile, the chosen one ringed in the accent with a glow. */
+:root[ba-command] :is(.ba-layout-choice, .ba-look-choice, .ba-search-look, .ba-screen-tile, .ba-appicon) {
+  appearance: none;
+  padding: 7px 7px 8px;
+  border: 1px solid var(--ba-card-line) !important;
+  border-radius: 10px !important;
+  background: var(--ba-box) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--ba-muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  transition: border-color 0.15s, box-shadow 0.2s, color 0.15s;
+  &:hover {
+    border-color: color-mix(in srgb, var(--ba-accent) 35%, var(--ba-card-line)) !important;
+  }
+  &[selected] {
+    border-color: var(--ba-accent) !important;
+    box-shadow: 0 0 0 1px var(--ba-accent), 0 0 12px var(--ba-glow) !important;
+    color: var(--ba-text);
+  }
+  &[selected]::before,
+  &[selected]::after {
+    display: none !important;
+  }
+}
+/* The little pictures inside them: quiet, no frames of their own. */
+:root[ba-command] :is(.ba-layout-preview, .ba-look-preview, .ba-screen-preview, .ba-folder-icon-art, .ba-appicon-canvas) {
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+:root[ba-command] :is(.ba-layout-label, .ba-look-label, .ba-screen-tile-label) {
+  color: inherit !important;
+  font-weight: 550 !important;
+}
+:root[ba-command] .ba-look-text {
+  color: var(--ba-faint) !important;
+  font-weight: 400 !important;
+}
+:root[ba-command] :is(.ba-layout-picker, .ba-look-picker, .ba-search-looks, .ba-screen-tiles, .ba-studio-presets, .ba-appicons) {
+  gap: 10px !important;
+  flex-wrap: wrap;
+}
+
+/* Colour choices: rounded squares; the chosen one gets an accent ring. */
+:root[ba-command] .ba-dot {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px;
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12) !important;
+  outline: none !important;
+  transition: box-shadow 0.15s, transform 0.15s;
+  &:hover {
+    transform: scale(1.08);
+  }
+  &[selected] {
+    box-shadow: 0 0 0 2px var(--ba-pane), 0 0 0 4px var(--ba-accent) !important;
+    transform: none;
+  }
+}
+:root[ba-command] .ba-dots {
+  gap: 8px !important;
+}
+/* App icon colours: a small button with its colour square. */
+:root[ba-command] .ba-appicon-color {
+  height: 32px;
+  padding: 0 12px 0 6px !important;
+  border: 1px solid var(--ba-card-line) !important;
+  border-radius: 8px !important;
+  background: var(--ba-box) !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  &:hover {
+    background: var(--ba-box-hover) !important;
+  }
+}
+:root[ba-command] .ba-appicon-swatch {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 5px !important;
+}
+
+/* Numbers next to sliders: a small box in a code font, like the mockup. */
+:root[ba-command] :is(.ba-special-value, .ba-screen-bright-value) {
+  min-width: 64px;
+  height: 28px;
+  display: var(--m-number, inline-flex) !important;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid var(--ba-card-line);
+  border-radius: 7px;
+  background: var(--ba-box);
+  color: var(--ba-text);
+  font: 12px ui-monospace, Menlo, monospace !important;
+  white-space: nowrap;
+}
+
+/* Every drawn panel (previews, the Sidebar Screen, Tab Studio, passwords,
+ * plugins, shortcuts, profiles, accounts…): the same frame as the lists. */
+:root[ba-command] :is(.ba-screen-card, .ba-pw-card, .ba-mail-card) {
+  border: 1px solid var(--ba-card-line) !important;
+  border-radius: 12px !important;
+  background: var(--ba-panel) !important;
+  box-shadow: none !important;
+}
+:root[ba-command] :is(.ba-screen-row, .ba-pw-item) + :is(.ba-screen-row, .ba-pw-item) {
+  border-top: 1px solid var(--ba-card-line) !important;
+}
+:root[ba-command] :is(.ba-screen-row-label, .ba-screen-group-title) {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+:root[ba-command] .ba-screen-group-title {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ba-muted);
+}
+/* Previews sit on the box colour, framed. */
+:root[ba-command] :is(.ba-screen-live) {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  outline: 1px solid var(--ba-card-line);
+}
+
+/* Plugins: a list of tiles. */
+/* The memory bar */
+:root[ba-command] .ba-memory-bar {
+  height: 6px !important;
+  border-radius: 3px !important;
+  background: var(--ba-box) !important;
+}
+:root[ba-command] .ba-memory-fill {
+  border-radius: 3px !important;
+  background: var(--ba-accent) !important;
+  box-shadow: 0 0 8px var(--ba-glow);
+}
+/* The banner's switch sits in its top-right corner, clear of the big icon. */
+
+/* ---- Customize > Search Box: the live preview and its controls ---- */
+.ba-scz-stage {
+  position: relative;
+  margin-bottom: 26px;
+  border: 1px solid var(--ba-card-line);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.ba-scz-backdrop {
+  position: absolute;
+}
+.ba-scz-box {
+  position: relative;
+  width: min(92%, var(--w, 470px));
+  border-radius: var(--r, 10px);
+  background: light-dark(rgba(252, 252, 252, var(--alpha, 0.89)), rgba(22, 22, 22, var(--alpha, 0.89)));
+  box-shadow: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.2)), 0 18px 40px -14px rgba(0, 0, 0, 0.6);
+  color: light-dark(rgb(28, 28, 32), white);
+  overflow: hidden;
+  transition: all 0.18s ease;
+}
+.ba-scz-stage[glass] .ba-scz-box {
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.12), transparent 45%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.2), 0 18px 40px -14px rgba(0, 0, 0, 0.6);
+}
+.ba-scz-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: calc(var(--font, 14px) * 2.6);
+  padding: 0 14px;
+  border-bottom: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09));
+  font-size: var(--font, 14px);
+  opacity: 0.5;
+}
+.ba-scz-glass {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.ba-scz-results {
+  padding: 5px 6px 6px;
+}
+.ba-scz-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--row, 36px);
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: var(--title, 11px);
+  font-weight: 500;
+  & + & {
+    margin-top: 2px;
+  }
+  &[selected] {
+    background: var(--sel);
+    color: lch(from var(--sel) calc((62 - l) * infinity) 0 0);
+  }
+}
+.ba-scz-fav {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #e5484d;
+  flex: none;
+}
+.ba-scz-row:nth-child(2) .ba-scz-fav { background: #22a06b; }
+.ba-scz-row:nth-child(3) .ba-scz-fav { background: #e60023; }
+.ba-scz-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ba-scz-switch {
+  opacity: 0.55;
+  font-weight: 600;
+}
+.ba-scz-arrow {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.ba-scz-row[selected] .ba-scz-switch {
+  opacity: 1;
+}
+.ba-scz-row[selected] .ba-scz-arrow {
+  background: white;
+  color: oklch(from var(--sel) min(l, 0.55) c h);
+}
+.ba-scz-line:has(.ba-special-slider-row) > .ba-special-slider-row {
+  flex-basis: 100%;
+}
+/* "Your own colour" dot: opens the browser's picker. A rainbow until a colour
+ * is picked, then that colour. */
+.ba-dot.ba-own-color:not([ba-own-set]) {
+  background: conic-gradient(#ff4d4d, #ffb020, #f5e042, #3ecf6e, #2fb4ff, #6b5cff, #e14dff, #ff4d4d) !important;
+}
+
+/* ---- Customize > Tabs: the six looks as little sidebars ---- */
+
+/* ---- Tab Studio: your saved presets ---- */
+.ba-studio-saved-item {
+  display: inline-flex;
+  align-items: center;
+}
+.ba-studio-saved-item > .ba-button {
+  border-start-end-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+.ba-studio-saved-remove {
+  appearance: none;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--ba-card-line, rgba(128, 128, 128, 0.3));
+  border-inline-start: none;
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
+  background: var(--ba-box, transparent);
+  color: var(--ba-muted, inherit);
+  font-size: 11px;
+  cursor: pointer;
+  &:hover {
+    color: var(--ba-danger, #e5484d);
+  }
+}
+.ba-studio-save {
+  border-style: dashed !important;
+}
+
+/* ---- Customize: the previews stay at the top while you scroll ---- */
+:root[ba-command] .ba-scz-stage {
+  position: sticky;
+  top: -24px;
+  z-index: 4;
+  margin-top: -24px;
+  border-top: 24px solid var(--ba-pane);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 12px 18px -12px rgba(0, 0, 0, 0.35);
+}
+.ba-tl-preview {
+  display: flex;
+  justify-content: center;
+  border: 1px solid var(--ba-card-line);
+  border-radius: 12px;
+}
+.ba-tl-side {
+  display: flex;
+  flex-direction: column;
+}
+.ba-tl-tab {
+  position: relative;
+  height: var(--h, 32px);
+  margin-block: calc(var(--gap, 4px) / 2);
+  color: rgba(255, 255, 255, 0.9);
+  & .tab-background {
+    border-radius: var(--rad, 10px);
+    transition: all 0.18s ease;
+  }
+  & .ba-studio-tab-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+.ba-tl-preview:is([data-look="default"], [data-look="arc"]) .ba-tl-tab[selected] .tab-background {
+  background: rgba(255, 255, 255, var(--white, 0.13));
+}
+.ba-tl-preview[data-look="accent"] .ba-tl-tab[selected] .tab-background {
+  background: color-mix(in srgb, var(--acc) 30%, rgb(22, 21, 30));
+  box-shadow: inset 0 0 0 2px var(--acc);
+}
+.ba-tl-preview[data-look="solid"] .ba-tl-tab[selected] .tab-background {
+  background: var(--acc);
+  box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.5);
+}
+.ba-tl-preview[data-look="dia"] .ba-tl-tab[selected] {
+  color: rgb(29, 29, 31);
+  & .tab-background {
+    background: rgba(255, 255, 255, calc(0.6 + var(--white, 0.12)));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 6px -1px rgba(0, 0, 0, 0.2);
+  }
+}
+.ba-tl-preview[data-look="arc"] .ba-tl-tab .tab-label {
+  font-weight: 500;
+}
+/* The Tab Studio's own picture is the one above now. */
+/* The pinned search preview is fully opaque (settings never show through). */
+.ba-scz-stage {
+  background: #141432;
+  background-clip: padding-box;
+}
+
+/* Customize > Tabs preview v3 (7.44 recording): three tabs over a soft
+ * picture, no window or sidebar. The chosen tab is in the middle and is
+ * the only one that takes the look (Custom included); the others fade. */
+.ba-tl-preview {
+  position: relative;
+  overflow: hidden;
+  height: 180px;
+  box-sizing: border-box;
+  padding: 18px !important;
+  align-items: center;
+  background: #141432 !important;
+}
+.ba-tl-preview > .ba-tl-side,
+.ba-tl-preview > .ba-tl-side#ba-studio-preview {
+  position: relative;
+  width: min(100%, 280px) !important;
+}
+.ba-tl-tab:not([selected]) {
+  opacity: 0.45;
+}
+/* The Tab Studio's own card style never reaches this preview. */
+.ba-tl-side,
+.ba-tl-side#ba-studio-preview {
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.ba-tl-side#ba-studio-preview {
+  outline: none !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+/* 7.40 recording: the search preview grows with the box, with free space
+ * above and below it (it touched the top edge). */
+:root[ba-command] .ba-scz-stage {
+  height: auto;
+  min-height: 210px;
+  padding: 30px 20px;
+  box-sizing: border-box;
+}
+:root[ba-command] .ba-scz-stage .ba-scz-box {
+  max-width: 92%;
+}
+
+/* 7.44 recording: the pinned top runs the full width of the page with one
+ * straight line under it, and has room under the look buttons so the
+ * settings scrolling beneath never touch them. */
+
+/* 8.00 recording. */
+/* Custom: the studio's Shimmer and Aurora effects make the tab background
+ * in-flow for real tabs; here it must keep covering the whole tab, or the
+ * chosen tab showed no fill at all. */
+.ba-tl-preview .ba-tl-tab .tab-background {
+  position: absolute !important;
+  inset: 0 !important;
+}
+/* Chameleon: the selected tab takes its icon's colour (the dark-mode
+ * values of the real look, since the preview is dark). */
+.ba-tl-preview[data-look="icon"] .ba-tl-tab[selected] .tab-background {
+  background: linear-gradient(to right, rgba(var(--tint), 0.42) 0 31px, rgba(var(--tint), 0.24) 31px);
+  box-shadow: inset 0 0 0 2px rgba(var(--tint), 0.85), 0 3px 10px -4px rgba(0, 0, 0, 0.45);
+}
+/* A clear strip under the line: settings scrolling up stop short of it. */
+/* Tab Studio: room between its frame and the grey cards inside. */
+
+/* ---- Customize > Menus (21 Nov, 7.36 recording): the live preview ----
+ * The same --bam-* variables and ba-menu-* attributes as the real menus
+ * (zen-browser-ui.css, "drawn menus"); one row shows the hover. */
+.ba-mcz-stage {
+  --bam-bg: color-mix(in srgb, var(--bam-bg-base) var(--bam-opacity), transparent);
+}
+.ba-mcz-menu {
+  position: relative;
+  box-sizing: border-box;
+  min-width: var(--bam-minw);
+  padding: var(--bam-pad);
+  border: 1px solid var(--bam-border);
+  border-radius: var(--bam-radius);
+  background: var(--bam-bg);
+  color: var(--bam-ink);
+  font-size: calc(var(--bam-font) * 0.92);
+  font-weight: var(--bam-weight);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, var(--bam-shadow)), 0 2px 6px rgba(0, 0, 0, calc(var(--bam-shadow) / 3.75));
+  transition: all 0.16s ease;
+}
+.ba-mcz-stage[ba-menu-glass] > .my-pv-frost {
+  display: block;
+  --frost-r: var(--bam-radius);
+  filter: blur(22px) saturate(1.6);
+}
+.ba-mcz-stage:is([ba-menu-anim="fade"], [ba-menu-anim="pop"]) > .my-pv-frost {
+  animation: ba-mcz-fade 0.3s ease-out;
+}
+.ba-mcz-stage[ba-menu-anim="fade"] .ba-mcz-menu {
+  animation: ba-mcz-fade 0.3s ease-out;
+}
+.ba-mcz-stage[ba-menu-anim="pop"] .ba-mcz-menu {
+  animation: ba-mcz-pop 0.36s cubic-bezier(0.2, 1.2, 0.4, 1);
+  transform-origin: top left;
+}
+@keyframes ba-mcz-fade {
+  from { opacity: 0; }
+}
+@keyframes ba-mcz-pop {
+  from { opacity: 0; transform: scale(0.9); }
+}
+.ba-mcz-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: calc(var(--bam-row) * 0.92);
+  padding: 0 12px;
+  border-radius: var(--bam-hover-radius);
+  transition: background-color 0.12s, box-shadow 0.12s, padding-inline-start 0.16s ease;
+}
+.ba-mcz-label {
+  flex: 1;
+  white-space: nowrap;
+}
+.ba-mcz-accel {
+  font-size: 0.92em;
+  opacity: 0.45;
+}
+.ba-mcz-stage[ba-menu-noaccel] .ba-mcz-item:not([sub]) .ba-mcz-accel {
+  display: none;
+}
+.ba-mcz-sep {
+  height: 1px;
+  margin: 5px 10px;
+  background: color-mix(in srgb, var(--bam-ink) 10%, transparent);
+}
+.ba-mcz-stage[ba-menu-noseps] .ba-mcz-sep {
+  display: none;
+}
+/* Hover: the shown row, and any row under the mouse. */
+.ba-mcz-menu:not(:hover) .ba-mcz-item[hovered],
+.ba-mcz-item:hover {
+  background: var(--bam-hover);
+  color: var(--bam-hover-ink);
+
+  & .ba-mcz-accel {
+    opacity: 0.85;
+  }
+}
+.ba-mcz-stage:is([ba-menu-effect="tint"], [ba-menu-effect="outline"], [ba-menu-effect="slide"]) :is(.ba-mcz-menu:not(:hover) .ba-mcz-item[hovered], .ba-mcz-item:hover) {
+  color: var(--bam-ink);
+}
+.ba-mcz-stage:is([ba-menu-effect="tint"], [ba-menu-effect="slide"]) :is(.ba-mcz-menu:not(:hover) .ba-mcz-item[hovered], .ba-mcz-item:hover) {
+  background: color-mix(in srgb, var(--bam-hover) 24%, transparent);
+}
+.ba-mcz-stage[ba-menu-effect="slide"] :is(.ba-mcz-menu:not(:hover) .ba-mcz-item[hovered], .ba-mcz-item:hover) {
+  padding-inline-start: 18px;
+}
+.ba-mcz-stage[ba-menu-effect="outline"] :is(.ba-mcz-menu:not(:hover) .ba-mcz-item[hovered], .ba-mcz-item:hover) {
+  background: color-mix(in srgb, var(--bam-hover) 8%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--bam-hover);
+}
+.ba-mcz-seg {
+  flex-wrap: wrap;
+}
+
+/* ---- Customize > Folders (21 Nov, 9.04 recording): the two previews ----
+ * Each stays at the top while you scroll through its own options (9.21
+ * recording), like the Search Box and Menus previews: the look's preview
+ * until its options end, then the icon's. */
+.ba-fcz + .ba-fcz {
+  margin-top: 34px;
+}
+.ba-fcz-stage {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  margin: 12px 0 22px;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--ba-card-line);
+  border-radius: 12px;
+  background: #141432;
+}
+
+/* Folder icon: a folder in a sidebar, with two pages under it. */
+.ba-fcz-sidebar {
+  width: 230px;
+  padding: 10px;
+  border-radius: 12px;
+  background: light-dark(rgba(255, 255, 255, 0.9), rgba(34, 34, 40, 0.92));
+  color: light-dark(rgb(28, 28, 32), rgb(238, 238, 242));
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.6);
+}
+.ba-fcz-folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.ba-fcz-icon.ba-folder-icon-art {
+  width: 32px;
+  height: 32px;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  flex: none;
+
+  & svg {
+    width: 28px;
+    height: 28px;
+    scale: var(--ba-fi-scale, 1);
+  }
+}
+.ba-fcz-folder-tabs {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s ease, opacity 0.3s ease;
+  overflow: hidden;
+  & > * { min-height: 0; }
+}
+.ba-fcz-stage[open] .ba-fcz-folder-tabs {
+  grid-template-rows: 1fr 1fr;
+  opacity: 1;
+}
+.ba-fcz-folder-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding-inline-start: 36px;
+  font-size: 12.5px;
+  opacity: 0.85;
+}
+.ba-fcz-tab-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #6b7cff;
+}
+.ba-fcz-folder-tab:nth-child(2) .ba-fcz-tab-dot { background: #22a06b; }
+/* The options, drawn as in the sidebar. */
+.ba-fcz-stage .ba-folder-icon-art svg :is(path, rect, g, circle) {
+  transition-duration: var(--ba-fi-speed, 320ms);
+}
+.ba-fcz-stage[ba-fi-outline] .ba-fcz-icon {
+  --zen-folder-behind-bgcolor: transparent;
+  --zen-folder-front-bgcolor: transparent;
+}
+.ba-fcz-stage[ba-fi-still] .ba-fcz-icon svg[state="open"] {
+  & :is(.back, .front, .dots, .ba-s-front, .ba-p-sheet, .ba-k-3, .ba-b-lid, .ba-a-chevron) {
+    transform: none !important;
+  }
+  & .ba-k-1 { transform: translate(2.6px, -2.6px) !important; }
+  & .ba-k-2 { transform: translate(1.3px, -1.3px) !important; }
+  & .ba-g-ring { stroke-dashoffset: 100 !important; }
+}
+/* The seven icons sit under their label, in rows of small tiles. */
+.ba-fcz .ba-scz-line:has(.ba-folder-icons) {
+  display: block;
+  height: auto;
+}
+.ba-fcz .ba-folder-icons {
+  height: auto !important;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  margin: 12px 0 2px
+}
+
+/* Folder look: the panel, its search and four pages. */
+.ba-flp {
+  position: relative;
+  width: var(--flp-w, 205px);
+  border-radius: var(--flp-r, 12px);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--flp-bg) var(--flp-alpha, 100%), transparent);
+  color: light-dark(rgb(20, 20, 24), rgb(240, 240, 245));
+  box-shadow: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.14)), 0 18px 40px -14px rgba(0, 0, 0, 0.7);
+  transition: all 0.18s ease;
+}
+.ba-flp-stage[frosted] .ba-flp {
+  background: light-dark(rgba(246, 246, 248, 0.78), rgba(40, 40, 46, 0.72));
+}
+.ba-flp-stage:is([frosted], [data-look="glass"]) > .my-pv-frost {
+  display: block;
+  --frost-r: var(--flp-r, 12px);
+  filter: blur(20px) saturate(1.6);
+}
+.ba-flp-stage[shine] .ba-flp {
+  background-image:
+    linear-gradient(170deg, light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.16)) 0%, transparent 38%);
+}
+.ba-flp-stage[noborder] .ba-flp {
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.7);
+}
+.ba-flp-stage[noshadow] .ba-flp {
+  box-shadow: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.14));
+}
+.ba-flp-stage[noshadow][noborder] .ba-flp {
+  box-shadow: none;
+}
+.ba-flp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: calc(var(--flp-search) * 2.6);
+  font-size: var(--flp-search);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  & > :last-child { opacity: 0.55; }
+}
+.ba-flp-stage[nosearch] .ba-flp-head {
+  display: none;
+}
+.ba-flp-list {
+  padding: var(--flp-pad, 4px);
+}
+.ba-flp-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: var(--flp-row, 36px);
+  padding: 0 9px;
+  border-radius: var(--flp-row-r, 6px);
+}
+.ba-flp-icon {
+  width: var(--flp-icon, 16px);
+  height: var(--flp-icon, 16px);
+  border-radius: 4px;
+  flex: none;
+}
+.ba-flp-labels {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ba-flp-label {
+  font-size: calc(var(--flp-font, 13px) * 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ba-flp-host {
+  font-size: 0.68em;
+  opacity: 0.6;
+}
+.ba-flp-stage[grid] .ba-flp-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.ba-flp-stage[grid] .ba-flp-item {
+  flex-direction: column;
+  justify-content: center;
+  height: calc(var(--flp-row, 36px) + 30px);
+  padding: 4px;
+  gap: 4px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  & .ba-flp-labels { align-items: center; width: 100%; }
+  & .ba-flp-label { max-width: 100%; font-size: calc(var(--flp-font, 13px) * 0.75); }
+  & .ba-flp-host { display: none; }
+}
+.ba-flp-stage[data-sel="tint"] :is(.ba-flp-list:not(:hover) .ba-flp-item[selected], .ba-flp-item:hover) {
+  background: color-mix(in srgb, var(--flp-sel) 16%, transparent);
+}
+
+/* Top Bar > Buttons: the list of the row's buttons. */
+.ba-tbl-row { gap: 10px; }
+.ba-tbl-slide { flex: 1;   gap: 10px;  }
+.ba-tbl-icon {  flex: none;     background: color-mix(in srgb, currentColor 5%, transparent);  cursor: pointer;    }
+.ba-tbl-icon-default::after {   display: grid; place-items: center; font-size: 12px; opacity: .6; }
+.ba-tbl-icon:hover { background: color-mix(in srgb, currentColor 11%, transparent); }
+.ba-tbl-off .ba-row-label, .ba-tbl-off .ba-tbl-slide { opacity: .4; }
+
+.ba-tb-one-reset { appearance: none; flex: none; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 14px; line-height: 24px; padding: 0; cursor: pointer; opacity: .7; }
+.ba-tb-one-reset:hover:not(:disabled) {  opacity: 1; }
+.ba-tb-one-reset:disabled { opacity: .15; cursor: default; }
+.ba-tbl-icon-line { cursor: default; }
+.ba-tbl-icon-photo { cursor: default;  background-size: cover; background-position: center; }
+.ba-tbl-morebtn { appearance: none; flex: none;   border: 0;  background: color-mix(in srgb, currentColor 6%, transparent); color: inherit; cursor: pointer; font-size: 14px; }
+.ba-tbl-morebtn:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.ba-tbl-panel {   flex-direction: column;  }
+.ba-tbl-panel[hidden] { display: none; }
+.ba-tbl-opt {   gap: 10px; }
+
+/* ───────── Top Bar > Toolbar, redesigned (6 Dec 2026) ─────────
+   Each button: icon tile · name with its place underneath · a wide slider
+   with room around it · icon options (slide open and shut) · show/hide. */
+.ba-tbl { display: flex; flex-direction: column; }
+.ba-tbl .ba-tbl-item { border-top: var(--m-item-line, 1px solid color-mix(in srgb, currentColor 7%, transparent)); padding: 2px 0; }
+.ba-tbl .ba-tbl-item:first-child { border-top: 0; }
+.ba-tbl .ba-tbl-row {
+  display: grid; align-items: center; column-gap: 16px;
+  grid-template-columns: 38px minmax(120px, 170px) minmax(170px, 1fr) 30px 40px;
+  padding: 1px 4px; border-top: 0;
+}
+.ba-tbl .ba-tbl-room { grid-column: span 2; }
+.ba-tbl .ba-tbl-still { cursor: default; }
+.ba-tbl .ba-tbl-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: none; }
+.ba-tbl .ba-tbl-text .ba-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.ba-tbl .ba-tbl-tag { align-self: flex-start; font-size: 11px; line-height: 1; padding: 3px 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 7%, transparent); opacity: .72; white-space: nowrap; }
+.ba-tbl .ba-tbl-slide { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 10px; min-width: 0; padding-inline: 4px; }
+.ba-tbl .ba-tbl-end { font-size: 10.5px; opacity: .45; }
+.ba-tbl .ba-tbl-range { width: 100%; min-width: 0; }
+.ba-tbl .ba-tbl-icon {
+  appearance: none; width: 38px; height: 38px; border-radius: 11px; position: relative; padding: 0; box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+  background: color-mix(in srgb, currentColor 5%, transparent); color: inherit;
+  transition: background .15s, transform .15s, border-color .15s;
+}
+.ba-tbl button.ba-tbl-icon:hover { background: color-mix(in srgb, currentColor 12%, transparent); transform: translateY(-1px); }
+.ba-tbl .ba-tbl-icon::after { content: ""; position: absolute; inset: 9px; background: currentColor; mask: var(--ba-icon) center / contain no-repeat; }
+.ba-tbl .ba-tbl-icon-default::after { content: "" !important; mask: none; background: none; inset: 11px; border: 1.5px dashed color-mix(in srgb, currentColor 40%, transparent); border-radius: 50%; }
+.ba-tbl .ba-tbl-icon-line::after { inset: 8px 18px !important;}
+.ba-tbl .ba-tbl-icon-photo { border-radius: 50%; background-size: cover; background-position: center; }
+.ba-tbl .ba-tbl-icon-photo::after { content: none !important; }
+.ba-tbl .ba-tbl-morebtn {
+  width: 30px; height: 30px; border-radius: 9px; position: relative; padding: 0;
+  transition: background .15s;
+}
+.ba-tbl .ba-tbl-morebtn::before {
+  content: ""; position: absolute;
+  transition: transform .28s cubic-bezier(.3,.9,.3,1);
+}
+.ba-tbl .ba-tbl-morebtn.on { background: color-mix(in srgb, currentColor 12%, transparent); }
+.ba-tbl .ba-tbl-off .ba-tbl-slide, .ba-tbl .ba-tbl-off .ba-tbl-text, .ba-tbl .ba-tbl-off .ba-tbl-icon { opacity: .38; }
+
+/* The icon panel slides open and shut. */
+.ba-tbl .ba-tbl-panel {
+  display: grid; grid-template-rows: 0fr; padding: 0; gap: 0;
+  transition: grid-template-rows .32s cubic-bezier(.3,.9,.3,1), opacity .22s ease;
+  opacity: 0;
+}
+.ba-tbl .ba-tbl-panel.open { grid-template-rows: 1fr; opacity: 1; }
+.ba-tbl .ba-tbl-panel > .ba-tbl-panel-in { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 0 6px 0 58px; }
+.ba-tbl .ba-tbl-panel.open > .ba-tbl-panel-in { padding-bottom: 16px; padding-top: 4px; }
+.ba-tbl .ba-tbl-panel:not(.open) > .ba-tbl-panel-in { visibility: hidden; transition: visibility 0s .32s; }
+.ba-tbl .ba-tbl-more { display: flex; flex-direction: column; gap: 8px; }
+.ba-tbl .ba-tbl-opt { display: grid; grid-template-columns: 90px minmax(140px, 260px) 52px 26px; align-items: center; column-gap: 12px; }
+.ba-tbl .ba-tbl-opt input[type="range"] { width: 100%; min-width: 0; }
+.ba-tbl .ba-tbl-opt-name { flex: none; font-size: 12px; opacity: .7; }
+.ba-tbl .ba-tbl-opt .ba-special-value { text-align: right; font-size: 12px; }
+
+/* Drawn icons are real SVGs; hide the mask layer when one is present. */
+.ba-tbl .ba-tbl-has-glyph::after { content: none !important; }
+.ba-tbl .ba-tbl-glyph { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; pointer-events: none; }
+.ba-tbl .ba-tbl-morebtn::before { mask: none; background: none; inset: 0; margin: auto; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); opacity: .7; }
+.ba-tbl .ba-tbl-morebtn.on::before { transform: translateY(2px) rotate(225deg); }
+.ba-tbl .ba-tbl-icon-line::after { content: "" !important; position: absolute;   width: 2px; background: currentColor; opacity: .5; border-radius: 2px; mask: none !important; }
+
+/* The split: preview | controls. */
+/* The previews grow to the column. */
+/* The whole column is held in place: the previews' own pinning (a white
+ * band on top) is not needed here. */
+/* Customize > Tabs: the pinned top (preview and the six looks) becomes the
+ * left column as it is. */
+/* Which preview (pages with two designers). */
+
+/* Groups fold away with a click on their heading. */
+
+/* Personalization > Library: a small MYRA Library over the picture, in the
+ * colours of the real one (zen-library.css "MYRA Library"). */
+.ba-libp-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, var(--ld, 0.24));
+}
+/* Its parts are sized by its text (em), so the Skins page can draw it smaller. */
+.ba-libp-panel {
+  --lp-bg: #fbfbfc;
+  --lp-field: #f2f3f5;
+  --lp-ink: #17181c;
+  --lp-art: linear-gradient(165deg, #f4f5f7, #dfe1e6);
+  position: relative;
+  width: var(--lw, 65%);
+  height: var(--lh, 53%);
+  min-width: 240px;
+  min-height: 150px;
+  max-width: 92%;
+  max-height: 88%;
+  display: flex;
+  border-radius: var(--lr, 17px);
+  overflow: hidden;
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.6);
+  font-size: 11px;
+  line-height: 1;
+  @media (prefers-color-scheme: dark) {
+    --lp-bg: #121317;
+    --lp-field: #1b1c21;
+    --lp-ink: #f3f4f7;
+    --lp-art: linear-gradient(165deg, #24262c, #101114);
+  }
+}
+.ba-libp-hero {
+  flex: 0 0 33%;
+  box-sizing: border-box;
+  padding: 1.6em 1em 0;
+  background: var(--lwp, var(--lp-art)) center / cover no-repeat;
+  & strong {
+    font-size: 1.55em;
+    letter-spacing: -0.03em;
+  }
+}
+.ba-libp-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: -1.1em;
+  padding: 1.8em 0.9em 0 1.1em;
+  border-radius: 1.1em 0 0 1.1em;
+  background: var(--lp-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+.ba-libp-search {
+  flex: none;
+  height: 1.3em;
+  border-radius: 0.65em;
+  background: var(--lp-field);
+}
+.ba-libp-pills {
+  flex: none;
+  display: flex;
+  gap: 0.36em;
+  overflow: hidden;
+  & span {
+    flex: none;
+    width: 2.7em;
+    height: 0.9em;
+    border-radius: 99px;
+    background: var(--lp-field);
+  }
+  & span[selected] {
+    background: var(--lp-ink);
+  }
+}
+.ba-libp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+.ba-libp-line {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  & i {
+    width: 1.1em;
+    height: 1.1em;
+    border-radius: 50%;
+    background: var(--lp-field);
+  }
+  & b {
+    height: 0.45em;
+    border-radius: 0.3em;
+    background: color-mix(in srgb, currentColor 20%, transparent);
+  }
+}
+/* Its Banner look: the wallpaper on top, the pages as tabs, two columns. */
+.ba-libp-panel[look="banner"] {
+  flex-direction: column;
+  & .ba-libp-hero {
+    flex-basis: 30%;
+    display: flex;
+    align-items: end;
+    padding: 0 1.3em 0.9em;
+    color: #fff;
+    background: linear-gradient(to right, rgb(0 0 0 / .7), rgb(0 0 0 / .1)), var(--lwp, linear-gradient(#4a4e57, #4a4e57)) center 30% / cover no-repeat;
+  }
+  & .ba-libp-main {
+    margin: 0;
+    padding: 0.8em 1.3em 0;
+    border-radius: 0;
+    display: grid;
+    grid-template-columns: 1fr 28%;
+    align-content: start;
+    align-items: center;
+    gap: 1em;
+  }
+  & .ba-libp-search { order: 1; }
+  & .ba-libp-pills span[selected] { height: 0.9em; border-radius: 0.2em; }
+  & .ba-libp-body {
+    order: 2;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1em 1.4em;
+  }
+}
+/* Its Glass look: the wallpaper frosted behind everything, the pages in a dock. */
+.ba-libp-panel[look="glass"] {
+  --lp-field: color-mix(in srgb, var(--lp-ink) 14%, transparent);
+  display: grid;
+  grid-template: auto 1fr / 1fr 34%;
+  align-items: center;
+  gap: 0.8em;
+  padding: 1.2em 1.8em 0;
+  box-sizing: border-box;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -2em;
+    background: linear-gradient(color-mix(in srgb, var(--lp-bg) 52%, transparent) 0 0), var(--lwp, var(--lp-art)) center / cover no-repeat;
+    filter: blur(1em) saturate(1.3);
+  }
+  & .ba-libp-hero { position: relative; padding: 0; background: none; }
+  & .ba-libp-main { display: contents; }
+  & .ba-libp-search { position: relative; }
+  & .ba-libp-body {
+    position: relative;
+    grid-column: 1 / -1;
+    align-self: stretch;
+    padding: 1em;
+    border-radius: 0.9em 0.9em 0 0;
+    background: color-mix(in srgb, var(--lp-bg) 58%, transparent);
+  }
+  & .ba-libp-pills {
+    position: absolute;
+    z-index: 1;
+    bottom: 0.9em;
+    left: 50%;
+    padding: 0.45em;
+    border-radius: 0.8em;
+    background: var(--lp-bg);
+    transform: translateX(-50%);
+  }
+  & .ba-libp-pills span { border-radius: 0.4em; }
+  & .ba-libp-pills span:not([selected]) { width: 0.9em; }
+}
+
+/* 4.17 recording: one picture behind every preview, drawn after the owner's
+ * own wallpaper. The glass in a preview is a second copy of it, blurred once
+ * and cut to the panel's shape (myFrost): a live blur (backdrop-filter) is
+ * drawn again on every frame of a scroll. */
+:is(.ba-scz-backdrop, .my-pv-frost) {
+  inset: 0;
+  /* 3.45 recording: the background you pick in a preview's corner. */
+  background: var(--my-pv-bg, url("chrome://browser/content/zen-components/core-studio-wallpaper.svg") center / cover no-repeat, #3a1f8f);
+}
+.my-pv-frost {
+  display: none;
+  position: absolute;
+  clip-path: inset(var(--frost-box, 50%) round var(--frost-r));
+}
+.ba-scz-stage:not([glow]) > .my-pv-frost[data-of="box"],
+.ba-scz-stage[glow] > .my-pv-frost:not([data-of="box"]) {
+  display: block;
+  --frost-r: var(--r, 20px);
+  filter: blur(var(--blur, 16px)) saturate(1.4);
+}
+:root[ba-command] .ba-fcz-stage:not(.ba-flp-stage) {
+  background: var(--my-pv-bg, url("chrome://browser/content/zen-components/core-studio-wallpaper.svg") center / cover no-repeat, #3a1f8f);
+}
+
+/* Layout: a skin keeps tabs on top; the note says so. */
+.ba-layout-picker-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.ba-layout-skin-note {
+  margin: 0;
+  max-width: 300px;
+  font-size: 12px;
+  color: var(--ba-muted);
+  text-align: end
+}
+
+/* colour dots */
+:root[core] .my-dots { display: flex; gap: var(--m-dots-gap, 8px); align-items: center; }
+:root[core] .my-dot { appearance: none; width: var(--m-dot, 20px); height: var(--m-dot, 20px); padding: 0; margin: 0; border: 0; border-radius: 50%; cursor: pointer; background: var(--c); box-shadow: var(--m-ring, inset 0 0 0 1px rgba(255, 255, 255, .18)); }
+:root[core] .my-dot-auto { background: conic-gradient(#f4f8ff 0 50%, #04050a 0); }
+:root[core] .my-dot[selected] { box-shadow: var(--m-ring-on, 0 0 0 2px var(--m-deep), 0 0 0 3.5px var(--m-lime)); }
+:root[core] .my-dot-custom { background: var(--c, transparent); position: relative; }
+:root[core] .my-dot-custom:not([selected]) { box-shadow: var(--m-ring, inset 0 0 0 1px rgba(255, 255, 255, .3)); }
+:root[core] .my-dot-custom:not([selected])::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; line-height: 1; color: var(--m-soft); }
+
+/* Appearance › Skins: small pictures, each with its name under it. */
+:root[core] .my-skins:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, 80px); gap: 18px 16px; }
+:root[core] .my-box:has(> .my-skins) { padding: 20px var(--m-skins-room, 18px) var(--m-skins-room, 18px); }
+:root[core] .my-skins ~ :is(.my-row, .my-skins-title) { margin-top: 26px; }
+:root[core] .my-skins[inert] { opacity: .45; filter: grayscale(1); }
+:root[core] .my-skins-title { margin: 0 0 12px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--m-soft); }
+:root[core] .my-skins-search { float: inline-end; width: 180px; height: 32px; margin: -65px calc(-1 * var(--m-skins-room, 18px)) 0 0; font-size: 13px; }
+:root[core] .my-skin { appearance: none; min-width: 0; padding: 0; margin: 0; border: 0; background: none; color: var(--m-soft); font: inherit; font-size: 12.5px; line-height: 16px; text-align: center; white-space: nowrap; cursor: pointer; }
+:root[core] .my-skin:is(:hover, [aria-pressed="true"]) { color: var(--m-text); }
+:root[core] .my-skin[aria-pressed="true"] { font-weight: 600; }
+:root[core] .my-skin[aria-pressed="true"] > .my-sk { outline: 2px solid var(--m-lime); outline-offset: 2px; }
+:root[core] .my-skin:focus-visible { outline: 2px solid var(--m-text); outline-offset: 5px; border-radius: 4px; }
+:root[core] .my-sk-colours { display: flex; align-items: center; gap: 10px; --m-ring: inset 0 0 0 1px light-dark(rgb(0 0 0 / .22), rgb(255 255 255 / .3)); }
+:root[core] .my-sk-set { background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); }
+:root[core] .my-sk-reset { appearance: none; width: 20px; height: 20px; padding: 0; margin: 0; border: 0; cursor: pointer; background: var(--m-soft); mask: var(--ic) center / 14px no-repeat; }
+:root[core] .my-sk-reset:hover { background: var(--m-text); }
+:root[core] .my-sk-reset[hidden] { display: none; }
+
+.my-sk { display: flex; flex-direction: column; position: relative; height: 52px; margin-bottom: 8px; overflow: hidden; border-radius: 6px; background: linear-gradient(var(--strip) 0 0), var(--behind, none); box-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / .16), rgb(255 255 255 / .16)); }
+.my-sk-strip { display: flex; align-items: end; flex: none; height: 12px; }
+.my-sk-tab { width: 24px; height: 9px; margin-inline-start: 7px; border-radius: 3px 3px 0 0; background: var(--row); }
+.my-sk-bar { display: flex; align-items: center; gap: 5px; flex: none; height: 11px; padding: 0 7px; background: var(--row); }
+.my-sk-field { flex: 1; height: 5px; border-radius: 3px; background: var(--field); }
+.my-sk-page { flex: 1; background: var(--pg); }
+.my-sk[kind="line"] {
+  & .my-sk-tab { box-shadow: inset 0 0 0 1px var(--edge); }
+  & .my-sk-bar { box-shadow: inset 0 1px var(--edge), inset 0 -1px var(--edge); }
+  & .my-sk-field { box-shadow: inset 0 0 0 1px var(--edge); }
+}
+.my-sk[kind="card"] {
+  & .my-sk-bar { margin: 0 3px; border-radius: 3px; }
+  & .my-sk-page { margin: 2px 3px 3px; border-radius: 3px; }
+}
+/* Your own look, with a tab that is not part of the row. */
+.my-sk[kind="alone"] .my-sk-tab { height: 7px; margin-bottom: 2px; border-radius: 2px; background: var(--tab); box-shadow: inset 0 0 0 1px var(--tabedge); }
+.my-sk[kind="slim"] {
+  & .my-sk-strip { align-items: center; padding: 0 6px; }
+  & .my-sk-tab { height: 7px; margin-inline-start: 4px; border-radius: 2px; background: var(--field); }
+  & .my-sk-field { height: 7px; border-radius: 2px; }
+  & .my-sk-page { margin: 0 2px 2px; border-radius: 3px; }
+}
+/* Tabs on the side */
+.my-sk:is([kind="side"], [kind="over"]) {
+  display: grid; grid-template-columns: 26px 1fr;
+  & .my-sk-tab { width: auto; height: 7px; margin: 8px 4px 0; border-radius: 2px; background: var(--on); box-shadow: inset 0 0 0 1px var(--edge); }
+}
+.my-sk[kind="side"] .my-sk-page { margin: 3px 3px 3px 0; border-radius: 3px; }
+.my-sk[kind="over"] {
+  grid-template-rows: 11px 1fr;
+  & .my-sk-bar { grid-column: 1 / 3; padding: 0 22px; border-bottom: 1px solid var(--edge); }
+  & .my-sk-page { border-inline-start: 1px solid var(--edge); }
+}
+
+/* The Library and the profile menu: the card of each look, with its photo and two rows. */
+.my-sk-card { position: absolute; display: grid; align-content: start; gap: 4px; padding: 6px; box-sizing: border-box; overflow: hidden; border-radius: 3px; }
+.my-sk-line { height: 3px; border-radius: 2px; background: currentColor; opacity: .45; }
+.my-sk-photo { background: var(--photo) center / cover; }
+.my-sk[kind="library"] {
+  background: var(--my-pv-bg, #253126);
+  & > .my-sk-card { inset: 7px 10px; padding-inline-end: 16px; background: light-dark(#ffffff, #121317); color: light-dark(#121317, #ffffff); }
+  & > [look=""] { padding: 9px 7px 0 23px; }
+  & .my-sk-photo { position: absolute; inset: 0 auto 0 0; width: 16px; }
+  & > [look="banner"] { padding-top: 17px; }
+  & > [look="banner"] > .my-sk-photo { inset: 0 0 auto; width: auto; height: 11px; }
+  & > [look="glass"] { padding-top: 11px; color: #fff; }
+  & > [look="glass"] > .my-sk-photo { inset: 0; width: auto; }
+  & > [look="glass"] > .my-sk-line { position: relative; opacity: .8; }
+}
+.my-sk[kind="menu"] {
+  background: var(--pg);
+  & > .my-sk-card { inset: 14px 5px auto auto; width: 38px; background: var(--row); color: var(--ink); box-shadow: 0 0 0 1px rgb(0 0 0 / .14), 0 2px 6px rgb(0 0 0 / .3); }
+  & > [look=""] { padding: 4px; background: light-dark(#fff, #28282c); color: light-dark(#1d1d1f, #ececf0); }
+  & > [look=""] > .my-sk-line { height: 11px; border-radius: 2px; background: none; box-shadow: inset 0 0 0 1px currentColor; }
+  & > :is([look=""], [look="plain"]) > .my-sk-photo { display: none; }
+  & > [look="plain"] { gap: 6px; padding-block: 9px; }
+  & > [look="cover"] > .my-sk-photo { height: 14px; margin: -6px -6px 1px; }
+}
+.my-sk-face { width: 6px; height: 6px; border-radius: 50%; background: var(--photo) center / cover; }
+
+/* The small reset arrow shows only on a setting you changed. */
+:root[core] #ba-content .ba-tb-one-reset:disabled { display: none !important; }
+:root[core] #ba-content .ba-tb-one-reset { width: 24px; height: 24px; border-radius: 7px; border: 0; background: transparent; color: var(--m-soft); }
+:root[core] #ba-content .ba-tb-one-reset:hover { background: var(--m-raised); color: var(--m-text); }
+
+/* Previews: smaller, like Styles. */
+:root[core] #ba-content .ba-scz-stage {     overflow: hidden; }
+
+/* Presets: square rounded cards, not text tabs. */
+:root[core] #ba-content .ba-scz-presets { display: grid !important; grid-auto-flow: column; grid-auto-columns: 92px; gap: 8px; padding: 0 !important; background: none !important; box-shadow: none !important; height: auto !important; }
+:root[core] #ba-content .ba-scz-presets > button { height: 64px !important; border-radius: 12px !important; background: var(--m-deep) !important; box-shadow: inset 0 0 0 1px var(--m-stroke) !important; color: var(--m-text) !important; font-size: 12.5px !important; }
+:root[core] #ba-content .ba-scz-presets > button:is([aria-pressed="true"], [selected], .on, [on]) { box-shadow: inset 0 0 0 1.5px var(--m-lime) !important; }
+
+/* Design pages (10.41 recording) */
+:root[core] .my-swatch { appearance: none; width: var(--m-swatch, 30px); height: var(--m-swatch, 30px); padding: 0; margin: var(--m-swatch-margin, 0); border: 0; border-radius: var(--m-swatch-radius, 9px); cursor: pointer; background: var(--c); box-shadow: var(--m-ring, inset 0 0 0 1px rgba(255, 255, 255, .22)); }
+:root[core] .my-preview {  overflow: hidden; padding: 0;  position: relative; }
+:root[core] .my-preset-grid { display: grid; grid-template-columns: var(--m-cards, repeat(auto-fill, minmax(140px, 1fr))); gap: 16px var(--m-cards-gap, 12px); }
+:root[core] .my-preset { appearance: none; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0; margin: 0; border: 0; border-radius: 12px; cursor: pointer; background: none; color: var(--m-soft); font: inherit; }
+:root[core] .my-preset b { font-size: var(--m-card-font, 12.5px); font-weight: 500; }
+:root[core] .my-preset:is(:hover, [on]) { color: var(--m-text); }
+/* The picture: a quiet tile in the page's own light or dark. */
+:root[core] .my-preset-pic {
+  --pic: light-dark(#e6e6ea, #19191c); --pic-solid: light-dark(#ffffff, #38383e); --pic-ink: light-dark(#1d1d22, #f2f2f5);
+  display: grid; place-items: center; width: 100%; height: 76px; border-radius: var(--m-card-radius, 12px); overflow: hidden;
+  color: var(--pic-ink); background: var(--pic); box-shadow: 0 0 0 1px var(--m-stroke);
+}
+:root[core] .my-preset:hover .my-preset-pic { box-shadow: 0 0 0 1px var(--m-tick-big); }
+:root[core] .my-preset[on] .my-preset-pic { box-shadow: 0 0 0 2px var(--m-lime); }
+/* The colour sets for tab groups: small cards of five dots. */
+:root[core] .my-sets { flex: 1; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+:root[core] .my-sets .my-preset { gap: 5px; }
+:root[core] .my-sets .my-preset-pic { height: 32px; border-radius: 8px; }
+.my-set-dots { display: flex; gap: 4px; }
+.my-set-dots i { width: 11px; height: 11px; border-radius: 50%; }
+/* Tabs > Colour: the ready themes, a part's colours, and the parts of the
+   preview to click. */
+:root[core] .my-paint-themes { grid-template-columns: repeat(5, minmax(56px, 1fr)); gap: 8px; }
+:root[core] .my-paint-themes[hidden] { display: none; }
+:root[core] .my-paint-themes .my-preset-pic { height: 40px; }
+:root[core] .my-seats { min-width: 276px; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+:root[core] .my-seats .my-preset-pic { height: 52px; }
+.my-seat-pic {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; box-sizing: border-box;
+  border-bottom: 12px solid var(--seat-row); background: var(--seat-frame); color: var(--seat-text); pointer-events: none;
+}
+:root[core] .my-paint-dots { flex-wrap: wrap; row-gap: 8px; }
+:root[core] .my-paint-dots .my-dot { width: 24px; height: 24px; }
+.my-paint-none { appearance: none; height: 28px; margin: 0; padding: 0 10px; border: 0; border-radius: 8px; background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.my-paint-none[selected] { box-shadow: 0 0 0 2px var(--m-lime); }
+
+/* The parts of a page: their names, the open one underlined. */
+.my-parts { display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 10px; }
+.my-parts > button {
+  appearance: none; position: relative; padding: 3px 0 7px; border: 0; background: none; color: var(--m-soft); font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; cursor: pointer;
+}
+.my-parts > button:hover { color: var(--m-text); }
+.my-parts > button[aria-selected="true"] { color: var(--m-text); }
+.my-parts > button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--m-lime); }
+/* Saved presets */
+:root[core] .my-saved { display: flex; flex-wrap: wrap; justify-content: var(--m-saved-side, flex-end); gap: 6px; max-width: 360px; }
+:root[core] .my-chip { display: inline-flex; align-items: center; height: var(--m-small-height, 30px); border-radius: var(--m-small-radius, 9px); background: var(--m-raised); box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .my-chip-name { appearance: none; border: 0; background: none; color: var(--m-text); font: inherit; font-size: 12.5px; padding: 0 4px 0 12px; cursor: pointer; }
+:root[core] .my-chip-x { appearance: none; width: 24px; height: 24px; margin-right: 3px; border: 0; border-radius: 7px; background: none; cursor: pointer; position: relative; }
+:root[core] .my-chip-x::before, :root[core] .my-chip-x::after { content: ""; position: absolute; left: 7px; top: 11px; width: 10px; height: 1.5px; background: var(--m-soft); transform: rotate(45deg); }
+:root[core] .my-chip-x::after { transform: rotate(-45deg); }
+:root[core] .my-chip-x:hover { background: var(--m-press2); }
+
+:root[core] .my-look-pic { display: flex; flex-direction: column; gap: 4px; width: 62%; }
+:root[core] .my-look-pic i { height: 9px; border-radius: 4px; background: color-mix(in srgb, currentColor 14%, transparent); }
+:root[core] .my-look-pic i.on { background: color-mix(in srgb, currentColor 80%, transparent); }
+:root[core] .my-look-pic[data-look="accent"] i.on { background: transparent; box-shadow: inset 0 0 0 1.5px #5b8cff; }
+:root[core] .my-look-pic[data-look="solid"] i.on { background: #2f6bff; }
+:root[core] .my-look-pic[data-look="icon"] i.on { background: rgba(66, 133, 244, .55); }
+:root[core] .my-look-pic[data-look="dia"] i.on { background: color-mix(in srgb, currentColor 35%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 50%, transparent); }
+:root[core] .my-look-pic[data-look="arc"] i.on { background: color-mix(in srgb, currentColor 90%, transparent); border-radius: 6px; height: 11px; }
+:root[core] .my-look-pic[data-look="studio"] i.on { background: linear-gradient(90deg, var(--m-lime), #8ab4f8); }
+:root[core] .my-mini-tab { width: 64%; height: 16px; border-radius: var(--r); background: var(--fill); box-shadow: inset 0 0 0 1.5px var(--stroke); }
+:root[core] .my-swatch[auto] { background: repeating-conic-gradient(var(--m-tick) 0 25%, #26262a 0 50%) 0 0 / 10px 10px; }
+/* Site search shortcuts */
+:root[core] .my-keys { display: flex; flex-direction: column; gap: 6px; }
+:root[core] .my-key { display: grid; grid-template-columns: 70px 1fr 2fr 24px; gap: 6px; align-items: center; }
+:root[core] .my-keys-add { margin-top: 10px; }
+:root[core] .my-search-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 18px; }
+:root[core] .my-search-bar .my-search { flex: 1; height: var(--m-field-height, 32px); }
+:root[core] .my-key-row { min-height: 44px; }
+:root[core] .my-kbd { appearance: none; min-width: 64px; height: var(--m-small-height, 26px); padding: 0 10px; border: 0; border-radius: var(--m-small-radius, 7px); background: var(--m-raised); box-shadow: inset 0 0 0 1px var(--m-stroke); color: var(--m-text); font: inherit; font-size: 12.5px; letter-spacing: .04em; cursor: pointer; }
+:root[core] .my-kbd:hover { background: var(--m-press2); }
+:root[core] .my-kbd[empty] { color: var(--m-soft); }
+:root[core] .my-kbd[recording] { box-shadow: inset 0 0 0 1.5px var(--m-lime); color: var(--accent-words, var(--m-lime)); }
+:root[core] .my-mod-prefs { padding: 6px 14px 12px 58px; }
+/* Plugins: tiles on top, the chosen plugin's settings below (7.07 recording) */
+:root[core] .my-pl-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+:root[core] .my-pl-item { position: relative; appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 86px; padding: 8px 6px; margin: 0; border: 0; border-radius: 14px; overflow: hidden; background: #18181b; box-shadow: inset 0 0 0 1px var(--m-stroke); color: var(--m-soft); font: inherit; font-size: 11.5px; cursor: pointer; transition: background .25s, box-shadow .25s, color .25s, transform .2s cubic-bezier(.2,.8,.2,1); }
+:root[core] .my-pl-item:hover { background: #1f1f23; color: var(--m-text); transform: translateY(-1px); }
+:root[core] .my-pl-item:active { transform: scale(.97); }
+:root[core] .my-pl-glow { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--pc) 38%, transparent), transparent 70%); opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+:root[core] .my-pl-item[on-page] { color: var(--m-text); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 70%, var(--m-stroke)); background: #1c1c20; }
+:root[core] .my-pl-item[on-page] .my-pl-glow { opacity: 1; }
+:root[core] .my-pl-tile { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--pc); box-shadow: 0 4px 14px color-mix(in srgb, var(--pc) 35%, transparent); transition: filter .35s ease, box-shadow .35s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+:root[core] .my-pl-item[on-page] .my-pl-tile { transform: scale(1.06); }
+:root[core] .my-pl-g { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:root[core] .my-pl-name { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[core] .my-pl-dot { position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--m-lime); box-shadow: 0 0 6px color-mix(in srgb, var(--m-lime) 60%, transparent); transition: background .3s, box-shadow .3s; }
+:root[core] .my-pl-item[plugin-off] .my-pl-dot { background: var(--m-tick-big); box-shadow: none; }
+:root[core] .my-pl-item[plugin-off] .my-pl-tile { filter: grayscale(1) brightness(.6); box-shadow: none; }
+:root[core] .my-pl-soon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 86px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--m-stroke); background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255,255,255,.018) 6px 12px); color: var(--m-soft); font-size: 11.5px; }
+:root[core] .my-pl-soon-plus { position: relative; width: 34px; height: 34px; border-radius: 11px; box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .my-pl-soon-plus::before, :root[core] .my-pl-soon-plus::after { content: ""; position: absolute; left: 11px; top: 16px; width: 12px; height: 1.5px; background: var(--m-soft); }
+:root[core] .my-pl-soon-plus::after { transform: rotate(90deg); }
+/* The header: always the same height; on/off fades its colour, never jumps. */
+:root[core] .my-pl-hero { position: relative; display: flex; align-items: center; gap: 14px; height: 84px; padding: 0 18px; border-radius: 16px; overflow: hidden; background: #161618; box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .my-pl-wash { position: absolute; inset: 0; background: linear-gradient(110deg, color-mix(in srgb, var(--pc) 40%, transparent), transparent 75%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc) 45%, transparent); border-radius: inherit; opacity: 1; transition: opacity .45s ease; pointer-events: none; }
+:root[core] .my-pl-detail[off] .my-pl-wash { opacity: 0; }
+:root[core] .my-pl-big { position: relative; flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 15px; background: var(--pc); box-shadow: 0 6px 18px color-mix(in srgb, var(--pc) 45%, transparent); transition: filter .45s ease, box-shadow .45s ease; }
+:root[core] .my-pl-detail[off] .my-pl-big { filter: grayscale(1) brightness(.55); box-shadow: none; }
+:root[core] .my-pl-big-g { width: 27px; height: 27px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+:root[core] .my-pl-hero-text { position: relative; flex: 1; min-width: 0; }
+:root[core] .my-pl-hero-text h3 { margin: 0 0 3px; font-size: 18px; font-weight: 650; color: var(--m-text); }
+:root[core] .my-pl-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--m-soft); font-size: 12.5px; transition: color .3s; }
+:root[core] .my-pl-body { transition: opacity .4s ease, filter .4s ease; }
+:root[core] .my-pl-detail[off] .my-pl-body { opacity: .45; filter: saturate(.3); }
+:root[core] .my-pl-about { margin: var(--m-about-margin, 14px 4px 4px); color: var(--m-soft); font-size: var(--m-about-font, 12.5px); line-height: 1.55; transition: opacity .4s; }
+:root[core] .my-pl-body > .my-group:first-child { margin-top: var(--m-plugin-first, 14px); }
+
+/* ---- Appearance page: the app icons ---- */
+:root[core] .my-icons { padding: var(--m-icons-padding, 14px); }
+:root[core] .my-icons-note { margin: 0 2px 12px; font-size: 12.5px; color: var(--m-soft); }
+:root[core] .my-icons .ba-appicons { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+:root[core] .my-icons .ba-appicon { flex: none; padding: 10px 4px 8px; border-radius: 14px; background: var(--m-night); box-shadow: inset 0 0 0 1px var(--m-stroke); color: var(--m-soft); font-size: 12px; outline: 0;
+  transition: box-shadow .3s ease, background-color .3s, color .3s, transform .25s cubic-bezier(.2,.8,.2,1); cursor: pointer; }
+:root[core] .my-icons .ba-appicon :is(img, canvas) { width: min(52px, 100%); }
+:root[core] .my-icons .ba-appicon:hover { transform: translateY(-2px); color: var(--m-text); }
+:root[core] .my-icons .ba-appicon:active { transform: scale(.96); }
+:root[core] .my-icons .ba-appicon[selected] { color: var(--m-text); font-weight: 600; background: var(--m-raised); box-shadow: inset 0 0 0 2px var(--m-lime); }
+:root[core] .my-icons .ba-appicon-color { background: var(--m-night); box-shadow: inset 0 0 0 1px var(--m-stroke); color: var(--m-text); }
+:root[core][core-light] .my-swatch[auto] { background: repeating-conic-gradient(#dcdcd8 0 25%, #f1f1ee 0 50%) 0 0 / 10px 10px; }
+:root[core][core-light] :is(.my-dot, .my-swatch):not([selected]) { box-shadow: var(--m-ring, inset 0 0 0 1px rgba(0, 0, 0, .15)); }
+
+/* Plugins page */
+:root[core][core-light] .my-pl-item { background: #ffffff; box-shadow: inset 0 0 0 1px var(--m-stroke), 0 1px 2px rgba(0, 0, 0, .04); }
+:root[core][core-light] .my-pl-item:hover { background: #ffffff; box-shadow: inset 0 0 0 1px var(--m-stroke), 0 4px 12px rgba(0, 0, 0, .07); }
+:root[core][core-light] .my-pl-item[plugin-off] .my-pl-tile { filter: grayscale(1) brightness(1.15) opacity(.55); }
+:root[core][core-light] .my-pl-detail[off] .my-pl-big { filter: grayscale(1) brightness(1.15) opacity(.55); }
+:root[core][core-light] .my-pl-soon { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0, 0, 0, .025) 6px 12px); }
+:root[core][core-light] .my-pl-item[on-page] { background: #ffffff; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 70%, var(--m-stroke)), 0 2px 8px rgba(0, 0, 0, .06); }
+:root[core][core-light] .my-pl-item[plugin-off] .my-pl-dot { background: #c9c9c5; }
+:root[core][core-light] .my-pl-hero { background: #ffffff; }
+
+/* ===========================================================================
+ * Previews (3.45 recording, 11 Dec 2026): one frame for every design page.
+ * It is bigger, stays at the top while the settings scroll under it, and has
+ * a button in its corner to pick what is behind it.
+ * ======================================================================== */
+/* It has its own layer (will-change), so a scroll only moves it. */
+:root[core] .my-pv-sticky {
+  position: sticky; top: var(--m-preview-top, -12px); z-index: 8; will-change: transform;
+  margin: var(--m-preview-margin, -6px -10px 14px) !important; padding: var(--m-preview-padding, 6px 10px 12px) !important;
+  background: var(--m-night) !important; box-shadow: none !important; border: 0 !important;
+}
+:root[core] .my-pv-sticky::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; pointer-events: none;
+  background: linear-gradient(var(--m-night), transparent);
+}
+:root[core] .my-pv-sticky > .my-preview {
+  height: var(--m-preview-height, 264px); max-width: var(--m-preview-width, none); margin-inline-start: var(--m-preview-start, 0px); border-radius: var(--m-preview-radius, 16px);
+  box-shadow: 0 0 0 1px var(--m-stroke), var(--m-preview-shadow, 0 10px 28px rgba(0, 0, 0, .18)) !important;
+}
+:root[core] .my-preview > :is(canvas, .my-nt-stage) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* What a preview's picture is taken of: drawn below the window, never seen. */
+.my-pv-room { position: fixed; top: 100%; left: 0; pointer-events: none; }
+:root[core] .my-pv-room :is(.ba-scz-stage, .my-ex-stage, .ba-libp, .ba-tl-preview) { position: relative; top: 0; width: 100%; height: 100%; min-height: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; box-sizing: border-box; overflow: hidden; }
+/* Pages built the older way wrap the frame in one more box: that box sticks. */
+:root[core] #ba-content > .m-free:has(> .my-pv-sticky) { position: sticky; top: var(--m-preview-top, -12px); z-index: 8; }
+:root[core] #ba-content > .m-free:has(> .my-pv-sticky) > .my-pv-sticky { position: relative; top: 0; }
+:root[core] .my-pv-bg-btn {
+  appearance: none; position: absolute; top: 10px; right: 10px; z-index: 12; width: 30px; height: 30px; padding: 0; margin: 0; border: 0;
+  border-radius: 99px; cursor: pointer; background: rgb(20 20 24 / .42);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), 0 2px 8px rgb(0 0 0 / .2);
+}
+:root[core] .my-pv-bg-btn::before {
+  content: ""; position: absolute; inset: 7px; background: #fff;
+  mask: url("chrome://browser/content/zen-components/line-icons/screenshot.svg") center / contain no-repeat;
+}
+:root[core] .my-pv-bg-btn:is(:hover, [open]) { background: rgb(20 20 24 / .62); }
+:root[core] .my-pv-menu {
+  position: absolute; top: 46px; right: 10px; z-index: 13; width: 250px; max-height: calc(100% - 56px); box-sizing: border-box; overflow: auto; padding: 12px; border-radius: 14px;
+  background: var(--m-raised); color: var(--m-text); box-shadow: 0 0 0 1px var(--m-stroke), 0 14px 34px rgba(0, 0, 0, .3);
+  display: flex; flex-direction: column; gap: 10px;
+}
+:root[core] .my-pv-menu-title { font-size: 12px; font-weight: 600; color: var(--m-soft); }
+:root[core] .my-pv-menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+:root[core] .my-pv-choice { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--m-soft); cursor: pointer; }
+:root[core] .my-pv-swatch {
+  appearance: none; width: 40px; height: 40px; padding: 0; margin: 0; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--bg); box-shadow: inset 0 0 0 1px rgb(127 127 127 / .3);
+}
+:root[core] .my-pv-swatch-add { background: var(--m-night); display: grid; place-items: center; }
+:root[core] .my-pv-swatch-add::before { content: "+"; font-size: 20px; line-height: 1; color: var(--m-soft); }
+:root[core] .my-pv-swatch[picked] { box-shadow: 0 0 0 2px var(--m-raised), 0 0 0 4px var(--m-lime); }
+:root[core] .my-pv-pick { width: 100%; justify-content: center; }
+
+/* The example window (Tabs, Top Bar). */
+.my-ex-stage { display: grid; place-items: center; align-content: center; gap: 8px; }
+.my-ex-win {
+  position: relative; width: calc(100% - 48px); height: min(80%, 200px); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column; color: var(--ex-text); font: 12px/1.2 -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--ex-frame); box-shadow: 0 0 0 .5px rgb(0 0 0 / .25), 0 18px 40px rgb(0 0 0 / .32);
+}
+.my-ex-stage:has(> .my-ex-win[glass]) > .my-pv-frost { display: block; --frost-r: 12px; filter: blur(22px) saturate(1.5); }
+.my-ex-win[glass] { box-shadow: 0 0 0 .5px rgb(255 255 255 / .3), inset 0 1px 0 rgb(255 255 255 / .25), 0 18px 40px rgb(0 0 0 / .32); }
+.my-ex-strip { position: relative; display: flex; align-items: center; height: 38px; padding: 0 12px; gap: 2px; flex: none; }
+.my-ex-arrow { flex: none; display: grid; place-items: center; width: 20px; margin-right: 4px; opacity: .75; }
+.my-ex-plus { width: 26px; text-align: center; font-size: 17px; opacity: .7; }
+.my-ex-gwrap { position: relative; display: flex; align-items: center; gap: 2px; height: 100%; }
+.my-ex-chip { flex: none;   font-style: normal; font-weight: 600; font-size: 11px;   margin-right: 4px; }
+.my-ex-gline { position: absolute; left: 0; right: 0; bottom: 3px; height: 2px; border-radius: 2px; background: var(--ex-gc); pointer-events: none; z-index: 2; }
+.my-ex-tab { position: relative; display: flex; align-items: center; gap: 7px; width: var(--ex-tab-w); min-width: 0;  padding: 0 10px; box-sizing: border-box; flex: none; }
+.my-ex-tab-bg { position: absolute; inset: 0; border-radius: var(--ex-tab-r); pointer-events: none; }
+.my-ex-tab > :not(.my-ex-tab-bg) { position: relative; }
+.my-ex-ico { width: 14px; height: 14px; flex: none; }
+.my-ex-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .82; }
+.my-ex-tab.on { color: var(--ex-sel-text); }
+.my-ex-tab.on .my-ex-label { opacity: 1; }
+.my-ex-tab.on .my-ex-tab-bg { background: var(--ex-sel); }
+
+.my-ex-win { color-scheme: light; }
+.my-ex-win[dark] { color-scheme: dark; }
+
+/* Tab looks (sizes from each browser): height, space above, corners. */
+.my-ex-tab { height: var(--ex-tab-h); margin-top: var(--ex-tab-y); }
+.my-ex-win[data-look="chrome"] { --ex-tab-h: 32px; --ex-tab-y: 6px; --ex-tab-r: 9px 9px 0 0; }
+.my-ex-win[data-look="firefox"] { --ex-tab-h: 28px; --ex-tab-y: 0; --ex-tab-r: 14px; }
+.my-ex-win[data-look="proton"] { --ex-tab-h: 30px; --ex-tab-y: 0; --ex-tab-r: 4px; }
+.my-ex-win[data-look="opera"] { --ex-tab-h: 28px; --ex-tab-y: 0; --ex-tab-r: 7px; }
+.my-ex-win[data-look="gx"] { --ex-tab-h: 30px; --ex-tab-y: 0; --ex-tab-r: 0; --ex-edge: var(--ex-tint); --ex-wash: 14%; }
+.my-ex-win[data-look="gx"][data-tab="line"] { --ex-edge: var(--ex-line); }
+.my-ex-win[data-look="gx"][data-tab="glass"] { --ex-edge: rgb(255 255 255 / .3); --ex-wash: 0%; }
+.my-ex-win[data-look="chrome"] .my-ex-tab.on .my-ex-tab-bg::before,
+.my-ex-win[data-look="chrome"] .my-ex-tab.on .my-ex-tab-bg::after {
+  content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; background: var(--ex-sel);
+}
+/* A glass bar: one line along the row and around the tab, as the real one. */
+.my-ex-win[glass][data-look="chrome"] {
+  & .my-ex-tab.on .my-ex-tab-bg {
+    --bend: transparent 9.75px, var(--ex-line) 10.25px 10.75px, var(--ex-sel) 11.25px;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    background:
+      linear-gradient(var(--ex-line) calc(100% - 11px), transparent 0) border-box border-area,
+      linear-gradient(var(--ex-sel), var(--ex-sel)) padding-box;
+    &::before, &::after { width: 100vw; height: 11px; mask: none; }
+    &::before {
+      left: -100vw;
+      background: radial-gradient(circle at 0 0, var(--bend)) right / 11px 11px no-repeat, linear-gradient(var(--ex-line), var(--ex-line)) left bottom / calc(100% - 11px) 1px no-repeat;
+    }
+    &::after {
+      right: -100vw;
+      background: radial-gradient(circle at 100% 0, var(--bend)) left / 11px 11px no-repeat, linear-gradient(var(--ex-line), var(--ex-line)) right bottom / calc(100% - 11px) 1px no-repeat;
+    }
+  }
+}
+.my-ex-win[data-look="chrome"] .my-ex-tab.on .my-ex-tab-bg::before { left: -10px; mask: radial-gradient(circle at 0 0, transparent 9.5px, #000 10px); }
+.my-ex-win[data-look="chrome"] .my-ex-tab.on .my-ex-tab-bg::after { right: -10px; mask: radial-gradient(circle at 100% 0, transparent 9.5px, #000 10px); }
+.my-ex-win[data-look="firefox"]:not([data-tab="line"]) .my-ex-tab.on .my-ex-tab-bg::after {
+  content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: inherit;
+  background: linear-gradient(96deg, #b89cff 20.68%, #ff9565 79.34%) border-box border-area;
+}
+.my-ex-win[data-look="proton"][data-tab="fill"] .my-ex-tab.on .my-ex-tab-bg { box-shadow: 0 0 4px rgb(0 0 0 / .35); }
+.my-ex-win[data-look="opera"] .my-ex-tab.on {
+  padding-left: 16px;
+  & .my-ex-tab-bg { left: 7px; }
+  & .my-ex-tab-bg::before { content: ""; position: absolute; inset: 0 auto 0 -7px; width: 4px; border-radius: 2px; background: var(--ex-tint); }
+}
+/* Cut here, not with corner-shape as on the real tab: this window is shown as a snapshot, which draws corner-shape round. */
+.my-ex-win[data-look="gx"] .my-ex-tab.on .my-ex-tab-bg {
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  box-shadow: inset 0 0 0 1px var(--ex-edge);
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--ex-edge) 0) right top / 9px 9px no-repeat,
+    linear-gradient(45deg, var(--ex-edge) calc(50% + 1px), transparent 0) left bottom / 9px 9px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--ex-tint) var(--ex-wash), transparent)), var(--ex-sel);
+}
+.my-ex-win[data-tab="line"]:not([data-look="chrome"]) .my-ex-tab.on .my-ex-tab-bg { box-shadow: inset 0 0 0 1px var(--ex-line); }
+.my-ex-win[data-tab="glass"]:not([data-look="chrome"], [data-look="gx"]) .my-ex-tab.on .my-ex-tab-bg { box-shadow: inset 0 .5px 0 rgb(255 255 255 / .35), inset 0 0 0 .5px rgb(255 255 255 / .18), 0 2px 10px rgb(0 0 0 / .2); }
+
+/* Group looks: the chip as the real tab row draws it (core-top-tabs.css),
+   4.20 recording. A closed group shows only its chip; an open one also its line. */
+.my-ex-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; box-sizing: border-box; }
+.my-ex-win[data-group="chrome"] .my-ex-chip { background: var(--ex-gc); color: #fff; border-radius: 6px; padding: 0 7px; }
+.my-ex-win[data-group="brave"] .my-ex-chip { height: 28px; padding: 0 10px; border-radius: 8px; color: var(--ex-gc); font-weight: 500; background: light-dark(color-mix(in srgb, var(--ex-gc) 15%, white), color-mix(in srgb, var(--ex-gc) 25%, rgb(40 40 46))); }
+.my-ex-win[data-group="classic"] .my-ex-chip { padding: 0 8px; border-radius: 6px; background: color-mix(in srgb, var(--ex-gc) 25%, transparent); color: var(--ex-gc); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ex-gc) 50%, transparent); }
+.my-ex-win[data-group="classic"] .my-ex-gline { opacity: .5; }
+.my-ex-win[data-group="glow"] .my-ex-chip { height: 26px; padding: 0 9px; border-radius: 6px; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--ex-gc) 82%, #fff), var(--ex-gc) 60%); box-shadow: 0 2px 12px color-mix(in srgb, var(--ex-gc) 50%, transparent), inset 0 1px 0 rgb(255 255 255 / .35); }
+.my-ex-win[data-group="glow"] .my-ex-gline { box-shadow: 0 0 6px var(--ex-gc); }
+.my-ex-win[data-group="outline"] .my-ex-chip { padding: 0 8px; border-radius: 7px; background: transparent; color: var(--ex-gc); box-shadow: inset 0 0 0 1.5px var(--ex-gc); }
+.my-ex-win[data-group="outline"] .my-ex-gline { height: 1px; }
+.my-ex-win[data-group="aurora"] .my-ex-chip { height: 26px; padding: 0 11px; border-radius: 99px; color: #fff; background: linear-gradient(110deg, var(--ex-gc), oklch(from var(--ex-gc) l c calc(h + 45))); }
+.my-ex-win[data-group="aurora"] .my-ex-gline { background: linear-gradient(90deg, var(--ex-gc), oklch(from var(--ex-gc) l c calc(h + 45)) 55%, transparent); }
+.my-ex-win[data-group="island"] .my-ex-chip { height: 26px; padding: 0 9px; border-radius: 9px; color: var(--ex-gc); background: color-mix(in srgb, var(--ex-gc) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ex-gc) 30%, transparent); }
+.my-ex-win[data-group="island"] .my-ex-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ex-gc); }
+.my-ex-win[data-group="island"] .my-ex-gline { display: none; }
+.my-ex-win[data-group="badge"] .my-ex-chip { height: 26px; padding: 0 9px 0 6px; border-radius: 8px; color: inherit; background: color-mix(in srgb, currentColor 8%, transparent); }
+.my-ex-win[data-group="badge"] .my-ex-chip::before { content: ""; width: 14px; height: 14px; border-radius: 4px; background: var(--ex-gc); }
+.my-ex-win[data-group="badge"] .my-ex-gline { opacity: .75; }
+
+/* A look or a colour picked: the little window glides to it, like the real one. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.my-ex-win, .my-ex-tab, .my-ex-tab-bg, .my-ex-chip, .my-ex-gline, .my-ex-nav, .my-ex-url),
+  .my-ex-tab-bg:is(::before, ::after) {
+    transition: background-color .32s ease, color .32s ease, border-radius .32s ease, box-shadow .32s ease, opacity .32s ease,
+      width .32s ease, height .32s ease, margin .32s ease, padding .32s ease;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* The address row. */
+.my-ex-nav {
+  display: flex; align-items: center; gap: 4px; height: var(--ex-nav-h); padding: 0 10px; flex: none;
+  color: var(--ex-bar-text); background: var(--ex-toolbar); box-shadow: inset 0 -1px 0 rgb(0 0 0 / .08);
+}
+.my-ex-btn { width: 16px; height: 16px; margin: 0 5px; flex: none; opacity: .72; -moz-context-properties: fill, fill-opacity, stroke; fill: currentColor; stroke: currentColor; }
+.my-ex-fill { flex: 1; }
+.my-ex-url {
+  display: flex; align-items: center; width: var(--ex-pill-w); height: var(--ex-pill-h); padding: 0 8px; box-sizing: border-box;
+  border-radius: var(--ex-pill-r); background: var(--ex-field);
+  --ex-field: color-mix(in srgb, currentColor 10%, transparent);
+}
+.my-ex-addr { flex: 1; padding-inline-end: 26px; opacity: .85; }
+.my-ex-win[glass] .my-ex-addr { text-align: center; }
+.my-ex-win[data-url="original"] .my-ex-url { background: color-mix(in srgb, var(--ex-field-tint) var(--ex-pill-tint), transparent); }
+.my-ex-win[data-url="outline"] .my-ex-url { background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 22%, transparent); }
+.my-ex-win[data-url="glass"] .my-ex-url { background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 .5px color-mix(in srgb, currentColor 16%, transparent), inset 0 1px 0 rgb(255 255 255 / .12); }
+.my-ex-win[data-url="minimal"] .my-ex-url { background: transparent; border-radius: 0; border-bottom: 1.5px solid color-mix(in srgb, currentColor 24%, transparent); }
+.my-ex-win[data-url="raised"] .my-ex-url { background: light-dark(color-mix(in srgb, var(--ex-toolbar), white 40%), color-mix(in srgb, var(--ex-toolbar), white 10%)); box-shadow: 0 1px 3px rgb(0 0 0 / .18), 0 0 0 .5px rgb(0 0 0 / .08); }
+.my-ex-win[data-url="accent"] .my-ex-url { background: color-mix(in srgb, var(--ex-accent) 16%, var(--ex-field)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ex-accent) 40%, transparent); }
+.my-ex-win[data-url="sunken"] .my-ex-url { box-shadow: inset 0 1px 3px rgb(0 0 0 / .22); }
+/* Floating: the address on its own, over the page. */
+.my-ex-win[floating] .my-ex-nav {
+  position: absolute; top: 48px; left: 50%; width: 62%; transform: translateX(-50%); padding: 0 6px; box-sizing: border-box;
+  border-radius: 12px; box-shadow: 0 0 0 .5px rgb(0 0 0 / .16), 0 8px 20px rgb(0 0 0 / .22);
+}
+.my-ex-win[floating] .my-ex-nav > :not(.my-ex-url) { display: none; }
+.my-ex-win[floating] .my-ex-url { width: 100%; }
+.my-ex-page { flex: 1; display: flex; flex-direction: column; gap: 9px; padding: 18px 20px; background: light-dark(#fff, #1e1e22); }
+.my-ex-page > i { height: 7px; border-radius: 4px; background: light-dark(#e8e9ee, #34343c); }
+.my-ex-page > i:first-child { width: 46%; }
+.my-ex-page > i:last-child { width: 72%; }
+
+/* ---- Search Box (6.30 recording) -----------------------------------------
+ * The preview takes the font you pick, and draws the Glow look: a glass
+ * pill for the search bar and a separate glass list, a glowing blue chosen
+ * row, round arrows and a ⌘ key. */
+.ba-scz-stage .ba-scz-box {
+  font-family: var(--fam, -apple-system, system-ui, sans-serif);
+}
+.ba-scz-cmd {
+  display: none;
+}
+.ba-scz-stage[glow] .ba-scz-box.ba-scz-box {
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible;
+  color: rgba(255, 255, 255, 0.94);
+}
+.ba-scz-stage[glow] .ba-scz-input {
+  position: relative;
+  height: 40px;
+  padding: 0 7px 0 14px;
+  border: 0;
+  border-radius: 20px;
+  opacity: 1;
+  margin-bottom: 5px;
+  background: linear-gradient(180deg, oklch(from var(--core-strong) 0.54 min(c, 0.13) h / calc(var(--alpha, 0.62) - 0.12)), oklch(from var(--core-strong) 0.42 min(c, 0.14) h / calc(var(--alpha, 0.62) - 0.06)));
+  box-shadow: inset 0 0 0 1px oklch(from var(--core-strong) 0.86 min(c, 0.07) h / 0.24), inset 0 0 8px 1px oklch(from var(--core-strong) 0.82 min(c, 0.09) h / 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 14px 30px -12px rgba(0, 0, 0, 0.6);
+}
+.ba-scz-stage[glow] .ba-scz-glass {
+  width: 11px;
+  height: 11px;
+  border-color: oklch(from var(--core-strong) 0.91 min(c, 0.04) h);
+  margin-inline-end: 2px;
+}
+.ba-scz-stage[glow] .ba-scz-ph {
+  flex: 1;
+  padding-inline-start: 11px;
+  border-inline-start: 1px solid oklch(from var(--core-strong) 0.91 min(c, 0.04) h / 0.22);
+  color: oklch(from var(--core-strong) 0.91 min(c, 0.04) h / 0.62);
+}
+.ba-scz-stage[glow] .ba-scz-cmd {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px oklch(from var(--core-strong) 0.89 min(c, 0.05) h / 0.22);
+  font-size: 13px;
+  color: oklch(from var(--core-strong) 0.97 min(c, 0.01) h / 0.92);
+}
+.ba-scz-stage[glow] .ba-scz-results {
+  padding: 6px;
+  border-radius: var(--r, 20px);
+  background: linear-gradient(180deg, oklch(from var(--core-strong) 0.32 min(c, 0.10) h / var(--alpha, 0.62)), oklch(from var(--core-strong) 0.24 min(c, 0.08) h / calc(var(--alpha, 0.62) + 0.08)));
+  box-shadow: inset 0 0 0 1px oklch(from var(--core-strong) 0.86 min(c, 0.07) h / 0.24), inset 0 0 8px 1px oklch(from var(--core-strong) 0.82 min(c, 0.09) h / 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 24px 50px -18px rgba(0, 0, 0, 0.65);
+}
+.ba-scz-stage[glow] .ba-scz-row {
+  border-radius: 11px;
+  font-weight: 400;
+  & + & {
+    margin-top: 1px;
+  }
+  &[selected] {
+    background: linear-gradient(90deg, var(--sel), oklch(from var(--sel) calc(l + 0.06) c h) 60%, var(--sel));
+    box-shadow: inset 0 0 0 1px oklch(from var(--sel) calc(l + 0.25) c h / 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 16px -2px oklch(from var(--sel) calc(l + 0.1) c h / 0.55);
+  }
+}
+.ba-scz-stage[glow] .ba-scz-switch {
+  opacity: 1;
+  font-weight: 400;
+  color: oklch(from var(--core-strong) 0.93 min(c, 0.03) h / 0.72);
+}
+.ba-scz-stage[glow] .ba-scz-arrow,
+.ba-scz-stage[glow] .ba-scz-row[selected] .ba-scz-arrow {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px oklch(from var(--core-strong) 0.89 min(c, 0.05) h / 0.2);
+  color: oklch(from var(--core-strong) 0.97 min(c, 0.01) h / 0.92);
+}
+.ba-scz-stage[glow] .ba-scz-row[selected] .ba-scz-arrow {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+.ba-scz-stage[glow] .ba-scz-row[selected] .ba-scz-fav {
+  box-shadow: 0 0 0 3px white;
+}
+
+/* Tabs, Search Box, Menus and Top Bar: a small preview beside one short list. */
+:root[core] .my-pv-sticky.my-pv-short > .my-preview { height: var(--m-preview-short-height, var(--m-preview-height, 264px)); }
+
+/* New Tab: the page itself, small, above its settings. */
+:root[core] .my-nt-stage { overflow: hidden; pointer-events: none; }
+:root[core] .my-nt-stage > canvas { width: 100%; height: 100%; }
+:root[core] .my-nt-stage > iframe { position: absolute; top: 0; left: 0; border: 0; visibility: hidden; }
+/* Special Tab Page > Text (2.40 recording) */
+:root[core] .my-poster-text {
+  width: var(--m-area-width, 240px); max-width: 100%; min-height: var(--m-area-height, 50px); box-sizing: border-box; padding: var(--m-area-padding, 8px 10px); resize: none; border: 0; border-radius: var(--m-area-radius, 8px);
+  background: var(--m-deep); box-shadow: inset 0 0 0 1px var(--m-stroke); color: var(--m-text);
+  font: inherit; font-size: var(--m-area-font, 13px); line-height: 1.35;
+}
+
+/* Special Tab Page > wallpaper pack carousel (3.04 recording) */
+:root[core] .my-wp-row { display: block; padding: 2px 16px 14px; }
+:root[core] .my-wp-row[hidden] { display: none; }
+/* 3.24 recording: a small preview, not a big one. */
+:root[core] .my-wp { display: flex; flex-direction: column; gap: 8px; width: 264px; margin-inline-start: var(--m-carousel-margin, auto); }
+:root[core] .my-wp-view { position: relative; height: 148px; border-radius: 12px; overflow: clip; background: var(--m-deep); box-shadow: inset 0 0 0 1px var(--m-stroke); }
+:root[core] .my-wp-track { display: flex; height: 100%; transition: translate .62s cubic-bezier(0.32, 0.72, 0, 1); }
+:root[core] .my-wp-slide { flex: none; width: 100%; height: 100%; background: center / cover no-repeat; }
+:root[core] .my-wp-arrow {
+  appearance: none; position: absolute; top: 50%; translate: 0 -50%; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+  background: rgb(255 255 255 / .82); box-shadow: 0 2px 10px rgb(0 0 0 / .18); cursor: pointer;
+  opacity: 0; transition: opacity .18s, scale .15s, background-color .15s;
+}
+:root[core] .my-wp-arrow::before {
+  content: ""; position: absolute; inset: 0; background: #16181f;
+  mask: url("chrome://browser/skin/zen-icons/mask/arrow-right.svg") center / 13px no-repeat;
+}
+:root[core] .my-wp-prev { left: 8px; }
+:root[core] .my-wp-prev::before { rotate: 180deg; }
+:root[core] .my-wp-next { right: 8px; }
+:root[core] .my-wp-view:hover .my-wp-arrow, :root[core] .my-wp-arrow:focus-visible { opacity: 1; }
+:root[core] .my-wp-arrow:hover { background: #fff; scale: 1.06; }
+:root[core] .my-wp-arrow:active { scale: .94; }
+:root[core] .my-wp[single] .my-wp-arrow, :root[core] .my-wp[single] .my-wp-dots { display: none; }
+:root[core] .my-wp-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+:root[core] .my-wp-name { font-size: 12px; font-weight: 600; color: var(--m-text); white-space: pre; }
+:root[core] .my-wp-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+:root[core] .my-wp-dots { display: flex; gap: 6px; }
+:root[core] .my-wp-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--m-stroke); transition: width .3s cubic-bezier(0.32, 0.72, 0, 1), background-color .3s; }
+:root[core] .my-wp-dots i[on] { width: 18px; background: var(--m-text); }

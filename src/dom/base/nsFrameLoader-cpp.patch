@@ -1,0 +1,13 @@
+diff --git a/dom/base/nsFrameLoader.cpp b/dom/base/nsFrameLoader.cpp
+index 8db0fc89b5ea1f5d6905639c6e73f594cbfa2222..e461302966d0e12a5696a2eb944b86b5ecca0556 100644
+--- a/dom/base/nsFrameLoader.cpp
++++ b/dom/base/nsFrameLoader.cpp
+@@ -2630,6 +2630,8 @@ bool nsFrameLoader::TryRemoteBrowserInternal() {
+       const bool allowed = [&] {
+         const nsLiteralCString kAllowedURIs[] = {
+             "about:addons"_ns,
++            // Cinema: YouTube's player plays in a remote browser in it.
++            "about:cinema"_ns,
+             "chrome://browser/content/aiwindow/aiWindow.html"_ns,
+             "chrome://mozapps/content/extensions/aboutaddons.html"_ns,
+ #ifdef MOZ_THUNDERBIRD

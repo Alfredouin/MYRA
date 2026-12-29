@@ -1,0 +1,20 @@
+diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
+index f76be11e93ad061dec13897d3460f27ac89c5a9c..6df6cda05741e00c7d2606bd7ec193ad529da9a5 100644
+--- a/browser/components/about/components.conf
++++ b/browser/components/about/components.conf
+@@ -7,6 +7,7 @@ pages = [
+     'asrouter',
+     'blocked',
+     'certerror',
++    'cinema',
+     'downloads',
+     'framecrashed',
+     'keyboard',
+@@ -34,6 +35,7 @@ pages = [
+     'unloads',
+     'welcome',
+     'welcomeback',
++    'workspace',
+ ]
+ 
+ if buildconfig.substs.get('MOZ_NORMANDY'):

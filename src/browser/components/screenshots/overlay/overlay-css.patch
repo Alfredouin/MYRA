@@ -1,0 +1,23 @@
+diff --git a/browser/components/screenshots/overlay/overlay.css b/browser/components/screenshots/overlay/overlay.css
+index a49860c72e2901e14314ec8b23b9401a41f26a06..3077b3ad2869f86cf73bc8b98e62ba85837d4a15 100644
+--- a/browser/components/screenshots/overlay/overlay.css
++++ b/browser/components/screenshots/overlay/overlay.css
+@@ -223,6 +223,9 @@
+   pointer-events: none;
+   position: absolute;
+   z-index: var(--screenshots-high-layer);
++  transition: all .1s;
++  border: 2px solid rgba(255,255,255,.4);
++  border-radius: 6px;
+ }
+ 
+ #top-background {
+@@ -241,7 +244,7 @@
+ }
+ 
+ .bghighlight {
+-  background-color: var(--background-color-overlay);
++  background-color: rgba(0, 0, 0, 0.5);
+   position: absolute;
+   overflow: clip;
+   pointer-events: none;

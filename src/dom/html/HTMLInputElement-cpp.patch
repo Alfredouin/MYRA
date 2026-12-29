@@ -1,0 +1,13 @@
+diff --git a/dom/html/HTMLInputElement.cpp b/dom/html/HTMLInputElement.cpp
+index 6c385fa9e7c6d905d5c0a9906b131ad86fde887b..952cd1546dfd9f477181f4949672cf7ced6c2727 100644
+--- a/dom/html/HTMLInputElement.cpp
++++ b/dom/html/HTMLInputElement.cpp
+@@ -766,7 +766,7 @@ static void SerializeColorForHTMLCompatibility(const StyleAbsoluteColor& aColor,
+   // Raw StyleAbsoluteColor can have floats outside of 0-1 range e.g. when
+   // display-p3 color is converted to srgb, and ToColor guarantees to fit the
+   // values within the range.
+-  nscolor color = aColor.ToColor();
++  nscolor color = aColor.ToColor(nullptr);
+   aResult.Truncate();
+   aResult.AppendPrintf("#%02x%02x%02x", NS_GET_R(color), NS_GET_G(color),
+                        NS_GET_B(color));

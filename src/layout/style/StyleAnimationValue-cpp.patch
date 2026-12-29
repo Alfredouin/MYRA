@@ -1,0 +1,13 @@
+diff --git a/layout/style/StyleAnimationValue.cpp b/layout/style/StyleAnimationValue.cpp
+index 90592e97738cf87877dc50159e5b364e113f1504..da710e76c86a60b0b14015601fc7d5d581604063 100644
+--- a/layout/style/StyleAnimationValue.cpp
++++ b/layout/style/StyleAnimationValue.cpp
+@@ -50,7 +50,7 @@ nscolor AnimationValue::GetColor(
+   MOZ_ASSERT(mServo);
+   StyleAbsoluteColor result;
+   Servo_AnimationValue_GetColor(mServo, &aForegroundColor, &result);
+-  return result.ToColor();
++  return result.ToColor(nullptr);
+ }
+ 
+ bool AnimationValue::IsCurrentColor() const {

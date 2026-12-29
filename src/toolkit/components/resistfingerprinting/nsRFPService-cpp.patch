@@ -1,0 +1,47 @@
+diff --git a/toolkit/components/resistfingerprinting/nsRFPService.cpp b/toolkit/components/resistfingerprinting/nsRFPService.cpp
+index 3eee741a03d6a9bd9c35e701710157b7f4384239..ebe5ebbb4b74fae0e06dd5c67dbe3f1902191cbe 100644
+--- a/toolkit/components/resistfingerprinting/nsRFPService.cpp
++++ b/toolkit/components/resistfingerprinting/nsRFPService.cpp
+@@ -47,6 +47,8 @@
+ #include "mozilla/dom/CanvasUtils.h"
+ #include "mozilla/dom/CanonicalBrowsingContext.h"
+ #include "mozilla/dom/Document.h"
++#include "nsPIDOMWindow.h"
++#include "mozilla/ContentBlockingAllowList.h"
+ #include "mozilla/dom/Element.h"
+ #include "mozilla/dom/KeyboardEventBinding.h"
+ #include "mozilla/dom/WindowGlobalParent.h"
+@@ -3343,6 +3345,33 @@ void nsRFPService::GetFingerprintingRandomizationKeyAsString(
+       randomizationKey.Length());
+ }
+ 
++/* static */
++Maybe<uint64_t> nsRFPService::CoreFarbleSeed(nsPIDOMWindowInner* aWindow,
++                                                  uint32_t aSalt) {
++  if (!aWindow ||
++      !Preferences::GetBool("core.shield.farbling", false)) {
++    return Nothing();
++  }
++  dom::Document* doc = aWindow->GetExtantDoc();
++  if (!doc || doc->NodePrincipal()->IsSystemPrincipal()) {
++    return Nothing();
++  }
++  nsCOMPtr<nsICookieJarSettings> cookieJarSettings = doc->CookieJarSettings();
++  // Protections turned off for the site (its site panel, the tracking
++  // protection exception): it sees the real values, as in other browsers.
++  if (ContentBlockingAllowList::Check(cookieJarSettings)) {
++    return Nothing();
++  }
++  nsAutoCString key;
++  GetFingerprintingRandomizationKeyAsString(cookieJarSettings, key);
++  if (key.IsEmpty()) {
++    return Nothing();
++  }
++  const HashNumber hash = HashString(key);
++  return Some((uint64_t(AddToHash(hash, aSalt)) << 32) |
++              AddToHash(hash, aSalt, 0x5eed));
++}
++
+ /* static */
+ nsresult nsRFPService::GenerateRandomizationKeyFromHash(
+     const nsACString& aRandomizationKeyStr, uint32_t aContentHash,

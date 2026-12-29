@@ -1,0 +1,67 @@
+diff --git a/dom/base/nsPluginArray.cpp b/dom/base/nsPluginArray.cpp
+index 1cf54112cb5c4e1c71fd942a8cde6d72660e7d89..a804edf065da1603fcb68ff0490ee424b450461f 100644
+--- a/dom/base/nsPluginArray.cpp
++++ b/dom/base/nsPluginArray.cpp
+@@ -12,6 +12,8 @@
+ #include "nsPIDOMWindow.h"
+ #include "nsPIDOMWindowInlines.h"
+ 
++#include "nsRFPService.h"
++
+ using namespace mozilla;
+ using namespace mozilla::dom;
+ 
+@@ -39,9 +41,51 @@ nsPluginArray::nsPluginArray(nsPIDOMWindowInner* aWindow) : mWindow(aWindow) {
+   }
+   mMimeTypeArray = MakeRefPtr<nsMimeTypeArray>(aWindow, mimeTypes);
+ 
++  // Shield: each site sees the extra PDF viewers in its own
++  // order, and (like Brave) one of them under a name made for that site, so
++  // the plugin list differs from site to site even when a tracker sorts it.
++  // The main "PDF Viewer" (the one the PDF MIME types point to) keeps its
++  // name, so PDF support is still found.
++  uint32_t order[std::size(kExtraPluginNames)];
++  for (uint32_t i = 0; i < std::size(order); ++i) {
++    order[i] = i;
++  }
++  nsAutoString farbledName;
++  uint32_t farbled = std::size(kExtraPluginNames);
++  if (Maybe<uint64_t> seed =
++          nsRFPService::CoreFarbleSeed(aWindow, 0x504c4753)) {
++    uint64_t bits = *seed;
++    for (uint32_t i = std::size(order) - 1; i > 0; --i) {
++      std::swap(order[i], order[bits % (i + 1)]);
++      bits /= (i + 1);
++    }
++    if (Maybe<uint64_t> nameSeed =
++            nsRFPService::CoreFarbleSeed(aWindow, 0x4e414d45)) {
++      static const char16_t* const kWords[] = {
++          u"Viewer",  u"Reader",  u"Document", u"Portable", u"Native",
++          u"Display", u"Content", u"Render",   u"Print",    u"Paper",
++          u"Page",    u"Format",  u"Layout",   u"Preview",  u"Embedded",
++          u"Shell"};
++      uint64_t nbits = *nameSeed;
++      farbled = nbits % std::size(kExtraPluginNames);
++      nbits /= std::size(kExtraPluginNames);
++      farbledName.Assign(kExtraPluginNames[order[farbled]]);
++      farbledName.AppendLiteral(" ");
++      farbledName.Append(kWords[nbits % std::size(kWords)]);
++      nbits /= std::size(kWords);
++      farbledName.AppendLiteral(" ");
++      // Four letters, so two sites practically never get the same name.
++      for (int i = 0; i < 4; ++i) {
++        farbledName.Append(char16_t(u'a' + nbits % 26));
++        nbits /= 26;
++      }
++    }
++  }
+   for (uint32_t i = 0; i < std::size(kExtraPluginNames); ++i) {
+-    mPlugins[i + 1] =
+-        MakeRefPtr<nsPluginElement>(this, aWindow, kExtraPluginNames[i]);
++    mPlugins[i + 1] = MakeRefPtr<nsPluginElement>(
++        this, aWindow,
++        i == farbled ? static_cast<const nsAString&>(farbledName)
++                     : static_cast<const nsAString&>(kExtraPluginNames[order[i]]));
+   }
+ }
+ 

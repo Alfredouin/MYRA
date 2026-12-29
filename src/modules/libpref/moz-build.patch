@@ -1,0 +1,12 @@
+diff --git a/modules/libpref/moz.build b/modules/libpref/moz.build
+index 208fb28620687bc321b9fa56350aa6011cfe082b..014ce7dbbc71a56fbefa11bae2437831e1f7cb02 100644
+--- a/modules/libpref/moz.build
++++ b/modules/libpref/moz.build
+@@ -90,6 +90,7 @@ pref_groups = [
+     "view_source",
+     "webgl",
+     "widget",
++    "zen",
+     "zoom",
+ ]
+ if CONFIG["OS_TARGET"] == "Android":
